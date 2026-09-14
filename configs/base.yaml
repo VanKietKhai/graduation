@@ -1,0 +1,29 @@
+# All experiments must inherit or explicitly record these fields.
+project:
+  name: bearing-fault-diagnosis-cwt-tl
+  seed: 42
+  primary_sensor: DE
+
+data:
+  raw_root: ../data1/raw/CWRU_Bearing_NumPy/Data
+  manifest_path: data/processed/manifest.csv
+  split_path: data/processed/file_splits_seed_42.csv
+  labels: [Normal, IR, OR, B]
+  split_ratio:
+    train: 0.70
+    validation: 0.15
+    test: 0.15
+  split_unit: source_file
+
+preprocessing:
+  window_length: 2048
+  overlap: 0.50
+  normalization: train_only_zscore
+
+cwt:
+  image_size: 224
+  wavelet_candidates: [morl, mexh, cmor1.5-1.0]
+
+tracking:
+  experiment_registry: docs/EXPERIMENT_REGISTRY.csv
+  artifact_root: artifacts

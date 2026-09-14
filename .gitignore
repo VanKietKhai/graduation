@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Jupyter and IDE
+.ipynb_checkpoints/
+.vscode/
+.idea/
+
+# Generated experiment artifacts (raw data is managed outside this repository)
+artifacts/
+checkpoints/
+logs/
+mlruns/
+wandb/
+data/processed/
+data/scalograms/
+
+# OS files
+.DS_Store
