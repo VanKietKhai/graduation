@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Giàn 608 realtime</title>
+<style>
+  :root {
+    --bg: #0f1216; --panel: #171b21; --line: #262c35; --ink: #e6e9ee; --mute: #8b94a3;
+    --ok: #2ecc71; --warn: #f39c12; --bad: #e74c3c; --acc: #4aa3ff; --piezo: #ff6b5b; --mic: #f5b94a;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+         font: 14px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  header { display: flex; align-items: center; gap: 12px; padding: 12px 18px; border-bottom: 1px solid var(--line); }
+  header h1 { font-size: 16px; margin: 0; font-weight: 600; letter-spacing: .2px; }
+  .pill { padding: 3px 10px; border-radius: 99px; font-size: 12px; background: #222831; color: var(--mute); }
+  .pill.on { background: rgba(46,204,113,.15); color: var(--ok); }
+  .pill.off { background: rgba(231,76,60,.15); color: var(--bad); }
+  main { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; padding: 14px 18px 30px; max-width: 1400px; margin: 0 auto; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; min-width: 0; }
+  .card h2 { margin: 0 0 10px; font-size: 12px; text-transform: uppercase; letter-spacing: .8px; color: var(--mute); font-weight: 600; }
+  .wide { grid-column: 1 / -1; }
+  #rpm { font: 700 76px/1 ui-monospace, "SF Mono", Menlo, monospace; font-variant-numeric: tabular-nums; }
+  #hint { font-size: 18px; font-weight: 600; margin-top: 6px; min-height: 26px; }
+  .gauge { position: relative; height: 14px; background: #222831; border-radius: 7px; margin-top: 14px; overflow: hidden; }
+  .gauge .band { position: absolute; top: 0; bottom: 0; background: rgba(46,204,113,.35); }
+  .gauge .bar { position: absolute; top: 0; bottom: 0; left: 0; background: var(--mute); transition: width .15s; }
+  .scale { display: flex; justify-content: space-between; color: var(--mute); font-size: 11px; margin-top: 3px; }
+  button { font: inherit; border: 1px solid var(--line); background: #222831; color: var(--ink); padding: 8px 14px;
+           border-radius: 8px; cursor: pointer; }
+  button:hover { border-color: #3a4350; }
+  button:disabled { opacity: .45; cursor: default; }
+  button.big { font-size: 17px; font-weight: 600; padding: 14px 18px; width: 100%; background: var(--acc); border-color: var(--acc); color: #05121f; }
+  button.big.running { background: var(--warn); border-color: var(--warn); }
+  button.danger { color: var(--bad); }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 10px; }
+  .prog { height: 8px; background: #222831; border-radius: 4px; overflow: hidden; margin-top: 10px; }
+  .prog > div { height: 100%; width: 0; background: var(--warn); transition: width .1s; }
+  .state { font-size: 15px; font-weight: 600; }
+  .state.rec { color: var(--bad); }
+  .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--mute); margin-right: 6px; }
+  .rec .dot { background: var(--bad); animation: blink 1s infinite; }
+  @keyframes blink { 50% { opacity: .2; } }
+  canvas { width: 100%; display: block; background: #0c0f13; border-radius: 8px; }
+  #scal { width: 100%; max-width: 300px; aspect-ratio: 1; display: block; border-radius: 8px; background: #0c0f13; image-rendering: pixelated; }
+  .stat { color: var(--mute); font-size: 12px; font-variant-numeric: tabular-nums; margin-top: 6px; }
+  input, select { font: inherit; background: #0c0f13; color: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; }
+  input#folder { flex: 1; min-width: 220px; }
+  label.small { color: var(--mute); font-size: 12px; }
+  .jobs { display: flex; flex-direction: column; gap: 8px; }
+  .job { border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; }
+  .job .top { display: flex; justify-content: space-between; gap: 8px; align-items: center; }
+  .job .name { font-family: ui-monospace, Menlo, monospace; font-size: 12px; word-break: break-all; }
+  .job .meta { color: var(--mute); font-size: 12px; }
+  .job .prog > div { background: var(--acc); }
+  .job.done .prog > div { background: var(--ok); }
+  .log { font-family: ui-monospace, Menlo, monospace; font-size: 12px; color: var(--mute); white-space: pre-wrap; }
+  .toast { position: fixed; right: 16px; bottom: 16px; background: #2a1d1d; border: 1px solid var(--bad); color: #ffd6d2;
+           padding: 10px 14px; border-radius: 8px; display: none; max-width: 360px; }
+  @media (max-width: 860px) { main { grid-template-columns: 1fr; padding: 12px 16px; } #rpm { font-size: 60px; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Giàn thử vòng bi 608 · realtime</h1>
+  <span id="conn" class="pill">đang kết nối…</span>
+  <span id="lost" class="pill"></span>
+</header>
+
+<main>
+  <section class="card">
+    <h2>Tốc độ trục (IR)</h2>
+    <div id="rpm">0</div>
+    <div id="hint">–</div>
+    <div class="gauge"><div class="band" id="band"></div><div class="bar" id="bar"></div></div>
+    <div class="scale"><span>0</span><span>1000</span><span>2000</span><span>3000 rpm</span></div>
+  </section>
+
+  <section class="card">
+    <h2>Cắt đoạn 10 giây</h2>
+    <button class="big" id="btnCut">Bắt đầu cắt 10 giây</button>
+    <div class="prog"><div id="cutProg"></div></div>
+    <div class="stat" id="cutInfo">Bấm khi motor đang quay đúng tốc độ. Hết 10 s tự dừng và xuất file, sóng realtime vẫn chạy.</div>
+
+    <h2 style="margin-top:18px">Ghi toàn bộ lượt chạy</h2>
+    <div class="state" id="fullState"><span class="dot"></span>Chờ motor quay</div>
+    <div class="row">
+      <label class="small"><input type="checkbox" id="autoFull" checked> Tự ghi khi trục quay, tự xuất khi IR dừng</label>
+    </div>
+    <div class="row">
+      <button id="btnStop">Dừng &amp; xuất ngay</button>
+      <button id="btnDiscard" class="danger">Bỏ lượt này</button>
+    </div>
+  </section>
+
+  <section class="card wide">
+    <h2>Sóng piezo · 100 ms gần nhất</h2>
+    <canvas id="cvWave" height="220"></canvas>
+    <div class="stat" id="waveStat"></div>
+  </section>
+
+  <section class="card">
+    <h2>Piezo · 5 giây gần nhất</h2>
+    <canvas id="cvEnv" height="160"></canvas>
+    <h2 style="margin-top:14px">Mic · 100 ms gần nhất</h2>
+    <canvas id="cvMic" height="110"></canvas>
+  </section>
+
+  <section class="card">
+    <h2>Scalogram CWT realtime (224×224, giống ảnh train)</h2>
+    <img id="scal" alt="scalogram">
+    <div class="stat">Morlet, scale 1–64, cửa sổ 2048 mẫu @ 12 kHz (≈ 0,17 s)</div>
+  </section>
+
+  <section class="card wide">
+    <h2>Thư mục xuất file &amp; nhãn</h2>
+    <div class="row">
+      <input id="folder" spellcheck="false" placeholder="/Users/.../du_lieu">
+      <button id="btnPick">Chọn thư mục…</button>
+      <button id="btnSave">Lưu đường dẫn</button>
+      <button id="btnOpen">Mở thư mục</button>
+    </div>
+    <div class="row">
+      <label class="small">Nhãn lớp</label>
+      <select id="label">
+        <option value="normal">normal</option><option value="ball">ball</option>
+        <option value="inner">inner</option><option value="outer">outer</option>
+        <option value="thu">thu (chưa gán)</option>
+      </select>
+      <label class="small">Mã vòng bi</label>
+      <input id="bearing" size="8" placeholder="b01">
+      <span class="stat">Tên thư mục xuất: nhãn_mãvòngbi_loại_thờigian_rpm</span>
+    </div>
+  </section>
+
+  <section class="card wide">
+    <h2>File đã xuất</h2>
+    <div class="jobs" id="jobs"><div class="stat">Chưa có.</div></div>
+    <h2 style="margin-top:14px">Nhật ký</h2>
+    <div class="log" id="log"></div>
+  </section>
+</main>
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+let S = null, editing = false;
+
+function toast(t) { const e = $('toast'); e.textContent = t; e.style.display = 'block'; clearTimeout(e._t); e._t = setTimeout(() => e.style.display = 'none', 4000); }
+async function post(url, body) {
+  try {
+    const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) });
+    const j = await r.json(); if (!j.ok && j.err) toast(j.err); return j;
+  } catch (e) { toast('Không gọi được server: ' + e); }
+}
+
+function fit(cv) {
+  const dpr = window.devicePixelRatio || 1, w = cv.clientWidth, h = cv.height_css || (cv.height_css = cv.height);
+  if (cv.width !== Math.round(w * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); cv.style.height = h + 'px'; }
+  const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); return [c, w, h];
+}
+function grid(c, w, h, lines, labels) {
+  c.fillStyle = '#0c0f13'; c.fillRect(0, 0, w, h);
+  c.strokeStyle = '#1f252d'; c.lineWidth = 1; c.fillStyle = '#5d6673'; c.font = '10px ui-monospace, Menlo, monospace';
+  lines.forEach((y, i) => { c.beginPath(); c.moveTo(0, y); c.lineTo(w, y); c.stroke(); if (labels) c.fillText(labels[i], 4, y - 3); });
+}
+function drawLine(cv, data, lo, hi, color, labels) {
+  const [c, w, h] = fit(cv);
+  const ys = labels ? labels.map(v => h - (v - lo) / (hi - lo) * h) : [h / 2];
+  grid(c, w, h, ys, labels ? labels.map(v => v.toFixed(1) + (hi > 2 ? ' V' : '')) : null);
+  if (!data || !data.length) return;
+  c.strokeStyle = color; c.lineWidth = 1.2; c.beginPath();
+  for (let i = 0; i < data.length; i++) {
+    const x = i / (data.length - 1) * w, y = h - (data[i] - lo) / (hi - lo) * h;
+    i ? c.lineTo(x, y) : c.moveTo(x, y);
+  }
+  c.stroke();
+}
+function drawEnv(cv, env) {
+  const [c, w, h] = fit(cv);
+  grid(c, w, h, [0.5, 1.65, 2.8].map(v => h - v / 3.3 * h), ['0.5 V', '1.65 V', '2.8 V']);
+  if (!env) return;
+  const [mn, mx] = env, n = 250, off = n - mn.length;
+  c.fillStyle = 'rgba(255,107,91,.75)';
+  for (let i = 0; i < mn.length; i++) {
+    const x = (i + off) / n * w, y1 = h - mx[i] / 3.3 * h, y2 = h - mn[i] / 3.3 * h;
+    c.fillRect(x, y1, Math.max(1, w / n - .5), Math.max(1, y2 - y1));
+  }
+  c.fillStyle = '#5d6673'; c.fillText('-5 s', 4, h - 4); c.fillText('bây giờ', w - 44, h - 4);
+}
+
+function render(s) {
+  S = s;
+  const conn = $('conn');
+  if (s.conn) { conn.className = 'pill on'; conn.textContent = (s.demo ? 'GIẢ LẬP · ' : 'ESP32 · ') + s.port; }
+  else { conn.className = 'pill off'; conn.textContent = 'Chưa kết nối ESP32 – cắm cáp USB, đóng Serial Monitor'; }
+  $('lost').textContent = s.lost ? `mất gói: piezo ${s.lost[1]} · mic ${s.lost[2]}` : '';
+
+  // rpm
+  const r = s.rpm, lo = s.lo, hi = s.hi;
+  let col = 'var(--mute)', hint = 'Trục đang dừng';
+  if (r > 0 && r >= lo && r <= hi) { col = 'var(--ok)'; hint = 'ĐÚNG TỐC ĐỘ – giữ nguyên núm'; }
+  else if (r > 0 && r < lo) { col = lo - r <= 150 ? 'var(--warn)' : 'var(--bad)'; hint = `Vặn TĂNG thêm ~${lo + 30 - r} rpm`; }
+  else if (r > hi) { col = r - hi <= 150 ? 'var(--warn)' : 'var(--bad)'; hint = `Vặn GIẢM bớt ~${r - (hi - 30)} rpm`; }
+  $('rpm').textContent = r; $('rpm').style.color = col; $('hint').textContent = hint; $('hint').style.color = col;
+  $('band').style.left = (lo / 3000 * 100) + '%'; $('band').style.width = ((hi - lo) / 3000 * 100) + '%';
+  $('bar').style.width = Math.min(100, r / 3000 * 100) + '%'; $('bar').style.background = col;
+
+  // cat 10 s
+  const b = $('btnCut');
+  if (s.cut) {
+    b.textContent = `Đang cắt… ${s.cut.sec.toFixed(1)} / ${s.cut_s} s  (bấm để hủy)`; b.classList.add('running');
+    $('cutProg').style.width = Math.min(100, s.cut.sec / s.cut_s * 100) + '%';
+  } else {
+    b.textContent = 'Bắt đầu cắt 10 giây'; b.classList.remove('running'); $('cutProg').style.width = '0';
+  }
+  b.disabled = !s.conn;
+
+  // ghi toan bo
+  const fs = $('fullState');
+  if (s.full && s.full.state === 'GHI') {
+    const t = s.full.sec, mm = String(Math.floor(t / 60)).padStart(2, '0'), ss = String(Math.floor(t % 60)).padStart(2, '0');
+    fs.className = 'state rec'; fs.innerHTML = `<span class="dot"></span>ĐANG GHI toàn bộ ${mm}:${ss} – tắt motor để tự xuất`;
+  } else {
+    fs.className = 'state'; fs.innerHTML = `<span class="dot"></span>` + (s.cfg.auto_full ? 'Chờ motor quay (≥ 100 rpm trong 1 s)' : 'Tự ghi đang tắt');
+  }
+  $('btnStop').disabled = $('btnDiscard').disabled = !(s.full && s.full.state === 'GHI');
+
+  // song
+  drawLine($('cvWave'), s.wave, 0, 3.3, '#ff6b5b', [0.5, 1.0, 1.65, 2.3, 2.8]);
+  if (s.stat) $('waveStat').textContent = `TB ${s.stat[0].toFixed(3)} V · min ${s.stat[1].toFixed(3)} V · max ${s.stat[2].toFixed(3)} V · dao động ${(s.stat[2] - s.stat[1]).toFixed(3)} V`
+    + (s.stat[0] < 0.1 ? '   ⚠ piezo ~0 V: kiểm tra dây/breadboard' : '');
+  drawEnv($('cvEnv'), s.env);
+  drawLine($('cvMic'), s.mic, -1, 1, '#f5b94a', null);
+
+  // cau hinh (khong de khi dang go)
+  if (!editing) {
+    $('folder').value = s.cfg.folder || ''; $('label').value = s.cfg.label || 'normal';
+    $('bearing').value = s.cfg.bearing || ''; $('autoFull').checked = !!s.cfg.auto_full;
+  }
+
+  // jobs
+  const J = $('jobs');
+  if (s.jobs.length) {
+    J.innerHTML = s.jobs.map((j, i) => {
+      const pct = j.total ? Math.round(j.done / j.total * 100) : 100, done = j.status === 'xong';
+      const kind = j.kind === 'cat10s' ? 'Cắt 10 s' : 'Toàn bộ';
+      return `<div class="job ${done ? 'done' : ''}"><div class="top"><div><div class="name">${j.name}</div>
+        <div class="meta">${kind} · ${j.sec} s · ${j.rpm} rpm · ${done ? `xong: ${j.good} ảnh tốt, ${j.bad} ảnh lỗi` : ({ 'cho': 'chờ xuất', 'dang xuat': 'đang xuất' }[j.status] || j.status) + ` ${j.done}/${j.total} ảnh`}</div></div>
+        ${j.path ? `<button data-open="${i}">Mở</button>` : ''}</div><div class="prog"><div style="width:${pct}%"></div></div></div>`;
+    }).join('');
+  }
+  $('log').textContent = s.msg.join('\n');
+}
+
+$('jobs').addEventListener('click', e => { const i = e.target.dataset.open; if (i !== undefined && S) post('/api/open', { path: S.jobs[i].path }); });
+$('btnCut').onclick = () => S && S.cut ? post('/api/cut_cancel') : post('/api/cut');
+$('btnStop').onclick = () => post('/api/full_stop');
+$('btnDiscard').onclick = () => { if (confirm('Bỏ lượt ghi toàn bộ đang chạy (không lưu)?')) post('/api/full_discard'); };
+$('btnPick').onclick = () => post('/api/pick');
+$('btnSave').onclick = () => { editing = false; post('/api/cfg', { folder: $('folder').value }); };
+$('btnOpen').onclick = () => post('/api/open');
+$('label').onchange = () => post('/api/cfg', { label: $('label').value });
+$('bearing').onchange = () => { editing = false; post('/api/cfg', { bearing: $('bearing').value }); };
+$('autoFull').onchange = () => post('/api/cfg', { auto_full: $('autoFull').checked });
+['folder', 'bearing'].forEach(id => { $(id).onfocus = () => editing = true; $(id).onblur = () => setTimeout(() => editing = false, 300); });
+$('folder').onkeydown = e => { if (e.key === 'Enter') $('btnSave').click(); };
+
+async function loop() {
+  try { render(await (await fetch('/api/state')).json()); }
+  catch (e) { $('conn').className = 'pill off'; $('conn').textContent = 'Server đã tắt'; }
+  setTimeout(loop, 80);
+}
+let scalBusy = false;
+setInterval(() => {
+  if (scalBusy || !S || !S.conn) return; scalBusy = true;
+  const im = new Image(); im.onload = im.onerror = () => { if (im.naturalWidth) $('scal').src = im.src; scalBusy = false; };
+  im.src = '/api/scalogram.png?t=' + Date.now();
+}, 300);
+loop();
+</script>
+</body>
+</html>
