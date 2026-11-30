@@ -1,0 +1,144 @@
+THÔNG SỐ VÀ KÍCH THƯỚC LINH KIỆN – GIÀN THỬ VÒNG BI 608
+=========================================================
+Đơn vị: mm (trừ khi ghi khác).
+Ký hiệu: D = dài, R = rộng, C = cao/dày, Ø = đường kính.
+Dấu ~ : kích thước tham khảo theo loại phổ biến, cần đo lại hàng thật trước khi khoan hay bắt vít.
+
+
+A. CƠ KHÍ
+---------
+1. Vòng bi 608 loại hở – SL: 8 (2 lành, 6 tạo lỗi)
+   Ø ngoài 22 · Ø trong 8 · dày 7 · 7–8 viên bi, thép crôm, không nắp chắn
+
+2. Trục thép trơn – SL: 1
+   Ø8 · dài 250 (mua 300, cắt bớt) · thép hoặc inox, loại trục trượt máy in 3D
+
+3. Gối đỡ KFL08 (mặt bích 2 lỗ) – SL: 1
+   D 48 · R 27 · dày ~13 · lỗ trục Ø8 · 2 lỗ bắt vít cách nhau 37
+
+4. Khớp nối mềm 5×8 (nhôm, rãnh xoắn) – SL: 1
+   Ø19 · dài 25 · lỗ Ø5 (phía motor) / Ø8 (phía trục) · 2 vít hãm
+
+5. Đĩa tải: bánh GT2 60 răng, lỗ 8 mm (từ bộ GT2 20-60 trục 8-8mm) – SL: 1
+   Ø ~38 (vành chặn ~Ø42) · dày ~16 · lỗ Ø8 · 2 vít hãm
+   Chỉ dùng bánh 60 răng, bỏ dây đai và bánh 20 răng.
+   Thêm tải: long đền M8 to bản (Ø ngoài ~24, dày ~2) xếp chồng, khóa bằng đai ốc M8.
+
+6. Động cơ DC 775 – SL: 1
+   Thân Ø42 × dài 67 · trục Ø5 × dài ~17 (tròn hoặc chữ D)
+   2 lỗ ren M4 ở mặt trước, cách nhau ~29 · điện áp 12 V
+
+7. Gá motor V1 (gá chữ L cho 775) – SL: 1
+   Mặt đứng có lỗ trục và 2 lỗ M4 cách ~29; chân đế bắt xuống khối kê.
+   Đo lại theo hàng thật.
+
+
+B. GỖ (đặt thợ cắt / tự làm)
+----------------------------
+8. Đế gỗ – SL: 1
+   D 400 · R 200 · dày 18 · gỗ ván ép hoặc MDF
+
+9. Khối kê gá động cơ – SL: 1
+   Chân 60 × 60 · chiều cao: đo theo gá thật sao cho tâm trục motor cách mặt đế đúng 50
+
+10. Tấm A (tấm đứng gắn KFL08) – SL: 1
+    R 100 · C 80 · dày 18
+    Lỗ Ø24 xuyên, tâm cao 50 so với chân tấm · 2 lỗ Ø5 xuyên cách 37 theo phương ngang, cùng cao với tâm lỗ
+
+11. Ổ đỡ vòng bi B1 + B2 (2 mảnh ghép) – SL: 1 bộ
+    Tổng: R 70 · C 75 · dày 30
+    B1 (thân dưới) cao 50 · B2 (nắp) cao 25 · mặt ghép đi qua tâm lỗ (cao 50)
+    Hốc Ø22 sâu 7 (mặt quay về motor) · lỗ trục Ø16 xuyên
+    2 lỗ bu lông cách nhau 50 (cách mỗi cạnh bên 10), nằm giữa bề dày
+      - B1: lỗ Ø7 sâu ~13 để cấy ốc M5 · B2: lỗ Ø5,5 xuyên
+    (Bản in 3D: cùng kích thước, dùng đai ốc đồng cấy nhiệt M5.)
+
+
+C. ĐỘNG CƠ VÀ NGUỒN
+-------------------
+12. Mạch điều tốc PWM 6–90 V 15 A – SL: 1
+    ~60 × 55 · cao ~30 (gồm tản nhiệt) · cọc vít: − motor + / − Power + · núm vặn rời 3 dây
+
+13. Adapter 12 V 5 A – SL: 1
+    Đầu cắm DC 5,5 × 2,1 (một số loại 5,5 × 2,5) · dây dài ~1–1,5 m
+
+14. Jack DC cái có cọc vít (đầu chuyển) – SL: 1
+    Khớp đầu 5,5 × 2,1 · ~D 30 × R 15
+
+15. Dây điện cho motor và nguồn – 1 m mỗi màu đỏ/đen
+    Tiết diện ≥ 0,5 mm² (≈ 20 AWG) – KHÔNG dùng dây jumper
+
+16. Cảm biến tốc độ hồng ngoại (khe chữ U, LM393) – SL: 1
+    Module ~32 × 14 · khe rộng 5, sâu ~10 · 1 lỗ M3 · 3 chân VCC/GND/OUT
+    Kèm miếng chắn gắn trên trục: nhựa/nhôm mỏng ~10 × 15, dày ≤ 1
+
+
+D. CẢM BIẾN VÀ MẠCH ĐO
+----------------------
+17. ESP32 DevKit V1, 30 chân, USB Type-C, chip CH340 – SL: 1
+    D ~51,5 · R ~28,5 · cao ~13 (có chân header) · bước chân 2,54 · khoảng cách 2 hàng chân 25,4
+
+18. Op-amp MCP6002-I/P (DIP-8) – SL: 1–2
+    Thân 9,8 × 6,4 · bước chân 2,54 · 2 hàng cách 7,62
+
+19. Micro I2S INMP441 – SL: 1
+    Bo tròn Ø ~14 · 6 chân (SD, VDD, GND, L/R, WS, SCK) · cần hàn header
+
+20. Đĩa piezo có dây – SL: 3 (1 dùng, 2 dự phòng)
+    Ø27 · dày ~0,5 (lớp gốm Ø ~19) · 2 dây hàn sẵn
+
+21. Breadboard 400 lỗ (loại 400-8555) – SL: 1
+    D 85 · R 55 · C 8,5 · mặt dưới có keo dán
+
+22. Dây jumper – 1 bó đực–đực + 1 bó đực–cái
+    Dài 20 cm · chỉ dùng cho phía ESP32 và cảm biến
+
+23. Cáp USB truyền dữ liệu – SL: 1
+    USB-A sang Type-C (khuyên dùng hơn C-to-C) · dài 1 m · kèm đầu chuyển USB-C → USB-A cho MacBook
+
+24. Linh kiện mạch khuếch đại (cắm breadboard):
+    - Điện trở 100 kΩ (1/4 W): 2 cái   – thân ~Ø2,3 × 6
+    - Điện trở 1 MΩ: 1 cái
+    - Điện trở 1 kΩ: 2 cái
+    - Biến trở tinh chỉnh 100 kΩ (3296W): 1 cái – ~9,5 × 10 × 4,8, 3 chân bước 2,54
+    - Tụ hóa 10 µF ≥ 16 V: 2 cái    – ~Ø5 × 11
+    - Tụ gốm 10 nF (mã 103): 1 cái  – chân bước 2,54 / 5,08
+    - Tụ gốm 100 nF (mã 104): 1 cái (tuỳ chọn, hàn ngang 2 cọc motor chống nhiễu)
+
+25. Keo AB (hoặc 502) – 1 tuýp, để dán piezo
+
+
+E. ỐC VÍT
+---------
+26. Bu lông lục giác M5 × 35 + long đền phẳng + long đền vênh M5 – 2 bộ   (nắp B2 vào thân B1)
+27. Ốc cấy gỗ M5 × 10 (có tai)                         – 2 cái   (ren trong cho B1; khoan Ø7)
+28. Bu lông M4 × 30 + đai ốc M4 + long đền phẳng/vênh   – 2 bộ   (KFL08 vào tấm A)
+29. Bu lông M4 × 8 + long đền vênh M4                   – 2–4 cái (gá V1 vào mặt motor; không dài quá 10)
+30. Vít gỗ Ø4 × 40                                      – 6–10 cái (bắt từ dưới đế lên khối kê, tấm A, B1)
+31. Vít gỗ Ø4 × 20                                      – 4–10 cái (chân gá V1 xuống khối kê)
+32. Cột đồng M3 cao 10 + vít M3 × 6 + đai ốc M3          – 8 bộ   (PWM 4, ESP32 4)
+33. Vít M3 × 12 + đai ốc M3                              – 1–2 bộ (module IR)
+34. Long đền M8 to bản + đai ốc M8                       – ~10 long đền, 1–2 đai ốc (thêm tải lên đĩa)
+
+
+F. DỤNG CỤ TẠO LỖI VÀ AN TOÀN
+-----------------------------
+35. Máy mài mini / bút khắc (có thể mượn)
+36. Mũi mài kim cương chuôi 3 mm, đầu tròn hoặc trụ – vết lỗi rộng 0,5–1 mm
+37. Kính bảo hộ
+38. Đồng hồ vạn năng (đo cực adapter, kiểm tra mạch)
+39. Mỏ hàn + thiếc (hàn dây motor, header INMP441, piezo)
+
+
+VỊ TRÍ TRÊN ĐẾ (đo từ mép trái / mép sau)
+-----------------------------------------
+Đường tâm trục: song song mép dài, cách mép sau 70. Tâm trục cao 50 so với mặt đế.
+  Khối kê 60×60      x 43–103   y 40–100
+  Tấm A (dày 18)     x 151–169  y 20–120
+  Cảm biến IR        x 200–210  y 63–77
+  Ổ đỡ B1            x 245–275  y 35–105
+  Micro INMP441      x 287–293  y 112–118
+  Mạch PWM           x 30–90    y 140–180
+  Breadboard         x 140–225  y 135–190
+  ESP32              x 250–302  y 146–174
+  Trục Ø8            từ x 118 đến x 368 · đĩa tải ở x ~330–345
