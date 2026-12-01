@@ -1,0 +1,37 @@
+{
+  "_note": "Official scored numbers (not recomputed by the demo). Source: results/ket_qua_cv_v3.md. All 3 backbones are main models.",
+  "recipe": {
+    "en": "J2 = J0 + Ottawa; hybrid (CWT jet 224x224 + 58 v3 physics features), concat, CBAM none, Focal + WRS, seed 42; diagnosis = 10-window vote (~0.94 s, mean softmax); HUST scored once with the 5-fold ensemble.",
+    "vi": "J2 = J0 + Ottawa; hybrid (CWT jet 224x224 + 58 đặc trưng vật lý v3), concat, CBAM none, Focal + WRS, seed 42; chẩn đoán = vote 10 cửa sổ (~0,94 s, mean softmax); HUST chấm bằng ensemble 5 fold, chấm 1 lần."
+  },
+  "chance_level": 0.25,
+  "main_table": [
+    {"model": "EfficientNet-B0", "cv_oof_55_bearings": 0.797, "hust_vote10_macro_f1": 0.550, "hust_acc": 0.652},
+    {"model": "ResNet18",        "cv_oof_55_bearings": 0.797, "hust_vote10_macro_f1": 0.526, "hust_acc": 0.623},
+    {"model": "ConvNeXt-Tiny",   "cv_oof_55_bearings": 0.780, "hust_vote10_macro_f1": 0.545, "hust_acc": 0.645}
+  ],
+  "hust_recall_effnet": {"normal": 0.72, "outer": 0.72, "inner": 0.88, "ball": 0.02},
+  "cv_per_fold_vote10": {
+    "EfficientNet-B0": [0.698, 0.664, 0.934, 0.743, 0.850],
+    "ResNet18":        [0.694, 0.635, 0.924, 0.787, 0.896],
+    "ConvNeXt-Tiny":   [0.699, 0.628, 0.930, 0.770, 0.838]
+  },
+  "hust_per_fold": {
+    "EfficientNet-B0": [0.535, 0.547, 0.555, 0.535, 0.531],
+    "ResNet18": null,
+    "ConvNeXt-Tiny":   [0.546, 0.543, 0.536, 0.545, 0.499]
+  },
+  "ottawa_helps_transfer": {"J0_hust": 0.476, "J2_hust": 0.550},
+  "limitations": {
+    "en": [
+      "The ball class is almost never recognised on a new rig (recall 0.02 on HUST) with all 3 backbones, so the cause is the data, not the architecture.",
+      "HUST was used as a test set once and never to tune the models.",
+      "One seed; hyperparameters shared by the 3 backbones."
+    ],
+    "vi": [
+      "Lớp ball gần như không nhận ra trên giàn mới (recall 0,02 trên HUST) ở cả 3 backbone -> do dữ liệu, không do kiến trúc.",
+      "HUST đã dùng làm test 1 lần, không dùng để chỉnh model.",
+      "Một seed, siêu tham số dùng chung cho 3 backbone."
+    ]
+  }
+}
