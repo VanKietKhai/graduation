@@ -8,19 +8,26 @@ WEB GIAM SAT REALTIME - gian thu vong bi 608  (chay tren localhost)
     Song realtime van chay tiep, luot ghi toan bo khong bi anh huong.
   - Thu muc xuat do ban chon tren trang (nut "Chon thu muc..." mo hop chon thu muc cua macOS).
 
-Anh CWT giong luc train: ha mau 12 kHz, cua so 2048, buoc 1024, z-score, Morlet 'morl',
-scale 1..64, |he so| min-max, colormap jet, 224x224. Cua so co mau loi (piezo ~0 V, bao hoa,
-goi hong) dua vao anh_cwt/loi/ de khong lan vao du lieu train.
+  - CHAN DOAN J2 (code v3 cua nhom): sau moi doan cat 10 s, 15 model J2 (3 backbone x 5 fold) + kiem tra
+    pho bao cho ket luan normal / outer / inner / ball / khong chac chan. Chan doan lai duoc moi thu muc xuat.
+    Tuy chon de nhieu moi truong (Noises-master) o muc SNR 10 / 5 / 0 / -5 dB.
 
-Chay:   python3 web_giam_sat.py                 (tu tim cong /dev/cu.usbserial-*)
-        python3 web_giam_sat.py --port /dev/cu.usbserial-10
+Anh CWT: neu co thu muc v3 + PyWavelets thi dung DUNG pipeline luc train J2 (prepare_data.py: 12 kHz,
+cua so 2048 buoc 1024, z-score, Morlet 128 tan so 50-5400 Hz, jet, 224x224). Khong co thi dung CWT cu
+(scale 1..64). Cua so co mau loi (piezo ~0 V, bao hoa, goi hong) dua vao anh_cwt/loi/.
+
+Doc cong USB o mot TIEN TRINH rieng: chan doan / xuat anh nang CPU khong lam roi byte nua.
+Toc do baud tu do: thu 1.000.000 roi 2.000.000 (firmware moi cua nhom la 1M, ban cu la 2M).
+
+Chay:   python3 web_giam_sat.py                 (tu tim cong /dev/cu.usbserial-* hoac COMx)
+        python3 web_giam_sat.py --port COM9     (Windows)
         python3 web_giam_sat.py --gia-lap       (khong can ESP32, du lieu gia de thu giao dien)
-Can firmware giam_sat_vong_bi.ino (2.000.000 baud). Dong Arduino Serial Monitor truoc khi chay.
+Dong Arduino Serial Monitor truoc khi chay.
 """
 import os
 os.environ.setdefault("MPLBACKEND", "Agg")
 
-import argparse, glob, io, json, queue, re, struct, subprocess, sys, threading, time, wave, webbrowser
+import argparse, glob, io, json, multiprocessing as mp, queue, re, struct, subprocess, sys, threading, time, wave, webbrowser
 from collections import deque
 from datetime import datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -40,6 +47,7 @@ except ImportError:
     import types
     sys.modules["serial"] = types.SimpleNamespace(Serial=None)   # che do gia lap khong can pyserial
 import ghi_tu_dong as g  # Rx (doc serial), write_wav, to_volt, FS_P, FS_M
+import chan_doan_j2 as j2mod
 
 FS_P, FS_M = g.FS_P, g.FS_M
 N_BALLS, D_BALL, D_PITCH = 7, 3.969, 15.0
@@ -149,6 +157,94 @@ class FakeSerial:
         pass
 
 
+def _reader_proc(port, baud, q, stop):
+    """Tien trinh con: chi doc cong serial va day byte sang tien trinh chinh (khong bao gio bi nghen GIL)."""
+    s = None
+    try:
+        if port == "gia-lap":
+            s = FakeSerial()
+        else:
+            import serial as _ser
+            s = _ser.Serial(port, baud, timeout=0.02)
+            s.reset_input_buffer()
+        q.put(("ok", None))
+        while not stop.is_set():
+            b = s.read(getattr(s, "in_waiting", 0) or 4096)
+            if b:
+                q.put(("d", b))
+    except Exception as e:
+        q.put(("err", f"{type(e).__name__}: {e}"))
+    finally:
+        try:
+            s.close()
+        except Exception:
+            pass
+
+
+class ProcSerial:
+    """Giao dien giong serial.Serial cho Rx, nhung byte den tu tien trinh con _reader_proc."""
+    def __init__(self, port, baud, timeout=0.02):
+        ctx = mp.get_context("spawn")
+        self.q, self.stop = ctx.Queue(), ctx.Event()
+        self.p = ctx.Process(target=_reader_proc, args=(port, baud, self.q, self.stop), daemon=True)
+        self.p.start()
+        self.in_waiting = 0
+        try:
+            k, v = self.q.get(timeout=15)
+        except queue.Empty:
+            self.close()
+            raise IOError("tien trinh doc cong khong khoi dong")
+        if k == "err":
+            self.close()
+            raise IOError(v)
+
+    def read(self, n=4096):
+        try:
+            k, v = self.q.get(timeout=0.05)
+        except queue.Empty:
+            if not self.p.is_alive():
+                raise IOError("tien trinh doc cong da dung")
+            return b""
+        if k == "err":
+            raise IOError(v)
+        out = [v]
+        try:
+            for _ in range(64):
+                k, v = self.q.get_nowait()
+                if k == "err":
+                    raise IOError(v)
+                out.append(v)
+        except queue.Empty:
+            pass
+        return b"".join(out)
+
+    def reset_input_buffer(self):
+        try:
+            while True:
+                self.q.get_nowait()
+        except queue.Empty:
+            pass
+
+    def close(self):
+        self.stop.set()
+        self.p.join(1.5)
+        if self.p.is_alive():
+            self.p.terminate()
+
+
+def list_serial_ports():
+    ports = sorted(glob.glob("/dev/cu.usbserial-*")) + sorted(glob.glob("/dev/cu.wchusbserial*")) \
+        + sorted(glob.glob("/dev/ttyUSB*"))
+    if not ports:
+        try:
+            from serial.tools import list_ports
+            ports = [p.device for p in list_ports.comports()
+                     if "CH340" in (p.description or "") or "USB" in (p.description or "")]
+        except Exception:
+            pass
+    return ports
+
+
 class Tap(deque):
     """deque cua Rx: moi lan Rx append goi moi thi goi them cb (dang giu rx.lock)."""
     def __init__(self, maxlen, cb):
@@ -165,45 +261,75 @@ class Rig:
         self.lock = threading.RLock()
         self.rx = None
         self.cfg = {"folder": os.path.join(os.path.expanduser("~"), "Documents", "GianThu608", "du_lieu_web"),
-                    "label": "normal", "bearing": "b01", "auto_full": True}
+                    "label": "normal", "bearing": "b01", "auto_full": True,
+                    "v3": "", "models": "", "noise": "", "auto_diag": True, "snr": None}
         try:
             self.cfg.update(json.load(open(CFG, encoding="utf-8")))
         except Exception:
             pass
         self.full = {"state": "CHO", "t_on": None, "t_off": None, "t0": None, "p": [], "m": [], "rr": []}
         self.cut = None
-        self.msg = deque(maxlen=6)
+        self.msg = deque(maxlen=8)
         self.jobs = []
         self.q = queue.Queue()
+        self.dq = queue.Queue()
+        self.last_diag = None
         self._scal = (0.0, b"")
+        self._pipe = None
+        self.j2 = j2mod.J2(self.cfg.get("v3") or None, self.cfg.get("models") or None, self.cfg.get("noise") or None)
+        self.j2.load_async()
+        g.serial.Serial = ProcSerial          # Rx doc qua tien trinh rieng
         self.connect()
         threading.Thread(target=self._control, daemon=True).start()
         threading.Thread(target=self._worker, daemon=True).start()
+        threading.Thread(target=self._diag_worker, daemon=True).start()
 
-    # --- ket noi serial ---
+    # --- ket noi serial (tu do baud) ---
     def connect(self):
         if self.demo:
-            g.serial.Serial = FakeSerial
-            port = "gia-lap"
+            ports = ["gia-lap"]
         else:
-            port = self.port or (sorted(glob.glob("/dev/cu.usbserial-*")) + sorted(glob.glob("/dev/cu.wchusbserial*")) + [None])[0]
-        if not port:
+            ports = [self.port] if self.port else list_serial_ports()
+        if not ports:
             self.rx = None
             return False
-        try:
-            rx = g.Rx(port, self.baud)
-        except Exception as e:
-            self.rx = None
-            self.note(f"Khong mo duoc cong {port}: {e}")
-            return False
-        rx.vp = Tap(400, self._on_p)    # ~5 s piezo cho bieu do bao
-        rx.vm = Tap(60, self._on_m)
-        rx.start()
-        self.rx, self.port_used = rx, port
-        self.note(f"Da ket noi {port}")
-        return True
+        port = ports[0]
+        bauds = [self.baud] if self.baud else [b for b in dict.fromkeys(
+            [self.cfg.get("baud_ok"), 1_000_000, 2_000_000]) if b]
+        if self.demo:
+            bauds = bauds[:1]
+        for baud in bauds:
+            try:
+                rx = g.Rx(port, baud)
+            except Exception as e:
+                self.rx = None
+                self.note(f"Khong mo duoc cong {port}: {e}")
+                return False
+            rx.vp = Tap(400, self._on_p)    # ~5 s piezo cho bieu do bao
+            rx.vm = Tap(60, self._on_m)
+            rx.start()
+            t0 = time.monotonic()
+            while time.monotonic() - t0 < 2.5 and not (1 in rx.exp and 3 in rx.exp) and rx.alive:
+                time.sleep(0.1)
+            if 1 in rx.exp or self.demo:
+                self.rx, self.port_used, self.baud_used = rx, port, baud
+                if not self.demo and self.cfg.get("baud_ok") != baud:
+                    self.cfg["baud_ok"] = baud
+                    self.save_cfg()
+                self.note(f"Da ket noi {port} @ {baud:,} baud".replace(",", "."))
+                return True
+            rx.alive = False
+            try:
+                rx.ser.close()
+            except Exception:
+                pass
+            self.note(f"{port} @ {baud:,} baud: khong co du lieu, thu toc do khac".replace(",", "."))
+        self.rx = None
+        return False
 
     def note(self, s):
+        if self.msg and self.msg[0][10:] == s:          # khong lap lai cung mot dong (vd. thu ket noi lai)
+            return
         self.msg.appendleft(f"{datetime.now():%H:%M:%S}  {s}")
         print(s)
 
@@ -245,6 +371,10 @@ class Rig:
                 last_try = now
                 if self.rx is not None:
                     self.note("Mat ket noi ESP32, dang thu ket noi lai...")
+                    try:
+                        self.rx.ser.close()
+                    except Exception:
+                        pass
                     self.rx = None
                 self.connect()
             if self.rx is None:
@@ -263,7 +393,8 @@ class Rig:
                     if self.cfg.get("auto_full", True) and rpm >= RPM_MIN:
                         f["t_on"] = f["t_on"] or now
                         if now - f["t_on"] >= 1.0:
-                            f.update(state="GHI", t0=now, t_off=None, p=[], m=[], rr=[], start_dt=datetime.now())
+                            f.update(state="GHI", t0=now, t_off=None, p=[], m=[], rr=[], start_dt=datetime.now(),
+                                     lost0=dict(self.rx.lost))
                             self.note("Truc dang quay -> bat dau GHI TOAN BO")
                     else:
                         f["t_on"] = None
@@ -279,7 +410,7 @@ class Rig:
                         self.cut = None
                         p = np.concatenate(c["p"])[: int(CUT_S * FS_P)]
                         m = np.concatenate(c["m"])[: int(CUT_S * FS_M)] if c["m"] else np.zeros(0, np.int16)
-                        self._enqueue("cat10s", p, m, c["rr"], c["start"])
+                        self._enqueue("cat10s", p, m, c["rr"], c["start"], self._lost_since(c.get("lost0")))
                         self.note("Da cat xong 10 s -> dang xuat file")
                     elif c["t_off"] and now - c["t_off"] >= 0.5:
                         self.cut = None
@@ -290,13 +421,14 @@ class Rig:
         p = np.concatenate(f["p"]) if f["p"] else np.zeros(0, np.int16)
         m = np.concatenate(f["m"]) if f["m"] else np.zeros(0, np.int16)
         rr, start = f["rr"], f.get("start_dt")
+        lost = self._lost_since(f.get("lost0"))
         f.update(state="CHO", t_on=None, t_off=None, t0=None, p=[], m=[], rr=[])
         p = p[: max(0, len(p) - int(TRIM_END_S * FS_P))]
         m = m[: max(0, len(m) - int(TRIM_END_S * FS_M))]
         if len(p) < WINDOW * FS_P / MODEL_FS:
             self.note("Luot ghi qua ngan, bo qua")
             return
-        self._enqueue("toanbo", p, m, rr, start or datetime.now())
+        self._enqueue("toanbo", p, m, rr, start or datetime.now(), lost)
         self.note(f"{why} -> dung ghi, dang xuat TOAN BO ({len(p) / FS_P:.1f} s)")
 
     # --- lenh tu trang web ---
@@ -308,7 +440,8 @@ class Rig:
         if self.rpm_now() == 0:
             return "Truc chua quay - bat motor truoc khi cat"
         with self.rx.lock:
-            self.cut = {"p": [], "m": [], "np": 0, "rr": [], "t_off": None, "start": datetime.now()}
+            self.cut = {"p": [], "m": [], "np": 0, "rr": [], "t_off": None, "start": datetime.now(),
+                        "lost0": dict(self.rx.lost)}
         self.note("Bat dau cat 10 s")
         return None
 
@@ -331,15 +464,24 @@ class Rig:
         self.note("Da bo luot ghi toan bo dang chay")
         return None
 
+    def _lost_since(self, lost0):
+        """Goi mat CUA RIENG ban thu nay (Rx dem cong don tu luc ket noi)."""
+        if self.rx is None:
+            return {}
+        cur = dict(self.rx.lost)
+        lost0 = lost0 or {}
+        return {str(k): max(0, int(v) - int(lost0.get(k, 0))) for k, v in cur.items()}
+
     # --- xuat file (luong rieng, lan luot) ---
-    def _enqueue(self, kind, p, m, rr, start):
+    def _enqueue(self, kind, p, m, rr, start, lost=None):
         r = [x for x in rr if x > 0]
         med = int(np.median(r)) if r else 0
         label, bearing = safe(self.cfg.get("label", "")) or "chua_gan", safe(self.cfg.get("bearing", ""))
         name = "_".join(x for x in [label, bearing, kind, f"{start:%Y%m%d_%H%M%S}", f"{med}rpm"] if x)
         n_win = max(0, (int(round(len(p) * MODEL_FS / FS_P)) - WINDOW) // HOP + 1)
         job = {"name": name, "kind": kind, "status": "cho", "done": 0, "total": n_win, "path": "",
-               "good": 0, "bad": 0, "sec": round(len(p) / FS_P, 2), "rpm": med}
+               "good": 0, "bad": 0, "sec": round(len(p) / FS_P, 2), "rpm": med, "lost": lost or {},
+               "diag_status": None, "diag": None, "diag_prog": 0}
         self.jobs.insert(0, job)
         del self.jobs[12:]
         self.q.put((job, p, m, rr, dict(self.cfg), start))
@@ -352,6 +494,94 @@ class Rig:
             except Exception as e:
                 job["status"] = f"loi: {e}"
                 self.note(f"Loi xuat {job['name']}: {e}")
+                continue
+            if job["kind"] == "cat10s" and cfg.get("auto_diag", True):
+                self.request_diag(job["path"], job)
+
+    # --- chan doan J2 (luong rieng, lan luot) ---
+    def request_diag(self, path, job=None):
+        info = self.j2.info()
+        if job is None:
+            job = next((j for j in self.jobs if j.get("path") == path), None)
+        if job is None:
+            job = {"name": os.path.basename(path.rstrip("/\\")), "kind": "co_san", "status": "xong", "done": 0,
+                   "total": 0, "path": path, "good": 0, "bad": 0, "sec": 0, "rpm": 0, "lost": {},
+                   "diag_status": None, "diag": None, "diag_prog": 0}
+            self.jobs.insert(0, job)
+            del self.jobs[12:]
+        if info["status"] not in ("san_sang", "dang_nap"):
+            job["diag_status"] = "Model chưa sẵn sàng: " + (info["detail"] or info["status"])
+            return info["detail"] or "Model J2 chua san sang"
+        job["diag_status"] = "chờ chẩn đoán"
+        self.dq.put(job)
+        return None
+
+    def _diag_worker(self):
+        while True:
+            job = self.dq.get()
+            while self.j2.info()["status"] == "dang_nap":
+                job["diag_status"] = "chờ nạp model J2..."
+                time.sleep(0.5)
+            snr = self.cfg.get("snr")
+
+            def prog(frac, text=""):
+                job["diag_prog"] = round(float(frac), 3)
+                job["diag_status"] = f"đang chẩn đoán · {text}"
+            try:
+                job["diag_status"] = "đang chẩn đoán"
+                s = self.j2.diagnose_folder(job["path"], None if snr in (None, "") else float(snr), progress=prog)
+                light = {k: s[k] for k in ("thu_muc", "ket_luan", "ten_ket_luan", "do_tin_cay", "ly_do", "model_du_doan",
+                                           "xac_suat", "pho_bao_db", "nguong_pho_bao_db", "tan_so_loi_hz",
+                                           "canh_bao", "nhan_that", "rpm", "thoi_gian_chay_s", "so_cua_so",
+                                           "nhan_doan", "snr_db", "nhieu")}
+                light["theo_backbone"] = {b: {"pred": v["pred"], "confidence": v["confidence"]}
+                                          for b, v in s["theo_backbone"].items()}
+                light["path"] = job["path"]
+                job["diag"], job["diag_status"], job["diag_prog"] = light, "xong", 1
+                self.last_diag = light
+                self.note(f"Chan doan {job['name']}: {s['ten_ket_luan']} ({s['do_tin_cay'] * 100:.0f}%)")
+            except Exception as e:
+                job["diag_status"] = "lỗi: " + self.j2._msg_text(e)
+                self.note(f"Loi chan doan {job['name']}: {self.j2._msg_text(e)}")
+
+    def list_exports(self):
+        base = os.path.expanduser(self.cfg["folder"])
+        out = []
+        for jp in glob.glob(os.path.join(base, "*", "thong_tin.json")):
+            d = os.path.dirname(jp)
+            if not os.path.isfile(os.path.join(d, "piezo.wav")):
+                continue
+            item = {"name": os.path.basename(d), "path": d, "mtime": os.path.getmtime(jp)}
+            try:
+                t = json.load(open(jp, encoding="utf-8"))
+                item.update(sec=t.get("thoi_luong_s"), rpm=t.get("rpm_trung_vi"), loai=t.get("loai"),
+                            good=t.get("so_anh_tot"), bad=t.get("so_anh_loi"))
+            except Exception:
+                pass
+            cp = os.path.join(d, "chan_doan.json")
+            if os.path.isfile(cp):
+                try:
+                    c = json.load(open(cp, encoding="utf-8"))
+                    item["diag"] = {"ket_luan": c.get("ket_luan"), "ten_ket_luan": c.get("ten_ket_luan"),
+                                    "do_tin_cay": c.get("do_tin_cay")}
+                except Exception:
+                    pass
+            out.append(item)
+        out.sort(key=lambda i: -i["mtime"])
+        return out[:40]
+
+    def cwt_pipe(self):
+        """Pipeline anh CWT: J2 (v3 prepare_data) neu co, khong thi CWT cu."""
+        if self._pipe is not None and self._pipe[1] is None and self.j2.status == "san_sang":
+            self._pipe = None                       # thu vien vua co: chuyen sang CWT cua J2
+        if self._pipe is None:
+            p = self.j2.cwt_pipeline()
+            if p:
+                r12, wins, img = p
+                self._pipe = (r12, wins, img, "J2 v3 prepare_data (morl, 128 tan so 50-5400 Hz)")
+            else:
+                self._pipe = (lambda x, fs: to12k(x), None, None, CWT_SRC + " (CWT cu, scale 1..64)")
+        return self._pipe
 
     def _export(self, job, p, m, rr, cfg, start):
         job["status"] = "dang xuat"
@@ -367,12 +597,14 @@ class Rig:
         if len(m):
             g.write_wav(os.path.join(out, "mic.wav"), FS_M, m)
 
-        x = to12k(p)
+        r12, wins_f, img_f, cwt_src = self.cwt_pipe()
+        x = r12(p.astype(np.float64), FS_P)
         bad = bad_mask(p)
         b12 = bad[np.minimum((np.arange(len(x)) * FS_P / MODEL_FS).astype(int), len(bad) - 1)]
         sample = None
+        wins = wins_f(x) if wins_f else None
         for i, s in enumerate(range(0, len(x) - WINDOW + 1, HOP)):
-            img = scalogram(x[s:s + WINDOW])
+            img = img_f(wins[i]) if wins_f else scalogram(x[s:s + WINDOW])
             if b12[s:s + WINDOW].any():
                 img.save(os.path.join(bad_dir, f"w{i:04d}.png")); job["bad"] += 1
             else:
@@ -390,10 +622,11 @@ class Rig:
                 "rpm_trong_dai_1730_1797": bool(r) and RPM_LO <= job["rpm"] <= RPM_HI,
                 "vong_bi": {"ma": "608", "so_bi": N_BALLS, "d_mm": D_BALL, "D_mm": D_PITCH},
                 **fault_freqs(job["rpm"]),
-                "cwt": {"fs": MODEL_FS, "cua_so": WINDOW, "buoc": HOP, "wavelet": "morl", "scale": "1..64",
-                        "anh": f"{IMG}x{IMG} jet", "nguon": CWT_SRC},
+                "cwt": {"fs": MODEL_FS, "cua_so": WINDOW, "buoc": HOP, "wavelet": "morl",
+                        "anh": f"{IMG}x{IMG} jet", "nguon": cwt_src},
                 "so_anh_tot": job["good"], "so_anh_loi": job["bad"],
-                "goi_mat": dict(self.rx.lost) if self.rx else {}}
+                "goi_mat": job.get("lost", {}), "goi_mat_rieng_ban_thu": True,
+                "baud": getattr(self, "baud_used", None)}
         json.dump(info, open(os.path.join(out, "thong_tin.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=2)
         try:
             self._overview(os.path.join(out, "tong_quan.png"), p, x, sample, rr, info)
@@ -424,9 +657,11 @@ class Rig:
     def state(self):
         rx = self.rx
         d = {"conn": rx is not None, "port": getattr(self, "port_used", None) if rx else None,
+             "baud": getattr(self, "baud_used", None) if rx else None,
              "demo": self.demo, "rpm": self.rpm_now(), "lo": RPM_LO, "hi": RPM_HI,
              "cfg": self.cfg, "msg": list(self.msg), "cut_s": CUT_S,
-             "jobs": [dict((k, v) for k, v in j.items()) for j in self.jobs]}
+             "jobs": [dict((k, v) for k, v in j.items()) for j in self.jobs],
+             "j2": self.j2.info(), "diag_last": self.last_diag, "cwt": self.cwt_pipe()[3]}
         if rx is None:
             return d
         with rx.lock:
@@ -460,7 +695,12 @@ class Rig:
             p = np.concatenate(list(rx.vp))[-need:] if rx.vp else np.zeros(0)
         if len(p) < need:
             return png
-        img = scalogram(to12k(p)[-WINDOW:])
+        r12, wins_f, img_f, _ = self.cwt_pipe()
+        x12 = r12(p.astype(np.float64), FS_P)[-WINDOW:]
+        if wins_f:
+            img = img_f(wins_f(x12)[0])
+        else:
+            img = scalogram(x12)
         b = io.BytesIO(); img.save(b, "PNG")
         self._scal = (time.monotonic(), b.getvalue())
         return self._scal[1]
@@ -502,6 +742,16 @@ def make_handler(rig):
                 return self._send(200, rig.state())
             if path == "/api/scalogram.png":
                 return self._send(200, rig.scal_png(), "image/png")
+            if path == "/api/exports":
+                return self._send(200, rig.list_exports())
+            if path == "/api/diag_png":
+                from urllib.parse import parse_qs, urlparse
+                fp = parse_qs(urlparse(self.path).query).get("path", [""])[0]
+                png = os.path.join(fp, "chan_doan.png")
+                if fp and os.path.isfile(png) and os.path.realpath(fp).startswith(
+                        os.path.realpath(os.path.expanduser(rig.cfg["folder"]))):
+                    return self._send(200, open(png, "rb").read(), "image/png")
+                return self._send(404, {"err": "khong co"})
             self._send(404, {"err": "khong co"})
 
         def do_POST(self):
@@ -526,6 +776,19 @@ def make_handler(rig):
                         rig.cfg[k] = str(body[k])[:40]
                 if "auto_full" in body:
                     rig.cfg["auto_full"] = bool(body["auto_full"])
+                if "auto_diag" in body:
+                    rig.cfg["auto_diag"] = bool(body["auto_diag"])
+                if "snr" in body:
+                    v = body["snr"]
+                    rig.cfg["snr"] = None if v in (None, "", "clean") else float(v)
+                if any(k in body for k in ("v3", "models", "noise")):
+                    for k in ("v3", "models", "noise"):
+                        if k in body:
+                            rig.cfg[k] = os.path.expanduser(str(body[k]).strip())
+                    rig.j2.configure(rig.cfg["v3"] or None, rig.cfg["models"] or None, rig.cfg["noise"] or None)
+                    rig._pipe = None
+                    rig.j2.load_async()
+                    rig.note("Nap lai model J2 voi duong dan moi")
                 if "folder" in body:
                     fp = os.path.expanduser(str(body["folder"]).strip())
                     try:
@@ -541,6 +804,14 @@ def make_handler(rig):
                     rig.cfg["folder"] = fp.rstrip("/"); rig.save_cfg(); rig.note(f"Thu muc xuat: {rig.cfg['folder']}")
                 else:
                     err = "Khong chon thu muc (hoac khong phai macOS) - go duong dan vao o"
+            elif path == "/api/diagnose":
+                fp = str(body.get("path") or "")
+                if not os.path.isfile(os.path.join(fp, "piezo.wav")):
+                    err = "Thu muc khong co piezo.wav"
+                else:
+                    err = rig.request_diag(fp)
+            elif path == "/api/j2_load":
+                rig.j2.load_async()
             elif path == "/api/open":
                 fp = body.get("path") or rig.cfg["folder"]
                 os.makedirs(os.path.expanduser(rig.cfg["folder"]), exist_ok=True)
@@ -555,7 +826,7 @@ def make_handler(rig):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--port", default=None, help="cong serial, mac dinh tu tim /dev/cu.usbserial-*")
-    ap.add_argument("--baud", type=int, default=2_000_000)
+    ap.add_argument("--baud", type=int, default=0, help="0 = tu do (1.000.000 roi 2.000.000)")
     ap.add_argument("--http", type=int, default=8608)
     ap.add_argument("--gia-lap", action="store_true", help="du lieu gia, khong can ESP32")
     ap.add_argument("--khong-mo-trinh-duyet", action="store_true")
@@ -576,6 +847,12 @@ def main():
     print("Dang xuat not file con lai...")
     while any(j["status"] in ("cho", "dang xuat") for j in rig.jobs):
         time.sleep(0.5)
+    if rig.rx is not None:
+        try:
+            rig.rx.alive = False
+            rig.rx.ser.close()
+        except Exception:
+            pass
 
 
 if __name__ == "__main__":

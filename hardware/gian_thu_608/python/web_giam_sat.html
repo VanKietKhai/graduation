@@ -58,7 +58,25 @@
   .log { font-family: ui-monospace, Menlo, monospace; font-size: 12px; color: var(--mute); white-space: pre-wrap; }
   .toast { position: fixed; right: 16px; bottom: 16px; background: #2a1d1d; border: 1px solid var(--bad); color: #ffd6d2;
            padding: 10px 14px; border-radius: 8px; display: none; max-width: 360px; }
-  @media (max-width: 860px) { main { grid-template-columns: 1fr; padding: 12px 16px; } #rpm { font-size: 60px; } }
+  .verdict { font-size: 30px; font-weight: 700; margin: 4px 0 2px; }
+  .v-normal { color: var(--ok); } .v-outer, .v-inner, .v-ball { color: var(--bad); } .v-uncertain { color: var(--warn); }
+  .probs { display: grid; grid-template-columns: 70px 1fr 48px; gap: 6px 10px; align-items: center; margin-top: 12px; font-size: 13px; }
+  .probs .b { height: 10px; background: #222831; border-radius: 5px; overflow: hidden; }
+  .probs .b > div { height: 100%; background: var(--acc); }
+  .env { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+  .env .chip { border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; font-size: 12px; font-variant-numeric: tabular-nums; }
+  .env .chip.hit { border-color: var(--bad); color: #ffb4ab; }
+  .segs { display: flex; gap: 3px; margin-top: 10px; flex-wrap: wrap; }
+  .segs span { width: 18px; height: 18px; border-radius: 4px; display: inline-block; }
+  .warnlist { color: var(--warn); font-size: 12px; margin-top: 10px; }
+  .tag { padding: 2px 8px; border-radius: 99px; font-size: 12px; background: #222831; }
+  .tag.normal { background: rgba(46,204,113,.15); color: var(--ok); }
+  .tag.fault { background: rgba(231,76,60,.15); color: var(--bad); }
+  .tag.uncertain { background: rgba(243,156,18,.15); color: var(--warn); }
+  details summary { cursor: pointer; color: var(--mute); font-size: 13px; margin-top: 10px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  #diagImg { width: 100%; border-radius: 8px; margin-top: 10px; display: none; }
+  @media (max-width: 860px) { main { grid-template-columns: 1fr; padding: 12px 16px; } #rpm { font-size: 60px; } .grid2 { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
@@ -94,6 +112,39 @@
     </div>
   </section>
 
+  <section class="card wide" id="diagCard">
+    <h2>Chẩn đoán J2 · 15 model (3 backbone × 5 fold) + phổ bao <span id="j2chip" class="pill" style="margin-left:8px">…</span></h2>
+    <div class="grid2">
+      <div>
+        <div class="stat" id="diagWhat">Chưa có kết quả. Cắt một đoạn 10 giây, web sẽ tự chẩn đoán sau khi xuất file.</div>
+        <div class="verdict" id="verdict"></div>
+        <div class="stat" id="reason"></div>
+        <div class="probs" id="probs"></div>
+        <div class="segs" id="segs" title="kết luận model theo từng đoạn ~0,94 s"></div>
+      </div>
+      <div>
+        <div class="stat">Phổ bao: đỉnh so với nền (dB), ngưỡng phát hiện <b id="envThr">6</b> dB</div>
+        <div class="env" id="env"></div>
+        <div class="stat" id="bb" style="margin-top:12px"></div>
+        <div class="warnlist" id="warns"></div>
+      </div>
+    </div>
+    <img id="diagImg" alt="chan doan">
+    <details>
+      <summary>Cài đặt chẩn đoán</summary>
+      <div class="row">
+        <label class="small"><input type="checkbox" id="autoDiag" checked> Tự chẩn đoán sau mỗi đoạn cắt 10 s</label>
+        <label class="small">Đè nhiễu môi trường</label>
+        <select id="snr"><option value="clean">Sạch</option><option value="10">10 dB</option><option value="5">5 dB</option>
+          <option value="0">0 dB</option><option value="-5">−5 dB</option></select>
+      </div>
+      <div class="row"><label class="small" style="width:150px">Thư mục v3</label><input id="v3dir" style="flex:1" spellcheck="false" placeholder="tự tìm: GianThu608/v3"></div>
+      <div class="row"><label class="small" style="width:150px">Thư mục models_j2</label><input id="modeldir" style="flex:1" spellcheck="false" placeholder="mặc định: v3/models_j2"></div>
+      <div class="row"><label class="small" style="width:150px">Noises-master (tùy chọn)</label><input id="noisedir" style="flex:1" spellcheck="false" placeholder="để trống nếu không đè nhiễu"></div>
+      <div class="row"><button id="btnJ2Save">Lưu &amp; nạp lại model</button><span class="stat" id="j2detail"></span></div>
+    </details>
+  </section>
+
   <section class="card wide">
     <h2>Sóng piezo · 100 ms gần nhất</h2>
     <canvas id="cvWave" height="220"></canvas>
@@ -110,7 +161,7 @@
   <section class="card">
     <h2>Scalogram CWT realtime (224×224, giống ảnh train)</h2>
     <img id="scal" alt="scalogram">
-    <div class="stat">Morlet, scale 1–64, cửa sổ 2048 mẫu @ 12 kHz (≈ 0,17 s)</div>
+    <div class="stat" id="cwtSrc">Cửa sổ 2048 mẫu @ 12 kHz (≈ 0,17 s)</div>
   </section>
 
   <section class="card wide">
@@ -137,6 +188,11 @@
   <section class="card wide">
     <h2>File đã xuất</h2>
     <div class="jobs" id="jobs"><div class="stat">Chưa có.</div></div>
+    <details id="exDetails">
+      <summary>Bản thu có sẵn trong thư mục xuất (chẩn đoán lại)</summary>
+      <div class="row"><button id="btnExRefresh">Tải danh sách</button></div>
+      <div class="jobs" id="exports" style="margin-top:8px"></div>
+    </details>
     <h2 style="margin-top:14px">Nhật ký</h2>
     <div class="log" id="log"></div>
   </section>
@@ -245,16 +301,95 @@ function render(s) {
   if (s.jobs.length) {
     J.innerHTML = s.jobs.map((j, i) => {
       const pct = j.total ? Math.round(j.done / j.total * 100) : 100, done = j.status === 'xong';
-      const kind = j.kind === 'cat10s' ? 'Cắt 10 s' : 'Toàn bộ';
-      return `<div class="job ${done ? 'done' : ''}"><div class="top"><div><div class="name">${j.name}</div>
-        <div class="meta">${kind} · ${j.sec} s · ${j.rpm} rpm · ${done ? `xong: ${j.good} ảnh tốt, ${j.bad} ảnh lỗi` : ({ 'cho': 'chờ xuất', 'dang xuat': 'đang xuất' }[j.status] || j.status) + ` ${j.done}/${j.total} ảnh`}</div></div>
-        ${j.path ? `<button data-open="${i}">Mở</button>` : ''}</div><div class="prog"><div style="width:${pct}%"></div></div></div>`;
+      const kind = { cat10s: 'Cắt 10 s', toanbo: 'Toàn bộ', co_san: 'Có sẵn' }[j.kind] || j.kind;
+      const lostN = j.lost ? (j.lost['1'] || 0) + (j.lost['2'] || 0) : 0;
+      const exportTxt = j.kind === 'co_san' ? '' : (done ? `xong: ${j.good} ảnh tốt, ${j.bad} ảnh lỗi` + (lostN ? ` · mất ${lostN} gói` : '')
+        : ({ 'cho': 'chờ xuất', 'dang xuat': 'đang xuất' }[j.status] || j.status) + ` ${j.done}/${j.total} ảnh`);
+      const dg = j.diag ? verdictTag(j.diag.ket_luan, j.diag.ten_ket_luan, j.diag.do_tin_cay)
+        : (j.diag_status ? `<span class="meta">${esc(j.diag_status)}</span>` : '');
+      return `<div class="job ${done ? 'done' : ''}"><div class="top"><div><div class="name">${esc(j.name)}</div>
+        <div class="meta">${kind}${j.sec ? ' · ' + j.sec + ' s · ' + j.rpm + ' rpm' : ''} · ${exportTxt} ${dg}</div></div>
+        <div style="display:flex;gap:6px">${done && j.path ? `<button data-diag="${i}">Chẩn đoán</button>` : ''}
+        ${j.path ? `<button data-open="${i}">Mở</button>` : ''}</div></div>
+        <div class="prog"><div style="width:${j.diag_status && j.diag_status.startsWith('đang') ? Math.round((j.diag_prog || 0) * 100) : pct}%"></div></div></div>`;
     }).join('');
   }
+  renderJ2(s);
   $('log').textContent = s.msg.join('\n');
 }
 
-$('jobs').addEventListener('click', e => { const i = e.target.dataset.open; if (i !== undefined && S) post('/api/open', { path: S.jobs[i].path }); });
+const NAMES = ['normal', 'outer', 'inner', 'ball'];
+const COLORS = { normal: '#2ecc71', outer: '#e74c3c', inner: '#e67e22', ball: '#9b59b6', uncertain: '#f39c12' };
+function esc(t) { return String(t ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+function verdictTag(k, name, conf) {
+  const cls = k === 'normal' ? 'normal' : (k === 'uncertain' ? 'uncertain' : 'fault');
+  return `<span class="tag ${cls}">${esc(name)} ${Math.round(conf * 100)}%</span>`;
+}
+let lastDiagKey = null, j2Editing = false;
+function renderJ2(s) {
+  const j = s.j2 || {}, chip = $('j2chip');
+  const st = { san_sang: ['on', 'Sẵn sàng'], dang_nap: ['', 'Đang nạp model…'], thieu_v3: ['off', 'Không thấy thư mục v3'],
+    thieu_thu_vien: ['off', 'Thiếu thư viện'], loi: ['off', 'Lỗi nạp model'], chua_nap: ['', 'Chưa nạp'] }[j.status] || ['', j.status];
+  chip.className = 'pill ' + st[0]; chip.textContent = j.busy ? 'Đang chẩn đoán…' : st[1];
+  $('j2detail').textContent = j.detail || '';
+  $('cwtSrc').textContent = 'Cửa sổ 2048 mẫu @ 12 kHz (≈ 0,17 s) · ' + (s.cwt || '');
+  if (!j2Editing) {
+    $('autoDiag').checked = s.cfg.auto_diag !== false;
+    $('snr').value = s.cfg.snr == null ? 'clean' : String(s.cfg.snr);
+    $('snr').disabled = !j.noise_ready;
+    $('v3dir').value = s.cfg.v3 || ''; $('modeldir').value = s.cfg.models || ''; $('noisedir').value = s.cfg.noise || '';
+    if (j.v3 && !s.cfg.v3) $('v3dir').placeholder = 'tự tìm thấy: ' + j.v3;
+  }
+  const d = s.diag_last;
+  if (!d) return;
+  const key = d.path + d.thoi_gian_chay_s + d.ket_luan;
+  if (key === lastDiagKey) return;
+  lastDiagKey = key;
+  $('diagWhat').textContent = `${d.thu_muc} · ${d.rpm ? d.rpm.toFixed(0) : '-'} rpm · ${d.so_cua_so} cửa sổ · chạy ${d.thoi_gian_chay_s} s`
+    + (d.snr_db != null ? ` · đè nhiễu ${d.snr_db} dB (${d.nhieu})` : '') + (d.nhan_that ? ` · nhãn thật: ${d.nhan_that}` : '');
+  const v = $('verdict');
+  v.className = 'verdict v-' + d.ket_luan; v.textContent = `${d.ten_ket_luan} · ${Math.round(d.do_tin_cay * 100)}%`;
+  $('reason').textContent = 'Lý do: ' + d.ly_do + (d.nhan_that ? (d.model_du_doan === d.nhan_that ? ' · ✓ model đúng nhãn' : ' · ✗ khác nhãn thật') : '');
+  $('probs').innerHTML = NAMES.map(c => {
+    const p = d.xac_suat[c] || 0;
+    return `<span>${c}</span><div class="b"><div style="width:${p * 100}%;background:${COLORS[c]}"></div></div><span>${(p * 100).toFixed(1)}%</span>`;
+  }).join('');
+  $('segs').innerHTML = (d.nhan_doan || []).map((c, i) => `<span style="background:${COLORS[c]}" title="đoạn ${i + 1}: ${c}"></span>`).join('');
+  $('envThr').textContent = d.nguong_pho_bao_db;
+  const ff = d.tan_so_loi_hz || {};
+  $('env').innerHTML = ['outer', 'inner', 'ball'].map(k => {
+    const db = d.pho_bao_db[k];
+    const hit = db != null && db >= d.nguong_pho_bao_db;
+    return `<span class="chip ${hit ? 'hit' : ''}">${k} ${ff[k] ? ff[k].toFixed(1) + ' Hz' : ''}: <b>${db == null ? '—' : db.toFixed(1) + ' dB'}</b></span>`;
+  }).join('');
+  $('bb').textContent = 'Từng backbone: ' + Object.entries(d.theo_backbone || {}).map(([b, x]) => `${b} → ${x.pred} ${Math.round(x.confidence * 100)}%`).join(' · ');
+  $('warns').innerHTML = (d.canh_bao || []).map(w => '⚠ ' + esc(w)).join('<br>');
+  const im = $('diagImg'); im.style.display = 'block'; im.src = '/api/diag_png?path=' + encodeURIComponent(d.path) + '&t=' + Date.now();
+}
+
+async function loadExports() {
+  try {
+    const L = await (await fetch('/api/exports')).json();
+    $('exports').innerHTML = L.length ? L.map((x, i) => `<div class="job"><div class="top"><div><div class="name">${esc(x.name)}</div>
+      <div class="meta">${esc(x.loai || '')} · ${x.sec ?? '-'} s · ${x.rpm ?? '-'} rpm · ${x.good ?? '-'} ảnh tốt / ${x.bad ?? '-'} lỗi
+      ${x.diag ? verdictTag(x.diag.ket_luan, x.diag.ten_ket_luan, x.diag.do_tin_cay) : ''}</div></div>
+      <button data-expath="${esc(x.path)}">Chẩn đoán</button></div></div>`).join('') : '<div class="stat">Không có bản thu nào trong thư mục xuất.</div>';
+  } catch (e) { toast('Không đọc được danh sách: ' + e); }
+}
+$('btnExRefresh').onclick = loadExports;
+$('exDetails').addEventListener('toggle', e => { if (e.target.open) loadExports(); });
+$('exports').addEventListener('click', e => { const p = e.target.dataset.expath; if (p) post('/api/diagnose', { path: p }); });
+$('autoDiag').onchange = () => post('/api/cfg', { auto_diag: $('autoDiag').checked });
+$('snr').onchange = () => post('/api/cfg', { snr: $('snr').value });
+$('btnJ2Save').onclick = () => { j2Editing = false; post('/api/cfg', { v3: $('v3dir').value, models: $('modeldir').value, noise: $('noisedir').value }); };
+['v3dir', 'modeldir', 'noisedir'].forEach(id => { $(id).onfocus = () => j2Editing = true; });
+
+$('jobs').addEventListener('click', e => {
+  if (!S) return;
+  const i = e.target.dataset.open, k = e.target.dataset.diag;
+  if (i !== undefined) post('/api/open', { path: S.jobs[i].path });
+  if (k !== undefined) post('/api/diagnose', { path: S.jobs[k].path });
+});
 $('btnCut').onclick = () => S && S.cut ? post('/api/cut_cancel') : post('/api/cut');
 $('btnStop').onclick = () => post('/api/full_stop');
 $('btnDiscard').onclick = () => { if (confirm('Bỏ lượt ghi toàn bộ đang chạy (không lưu)?')) post('/api/full_discard'); };
