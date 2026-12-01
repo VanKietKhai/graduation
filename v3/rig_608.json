@@ -1,7 +1,0 @@
-{
-  "n_balls": 7,
-  "ball_d_mm": 3.969,
-  "pitch_d_mm": 15.0,
-  "verified": true,
-  "source": "Team counted 7 balls (2026-11-25). Ball diameter d = 3.969 mm (5/32 in), confirmed by the team 2026-11-26. D: team measured the outer raceway at 19 mm, D = 19 - 3.969 = 15.03, rounded to 15.0 mm (matches (8 + 22)/2); fixed by the team 2026-11-26."
-}
