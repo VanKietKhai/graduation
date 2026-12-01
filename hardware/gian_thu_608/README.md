@@ -11,8 +11,6 @@ Giàn thử nhỏ tạo dữ liệu rung (piezo), âm thanh (mic) và tốc đ�
 | `firmware/kiem_tra_va_do_fs/` | Sketch kiểm tra cảm biến và đo fs thật, in chữ ở Serial Monitor 9600. |
 | `firmware/kiem_tra_cam_bien/` | Sketch kiểm tra nhanh bản cũ (analogRead, 115200). |
 | `python/web_giam_sat.py` + `.html` | Web localhost xem sóng realtime, nút cắt 10 giây, tự ghi toàn bộ lượt chạy và tự xuất khi IR dừng. Xuất WAV + ảnh CWT vào thư mục bạn chọn. |
-| `python/chan_doan_j2.py` | Cầu nối sang bộ chẩn đoán J2 của nhóm (`v3/demo_core.py`): 15 model + phổ bao. |
-| `chay_web_demo_v3.command` | Mở web demo Streamlit của nhóm (`v3/web_demo.py`): HUST, bộ dữ liệu, kết quả tổng hợp. |
 | `python/demo_realtime.py` | Demo cho thầy: số rpm lớn, gợi ý vặn núm, sóng 100 ms, scalogram CWT realtime, dự đoán của model. |
 | `python/ghi_tu_dong.py` | Xem sóng realtime, tự ghi khi motor quay, tự dừng khi IR hết xung, xuất WAV + JSON. |
 | `python/wav_sang_anh.py` | Chuyển WAV sang ảnh scalogram CWT 224×224, cùng pipeline với lúc train. |
@@ -37,7 +35,7 @@ Giàn thử nhỏ tạo dữ liệu rung (piezo), âm thanh (mic) và tốc đ�
 
 1. Cài Arduino IDE 2.x và gói *esp32 by Espressif Systems* 3.x.
 2. Chọn board **ESP32 Dev Module** và cổng `/dev/cu.usbserial-10`.
-3. Đặt **Upload Speed 115200** (đây là tốc độ nạp; tốc độ chạy của firmware là 1.000.000 baud). Ở tốc độ 921600, chip CH340 hay báo lỗi `exit status 2`.
+3. Đặt **Upload Speed 115200**. Ở tốc độ 921600, chip CH340 hay báo lỗi `exit status 2`.
 4. Mở `giam_sat_vong_bi.ino` rồi bấm Upload.
 
 ## Đèn D2 trên board (firmware chính)
@@ -70,36 +68,6 @@ Bấm đúp `chay_web.command`. Trình duyệt tự mở http://127.0.0.1:8608.
   - `anh_cwt/loi/`: cửa sổ có mẫu lỗi, không dùng để train
 - Ảnh xuất ra giống từng pixel với `wav_sang_anh.py`.
 - Thử giao diện khi không có ESP32: `python3 web_giam_sat.py --gia-lap`.
-
-## Chẩn đoán J2 trên web giám sát
-
-Web dùng **đúng code v3 của nhóm** (`v3/demo_core.py`, `rig_io.py`, `prepare_data.py`), không viết lại thuật toán:
-
-- **15 model J2** (EfficientNet-B0, ResNet18, ConvNeXt-Tiny × 5 fold), lấy trung bình softmax từng đoạn 10 cửa sổ (~0,94 s).
-- **Kiểm tra phổ bao** tại BPFO / BPFI / 2BSF của vòng bi 608 (ngưỡng 6 dB).
-- **Kết luận cuối:** normal / outer / inner / ball / không chắc chắn, theo luật cố định của nhóm.
-
-Cần chuẩn bị:
-
-- **Thư mục `v3`:** web tự tìm ở `GianThu608/v3`, `../v3` hoặc `<repo>/v3`.
-- **`v3/models_j2`:** đủ 15 `best.pt`. Thư mục này không có trên GitHub vì quá nặng; lấy từ Drive hoặc `v3.zip`.
-- **Thư viện:** `torch torchvision scipy PyWavelets`. `chay_web.command` tự cài ở lần chạy đầu.
-
-Trên trang:
-
-- Sau mỗi đoạn **cắt 10 s**, web tự chẩn đoán và ghi `chan_doan.json` + `chan_doan.png` vào thư mục xuất.
-- Mỗi bản thu đều có nút **Chẩn đoán**. Mục **Bản thu có sẵn** chẩn đoán lại các thư mục xuất cũ.
-- **Đè nhiễu** 10 / 5 / 0 / −5 dB khi đã điền thư mục `Noises-master` trong *Cài đặt chẩn đoán*.
-- Cảnh báo giống web demo của nhóm, chỉ cảnh báo, không chặn: rpm ngoài dải, rpm trôi, mất gói, mẫu piezo lỗi, chưa có nhãn.
-
-Thay đổi đi kèm:
-
-- **Ảnh CWT xuất ra** dùng pipeline lúc train J2: Morlet 128 tần số 50–5400 Hz. Nếu chưa có PyWavelets thì quay về CWT cũ (scale 1..64); `thong_tin.json` ghi rõ nguồn.
-- **Cổng USB được đọc ở tiến trình riêng**, nên chẩn đoán hay xuất ảnh nặng CPU không làm rơi byte.
-- **Baud tự dò** 1.000.000 → 2.000.000. Firmware mới để **1M**, theo nhóm đo 30/11: ở 2M chip CH340 hỏng khoảng 10% byte.
-- **Số gói mất** giờ tính riêng cho từng bản thu.
-
-Kết quả chính thức trên giàn vẫn là `v3/score_rig.py` chạy trên các file đã thu. Trang web dùng để trình diễn và kiểm tra nhanh.
 
 ## Gói dữ liệu serial
 

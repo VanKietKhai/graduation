@@ -1,6 +1,0 @@
-# 15 model J2 (843 MB, 5 file ConvNeXt > 95 MB) khong dua len GitHub: giu tren may / Google Drive
-models_j2/
-*.pt
-*.pth
-adapted_model.pt
-__pycache__/

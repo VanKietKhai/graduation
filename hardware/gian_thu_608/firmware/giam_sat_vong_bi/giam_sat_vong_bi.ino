@@ -1,7 +1,7 @@
 /*
   Firmware ESP32 cho gian thu vong bi 608 (ban dung that)
   Piezo GPIO34 (ADC continuous 20 kHz) | INMP441 I2S (SCK14, WS15, SD32) 16 kHz | IR GPIO27
-  Gui ve may tinh qua USB serial 1.000.000 baud, goi nhi phan:
+  Gui ve may tinh qua USB serial 2.000.000 baud, goi nhi phan:
     'B''R''G' | kieu(1) | n(uint16) | seq(uint32) | n x int16   (little-endian)
     kieu 1 = piezo, 2 = mic, 3 = rpm (n = 1)
 */
@@ -9,7 +9,7 @@
 #include "esp_adc/adc_continuous.h"
 #include "driver/i2s_std.h"
 
-#define BAUD           1000000   // 1M: o 2M CH340 hong ~10% byte (do 30/11). Web tu do 1M/2M
+#define BAUD           2000000
 #define PIEZO_FS       20000
 #define MIC_FS         16000
 #define FRAME_SAMPLES  256
