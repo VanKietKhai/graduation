@@ -1,0 +1,3 @@
+# Giu nguyen tung byte (SHA256 da khoa trong build_store.py / chia_nhieu.py): khong doi CRLF/LF khi checkout tren Windows
+*.csv  -text
+*.json -text

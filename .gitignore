@@ -20,3 +20,17 @@ data/scalograms/
 
 # OS files
 .DS_Store
+
+# AIP491: du lieu, kho cua so, ket qua chay va trong so KHONG dua len git
+result*/
+runs*/
+store_v41/
+store_*/
+_noise_v8/
+noise_v8/*.npy
+*.f32
+*.pt
+*.pth
+*.zip
+*.npz
+ket_qua_*/
