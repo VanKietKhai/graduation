@@ -1,0 +1,29 @@
+# Lịch sử phiên bản code
+
+Mỗi phiên bản có: kế hoạch (chốt trước khi chạy), file thay đổi, hướng dẫn chạy và kết quả. Số liệu chi tiết: [BAO_CAO_KET_QUA.md](BAO_CAO_KET_QUA.md).
+Chỉ số: **Chỉ số 1** = macro-F1 cửa sổ, TB 6 SNR; **bản ghi** = accuracy bản ghi 22 cửa sổ, đều 4 bộ, sạch..0 dB (TB 3 mô hình).
+
+| Phiên bản | Nội dung | File chính | Hướng dẫn | Kết quả |
+|---|---|---|---|---|
+| v4.1 | CWT + CNN, 3 backbone, chia theo vòng bi 5 vòng | `model/train.py`, `models.py`, `cbam.py`, `pipeline/*` | `HUONG_DAN_CHAY.md` | Chỉ số 1 ≈ .38 |
+| v4.2 | Hybrid: CWT + 53 đặc trưng vật lý | `dac_trung_torch.py`, `models.py` | `HUONG_DAN_V42.md` | ≈ .42 |
+| v5 | Nhiễu màu khi train, sampler mới | `pipeline/noise.py`, `dataset.py`, `train.py` | `HUONG_DAN_V5.md` | .536 – nhận |
+| v6 | v5 + tắt cân bằng lớp + EMA | `train.py`, `summarize.py` | `HUONG_DAN_V6.md` | .559 – nhận |
+| v7 | + 14 đặc trưng bậc lỗi | `hinh_hoc_vong_bi.py` | `HUONG_DAN_V7.md` | .566 < .569 – **không nhận** |
+| P3 | Nhánh phổ đường bao theo bậc lỗi, gộp 1:1 với CNN | `p3_*.py` | `HUONG_DAN_P3.md` | bản ghi v6+P3 .778 (v6 .713) |
+| v8 | Nhiễu đa dạng + nhiễu thật trong train; giữ trọn Noise15 cho test (giao thức 2) | `pipeline/chia_nhieu.py`, `noise.py`, `train.py` | `HUONG_DAN_V8.md` | Chỉ số 1 .593, bản ghi .720 – **nhận** (v8+P3 .778) |
+| v9a | Hiệu chỉnh theo nền máy khỏe trên v8 | `hieu_chinh_khoe.py` | `HUONG_DAN_V9.md` (phần A) | Chỉ số 1 .570, bản ghi .708 – **không nhận** |
+| v9b | Kéo giãn về 900 v/ph trước CWT | `train.py`, `pipeline/dataset.py` | `HUONG_DAN_V9.md` (phần B) | ResNet18 .560 (v8 .603) – **dừng sớm** |
+| HUST | Chấm máy ngoài 1 lần: v8 + P3, đối chứng v6 và v9b | `p3_hust.py`, `score_hust.py`, `summarize.py --dung-som` | `HUONG_DAN_HUST.md` | chưa chấm |
+
+Hệ cuối dùng để chấm HUST: **v8 (CNN chính) + P3 (bổ trợ)**.
+
+## Nhật ký commit (nhánh `aip491-code-v9`)
+
+| Ngày | Commit | Nội dung |
+|---|---|---|
+| 17/12 | `d43c3e9` | Đưa toàn bộ code v9 lên (pipeline, model, data_audit, data_split, hướng dẫn) |
+| 17/12 | `96eda0b` | Selftest: nới sai số so khớp khi chạy GPU (AMP fp16) |
+| 17/12 | `cdcab5e` | Báo cáo kết quả v4.1 → v8 |
+| 18/12 | `930ef76` | Chấm HUST: `p3_hust.py`, `summarize.py --v9 --dung-som`, selftest 257 kiểm tra, `HUONG_DAN_HUST.md` |
+| 18/12 | (commit này) | Sắp xếp tài liệu: README theo vai trò file, lịch sử phiên bản |

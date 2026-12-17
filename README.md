@@ -4,10 +4,11 @@
 
 ## Trạng thái
 
-- Phiên bản code hiện tại: **v9** (v9a hiệu chỉnh theo nền máy khỏe, v9b CWT theo bậc quay), đang chạy thực nghiệm; HUST chưa chấm.
+- Hệ cuối: **v8 (CWT-CNN, mô hình chính) + P3 (nhánh vật lý bổ trợ)**. v9a/v9b đã thử, không được nhận. Bước tiếp theo: chấm HUST một lần ([hướng dẫn](docs/huong_dan/HUONG_DAN_HUST.md)).
+- Lịch sử phiên bản (mỗi bản đổi file nào, kết quả ra sao): [docs/LICH_SU_PHIEN_BAN.md](docs/LICH_SU_PHIEN_BAN.md).
 - Dữ liệu: CWRU, MFPT, PU (Paderborn), Ottawa (train/val/test theo vòng bi, 5 vòng); HUST là tập ngoài, chấm một lần.
 - Bài toán chính: 4 lớp - Normal, Outer, Inner, Ball. Mô hình: CWT + 53 đặc trưng vật lý (hybrid), ResNet18 / EfficientNet-B0 / ConvNeXt-Tiny.
-- Hướng dẫn chạy từng phiên bản: [docs/huong_dan/](docs/huong_dan/) (mới nhất: `HUONG_DAN_V9.md`).
+- Hướng dẫn chạy từng phiên bản: [docs/huong_dan/](docs/huong_dan/) (mới nhất: `HUONG_DAN_HUST.md`).
 - Báo cáo kết quả tổng hợp v4.1 → v8 (trước v9 và HUST): [docs/BAO_CAO_KET_QUA.md](docs/BAO_CAO_KET_QUA.md).
 
 ## Pipeline mục tiêu
@@ -23,8 +24,8 @@ src/data_audit/  Kiểm kê dữ liệu gốc (audit_data.py), thông số vòng
 src/data_split/  Chia 5 fold theo vòng bi (make_folds.py) -> files_folds.csv (đã khóa SHA256)
 src/pipeline/    Kho cửa sổ 1D (build_store.py), CWT dùng chung (cwt_core.py), nhiễu (noise.py, chia_nhieu.py),
                  dataset/sampler (dataset.py), selftest.py; files_folds.csv + audit_files.csv là đầu vào đã khóa
-src/model/       Mô hình, train/evaluate, chọn mô hình (summarize.py), HUST (score_hust.py), chỉ số bản ghi,
-                 nhánh P3, v9a (hieu_chinh_khoe.py), notebook Kaggle, selftest_model.py
+src/model/       Mô hình, train/evaluate, chọn phiên bản (summarize.py), chỉ số bản ghi, nhánh P3,
+                 HUST (p3_hust.py + score_hust.py), selftest_model.py - bảng file theo vai trò: src/model/README.md
 configs/         Cấu hình thí nghiệm ban đầu (tuần 1)
 docs/            Backlog, outline báo cáo, kế hoạch demo, literature matrix, hướng dẫn chạy, kết quả kiểm kê dữ liệu
 tests/           (dành cho kiểm thử pytest; selftest hiện nằm trong src/pipeline và src/model)
@@ -36,7 +37,7 @@ Không đưa lên git: dữ liệu gốc, kho cửa sổ `store_v41/`, kho nhi�
 
 ```bash
 cd src/pipeline && python selftest.py          # SELFTEST PASS (90 kiem tra), ~1 phut
-cd ../model && python selftest_model.py         # SELFTEST MODEL PASS (238 kiem tra), ~20-40 phut
+cd ../model && python selftest_model.py         # SELFTEST MODEL PASS (257 kiem tra), ~30-50 phut
 ```
 
 Code model tự tìm `src/pipeline` (thư mục cùng cấp); có thể đặt biến môi trường `AIP491_PIPELINE` để trỏ nơi khác.

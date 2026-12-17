@@ -1,55 +1,80 @@
-# AIP491 v4.1 – phần mô hình và huấn luyện
+# src/model – mô hình, huấn luyện, đánh giá
 
-Dùng nguyên thư mục `../pipeline/` của phần dữ liệu (không sửa). Đặt `model/` cạnh `pipeline/`:
+Thư mục này cần `../pipeline/` nằm cùng cấp (hoặc biến môi trường `AIP491_PIPELINE` trỏ tới thư mục pipeline).
+Các file nằm **cùng một thư mục** vì chúng import lẫn nhau theo tên (`import engine`, `import p3_pilot` ...);
+dời vào thư mục con sẽ làm hỏng lệnh chạy trong các hướng dẫn. Bảng dưới đây chia file theo **vai trò**.
 
-```
-aip491_v4/
-  pipeline/   (cwt_core.py, dataset.py, noise.py, ...)
-  model/      (thư mục này)
-```
+Hướng dẫn chạy từng bước: [`docs/huong_dan/`](../../docs/huong_dan/). Lịch sử phiên bản: [`docs/LICH_SU_PHIEN_BAN.md`](../../docs/LICH_SU_PHIEN_BAN.md).
+
+## 1. Lõi mô hình
 
 | File | Việc |
 |---|---|
 | `cbam.py` | Khối CBAM (kênh + không gian) có cổng γ khởi tạo 0 |
-| `models.py` | `build_model(backbone, cbam, pretrained)`: resnet18 / efficientnet_b0 / convnext_tiny / resnet50, CBAM ở 2 tầng sâu nhất, head 4 lớp, chuẩn hóa ImageNet nằm trong model |
-| `engine.py` | Phần dùng chung: tìm thư mục pipeline, dự đoán, macro-F1 |
-| `train.py` | Huấn luyện 1 mô hình × 1 vòng, rồi tự chấm fold test (6 mức SNR, nhiễu môi trường) |
-| `evaluate.py` | Chấm lại fold test từ `best.pt` (khi cần) |
-| `summarize.py` | Gộp 15 lần chạy, áp dụng quy tắc chọn mục 4.5, khóa `selection.json` |
-| `score_hust.py` | Chấm HUST đúng 1 lần (cần `selection.json` + cờ `--i-confirm-final-hust`) |
-| `chi_so_phu.py` | Chỉ số phụ để báo cáo: trung bình đều 4 bộ, vote10 (không dùng để chọn mô hình) |
-| `selftest_model.py` | 64 kiểm tra trên CPU với kho giả lập |
-| `known_split.py` | Chia cấp 1 (vòng bi đã biết, bản ghi mới): `train.py --protocol known` |
-| `baseline_dac_trung.py` | Mô hình đơn giản trên đặc trưng (MLP + kNN) để kiểm tra pipeline CNN |
-| `kaggle_run.ipynb` | Notebook Kaggle: sửa 1 ô tham số rồi Run All |
+| `models.py` | `build_model(...)`: ResNet18 / EfficientNet-B0 / ConvNeXt-Tiny (+ResNet50), CBAM ở 2 tầng sâu nhất, nhánh hybrid 53 đặc trưng vật lý |
+| `dac_trung_torch.py` | 53 đặc trưng vật lý (biên độ, đường bao) tính bằng torch cho nhánh hybrid |
+| `hinh_hoc_vong_bi.py` | Hình học vòng bi và tần số lỗi BPFO/BPFI/BSF/FTF cho từng bộ dữ liệu (kể cả HUST) |
+| `engine.py` | Phần dùng chung: tìm pipeline, dự đoán, macro-F1, bảng rpm, SHA của code |
 
-## Chạy kiểm tra trên máy (Windows)
+## 2. Huấn luyện và chấm test (4 bộ trong miền)
 
-```
-pip install numpy scipy pandas pywavelets matplotlib torch torchvision
-cd C:\...\aip491_v4\model
-python selftest_model.py
-```
+| File | Việc |
+|---|---|
+| `train.py` | Train 1 mô hình × 1 vòng (`--recipe v5…v9`), tự chấm fold test |
+| `evaluate.py` | Chấm lại fold test từ `best.pt` (giao thức 1 env, giao thức 2 Noise15, bảng phụ valpool) |
+| `kaggle_run.ipynb` | Notebook Kaggle: sửa ô tham số (BACKBONE, ROUNDS, EXTRA) rồi Run All |
+| `chay_dot_A.bat`, `cham_nhieu_trang.bat` | Lệnh chạy hàng loạt trên Windows (giai đoạn đầu) |
 
-## Trên Kaggle
+## 3. Chọn phiên bản và khóa kết quả (quy tắc chốt trước)
 
-1. Tạo dataset riêng tư **aip491-store**: tải lên cả thư mục `store_v41` (windows.f32, manifest.csv, noise_bank.npz, store_info.json).
-2. Tạo dataset riêng tư **aip491-code**: tải lên 2 thư mục `pipeline/` và `model/`.
-3. Mở `kaggle_run.ipynb` trên Kaggle, thêm 2 dataset trên, bật GPU và Internet.
-4. Sửa ô tham số (`BACKBONE`, `ROUNDS`, `EXTRA`), bấm Save & Run All. Cuối cùng tải file `ket_qua_<BACKBONE>.zip` về máy.
+| File | Việc |
+|---|---|
+| `summarize.py` | Gộp 15 lần chạy, áp quy tắc nhận/loại từng phiên bản, ghi `selection_*.json` một lần (`--v42` … `--v8`, `--v9b-bien-the`, `--v9`, `--v9 --dung-som`) |
 
-Chạy thử (đo tốc độ): `BACKBONE="resnet18"`, `ROUNDS=[0]`, `EXTRA="--epochs 2 --samples 4000"`.
+## 4. Chỉ số và phân tích (chỉ đọc, không đổi mô hình)
 
-## Kết quả mỗi lần chạy (`runs/<backbone>_cbam1_pre1_bal1_r<vòng>/`)
+| File | Việc |
+|---|---|
+| `chi_so_ban_ghi.py` | **Chỉ số chính mốc 75%**: accuracy theo bản ghi 22 cửa sổ (~2 s), trung bình đều 4 bộ, sạch..0 dB |
+| `chi_so_phu.py`, `chi_so_cong_bang.py` | Chỉ số phụ: trung bình đều bộ, vote10 |
+| `phan_tich_theo_bo.py` | Bảng theo bộ dữ liệu, ma trận nhầm |
+| `baseline_dac_trung.py` | Mốc so sánh đơn giản (MLP/kNN trên đặc trưng) |
+| `known_split.py` | Chia "cấp 1" (vòng bi đã biết, bản ghi mới) |
+| `check_zero_power.py` | Kiểm tra cửa sổ/đoạn nhiễu im lặng |
 
-`config.json` (tham số, SHA256 manifest và code, số vòng bi mỗi lớp) · `history.csv` (từng epoch) · `best.pt` ·
-`last.pt` (để chạy tiếp, không cần tải về) · `preds_test.csv.gz` (xác suất từng cửa sổ × SNR) · `metrics_test.json`.
+## 5. Nhánh P3 (phổ đường bao theo bậc lỗi, bổ trợ cho CNN)
 
-Sau khi đủ 15 lần chạy: gom các thư mục run vào một thư mục `runs/` trên máy, chạy `python summarize.py --runs runs`.
+| File | Việc |
+|---|---|
+| `p3_dac_trung.py` | 57 đặc trưng phổ đường bao chuẩn hóa theo bậc lỗi + luật vật lý |
+| `p3_pilot.py` | Pilot P3 + gộp 1:1 với CNN (giao thức 1), chốt biến thể trên val |
+| `p3_khoa_ci.py` | Khóa SHA kết quả P3 + khoảng tin cậy bootstrap theo vòng bi |
+| `p3_giao_thuc2.py` | P3 trên giao thức 2 (Noise15), gộp với v6/v8 – chỉ báo cáo |
 
-## Mốc đối chứng "train đơn bộ CWRU" (kế hoạch 6.2)
+## 6. Phiên bản v9 (đã thử, không được nhận – giữ để báo cáo)
 
-`python train.py --store <kho> --backbone <mô hình thắng> --round -1 --train-sets cwru`
-(trên Kaggle: `ROUNDS = [-1]`, `EXTRA = "--train-sets cwru"`). Train toàn bộ CWRU, không có val nên giữ epoch cuối
-(25 epoch, không dừng sớm); "test" là MFPT + PU + Ottawa (kiểm tra chéo bộ). Thư mục: `<nhóm>_dscwru_rall`.
-Điểm so sánh chính là HUST: thêm `<nhóm>_dscwru` vào `--groups` của `score_hust.py` trong cùng một lần chấm.
+| File | Việc |
+|---|---|
+| `hieu_chinh_khoe.py` | v9a: hiệu chỉnh theo nền máy khỏe trên v8 đã khóa (`--chon` / `--cham` / `--quyet-dinh`) |
+| (trong `train.py`, `pipeline/dataset.py`) | v9b: kéo giãn về 900 v/ph trước CWT (`--recipe v9 --bang-tan full|cat`) |
+
+## 7. HUST – máy ngoài, chấm đúng 1 lần
+
+| File | Việc |
+|---|---|
+| `p3_hust.py` | H1 `--chuan-bi`: P3 trên HUST + chốt trước (không tính chỉ số). H3 `--cham`: gộp CNN + P3, báo cáo + bootstrap, 1 lần |
+| `score_hust.py` | H2: chấm CNN trên HUST đúng 1 lần (ghi `HUST_DA_CHAM.lock`) |
+
+Thứ tự: `summarize.py --v9 --dung-som` → `p3_hust.py --chuan-bi` → `score_hust.py ...` (lệnh do H1 in ra) → `p3_hust.py --cham`.
+Chi tiết: [`docs/huong_dan/HUONG_DAN_HUST.md`](../../docs/huong_dan/HUONG_DAN_HUST.md).
+
+## 8. Kiểm thử
+
+| File | Việc |
+|---|---|
+| `selftest_model.py` | 257 kiểm tra trên CPU với kho giả lập (gồm luồng HUST H1 → score_hust → H3). Chạy: `python selftest_model.py` |
+
+## Kết quả mỗi lần chạy (`result/<backbone>_cbam1_pre1_bal0_hyb1_<phiên bản>_r<vòng>/`)
+
+`config.json` (tham số, SHA manifest/code/bản chia nhiễu) · `history.csv` · `best.pt` · `preds_test*.csv.gz` · `metrics_test*.json`
+(`_p2` = giao thức 2, Noise15). Thư mục `result/` và `*.pt` không đưa lên git.
