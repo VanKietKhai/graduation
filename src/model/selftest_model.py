@@ -85,7 +85,7 @@ def t_overfit() -> None:
     check("gamma CBAM da roi khoi 0", all(abs(g) > 1e-4 for g in m.cbam_gammas()), f"({m.cbam_gammas()})")
 
 
-def fake_store(root: Path, nw: int = 3) -> Path:
+def fake_store(root: Path, nw: int = 3, nw_hust: int = 2, nw_hust_test: int | None = None) -> Path:
     rng = np.random.default_rng(3)
     rows, sig = [], []
     fs = C.FS
@@ -112,8 +112,8 @@ def fake_store(root: Path, nw: int = 3) -> Path:
         for run in range(1, 8):
             add("pu", f"N15_M07_F10_{code}_{run}.mat", lab, f"pu:{code}", bi, "cv", 1)
     for lab in C.CLASSES:
-        add("hust", f"{lab[0].upper()}502.mat", lab, f"hust:6205_{lab}", -1, "hust_adapt", 2)
-        add("hust", f"{lab[0].upper()}702.mat", lab, f"hust:6207_{lab}", -1, "hust_test", 2)
+        add("hust", f"{lab[0].upper()}502.mat", lab, f"hust:6205_{lab}", -1, "hust_adapt", nw_hust)
+        add("hust", f"{lab[0].upper()}702.mat", lab, f"hust:6207_{lab}", -1, "hust_test", nw_hust_test or nw_hust)
     root.mkdir(parents=True)
     np.stack(sig).tofile(root / "windows.f32")
     pd.DataFrame(rows).to_csv(root / "manifest.csv", index=False)
@@ -1371,7 +1371,7 @@ def t_v9b(tmp: Path, store: Path, split: str, out8: Path) -> None:
             fn(); return False
         except SystemExit:
             return True
-    for case, vals in (("di", {"cat": .41, "full": .413}), ("dung", {"cat": .38, "full": .39})):
+    for case, vals in (("di", {"cat": .41, "full": .413}), ("dung", {"cat": .38, "full": .39}), ("som", {"cat": .41, "full": .413})):
         rd = tmp / f"runs_v9_{case}"
         rd.mkdir()
         (rd / "selection.json").write_text(json.dumps({"winner_group": "x", "candidates": []}))
@@ -1392,7 +1392,32 @@ def t_v9b(tmp: Path, store: Path, split: str, out8: Path) -> None:
                   not bt["di_tiep"] and abs(bt["moc_val_v8_resnet18"] - .40) < 1e-9 and refused(lambda: summ(rd, "--v9"))
                   and refused(lambda: summ(rd, "--v9b-bien-the")), str(bt["bien_the"]))
             continue
-        check("[di] hoa < .005 -> uu tien B2 (cat); val .41 >= v8 .40 -> di tiep", bt["bien_the"] == "cat" and bt["di_tiep"])
+        check(f"[{case}] hoa < .005 -> uu tien B2 (cat); val .41 >= v8 .40 -> di tiep", bt["bien_the"] == "cat" and bt["di_tiep"])
+        if case == "som":
+            import p3_hust as PH
+            g9r = G9("resnet18", "cat")
+            check("[som] --dung-som tu choi khi moc con dat duoc (can .59 < v8 con lai .585 + .02)",
+                  refused(lambda: summ(rd, "--v9", "--dung-som")) and not (rd / "selection_v9.json").exists())
+            for rr in range(5):
+                mf = rd / f"{g9r}_r{rr}" / "metrics_test_p2.json"
+                mm = json.loads(mf.read_text()); mm["macro_f1_mean_snr"] = .50; mf.write_text(json.dumps(mm))
+            stray = rd / f"{G9('efficientnet_b0', 'cat')}_r0"
+            stray.mkdir()
+            check("[som] --dung-som tu choi khi EfficientNet/ConvNeXt v9b da co lan chay", refused(lambda: summ(rd, "--v9", "--dung-som")))
+            stray.rmdir()
+            check("[som] --dung-som khong dung cung --preview", refused(lambda: summ(rd, "--v9", "--dung-som", "--preview")))
+            summ(rd, "--v9", "--dung-som")
+            s9 = json.loads((rd / "selection_v9.json").read_text())
+            check("[som] dung som: can .65 >= .605 -> GIU v8 (adopt false, dung_som, bo dung tiep v8, R18 v9b la doi chung); khong ghi lai",
+                  not s9["adopt_v9b"] and s9["dung_som"] and s9["final_groups"] == g8 and s9["final_group"] == g8[0]
+                  and abs(s9["can_co_model_con_lai"] - .65) < 1e-9 and g9r in s9["doi_chung_resnet18"]
+                  and refused(lambda: summ(rd, "--v9", "--dung-som")), s9["trail"][1])
+            check("[som] p3_hust: nhom chinh = v8, doi chung = ResNet18 v9b da chot", PH.default_groups(rd) == (g8, [g9r]))
+            H.main(["--store", str(store), "--runs", str(rd), "--workers", "0", "--snr", "clean", "--i-confirm-final-hust",
+                    "--test-noise", "noise15", "--noise-split", split, "--groups", ",".join(g8 + [g9r])])
+            check("[som] score_hust chap nhan selection_v9 dung som, cham v8 + doi chung v9b",
+                  all((rd / "hust" / g / "metrics_hust_p2.json").is_file() for g in g8 + [g9r]))
+            continue
         for b in bbs[1:]:
             make(rd, G9(b, "cat"), o9, .63, tmp / "p2_dung.csv.gz")
         summ(rd, "--v9", "--preview")
@@ -1407,6 +1432,76 @@ def t_v9b(tmp: Path, store: Path, split: str, out8: Path) -> None:
                 "--test-noise", "noise15", "--noise-split", split, "--groups", ",".join(g9)])
         check("[di] HUST cham 1 lan voi 3 nhom v9b (keo gian theo config tung nhom), giao thuc 2",
               all((rd / "hust" / g / "metrics_hust_p2.json").is_file() for g in g9))
+
+
+def t_p3_hust(tmp: Path, split: str, out8: Path) -> None:
+    """p3_hust.py: H1 (P3 tren HUST + chot truoc) -> score_hust (1 lan) -> H3 (gop, cham 1 lan), dung pilot P3 da khoa."""
+    print("\n[p3_hust] H1 chot truoc P3 tren HUST -> score_hust -> H3")
+    import chia_nhieu as CN
+    import p3_hust as PH
+    import p3_pilot as PP
+    import score_hust as H
+    store = fake_store(tmp / "store_p3h", nw=44, nw_hust=110, nw_hust_test=44)          # vung cv trung store_p3 (cache pilot dung lai duoc)
+    CN.kho_gia_lap(store / "noise_bank.npz")
+    rd = tmp / "runs_p3h"
+    rd.mkdir()
+    bbs = ("resnet18", "efficientnet_b0", "convnext_tiny")
+    g6 = [f"{b}_cbam1_pre1_bal0_hyb1_v6" for b in bbs]
+    g8 = [f"{b}_cbam1_pre1_bal0_hyb1_v8" for b in bbs]
+    (rd / "selection.json").write_text(json.dumps({"winner_group": "x", "candidates": []}))
+    (rd / "selection_v6.json").write_text(json.dumps({"adopt_v6": True, "final_groups": g6, "final_group": g6[0], "candidates": []}))
+    (rd / "selection_v8.json").write_text(json.dumps({"adopt_v8": True, "final_groups": g8, "final_group": g8[0], "candidates": []}))
+    for g in g6 + g8:
+        for rr in range(5):
+            dd = rd / f"{g}_r{rr}"
+            shutil.copytree(out8, dd, ignore=shutil.ignore_patterns("last.pt", "best_f1.pt"))
+            c = dict(json.loads((out8 / "config.json").read_text()), group=g, round=rr, epochs=25, samples=20000, trial=False)
+            (dd / "config.json").write_text(json.dumps(c))
+
+    def refused(fn) -> bool:
+        try:
+            fn(); return False
+        except SystemExit:
+            return True
+    h1 = ["--chuan-bi", "--store", str(store), "--runs", str(rd), "--p3", str(tmp / "p3_out"), "--p3-runs", str(tmp / "runs_p3"),
+          "--noise-split", split]
+    hust = lambda: H.main(["--store", str(store), "--runs", str(rd), "--workers", "0", "--snr", "clean", "--i-confirm-final-hust",
+                           "--test-noise", "noise15", "--noise-split", split, "--groups", ",".join(g8 + g6)])
+    check("p3_hust: --cham truoc H1 -> tu choi", refused(lambda: PH.main(["--cham", "--runs", str(rd)])))
+    rg = PH.main(h1)
+    out = rd / "p3_hust"
+    D = pd.read_csv(out / PH.LOGP, dtype={"snr": str})
+    check("H1: nhom chinh = v8 (selection), doi chung = v6; P3 fit lai tai lap 100% ca 5 vong; chua co chi so nao",
+          rg["nhom_chinh"] == g8 and rg["nhom_doi_chung"] == g6 and len(rg["tai_lap"]) == 5
+          and all(v["ty_le_trung"] == 1.0 for v in rg["tai_lap"].values()) and not (out / "p3_hust_ket_qua.md").exists())
+    check("H1: nen A chi tu normal sach hust_adapt (6205), khong vong bi test; log p du 6 SNR, A khac B",
+          rg["nen_A"]["vong_bi"] == ["hust:6205_normal"] and not set(rg["nen_A"]["vong_bi"]) & set(rg["vong_bi_test"])
+          and D.snr.nunique() == 6 and len(D) == 6 * rg["n_ban_ghi_test"]
+          and not np.allclose(D[PH.LA].to_numpy(), D[PH.LB].to_numpy())
+          and np.allclose(np.exp(D[PH.LA].to_numpy()).sum(1), 1, atol=1e-6), str(rg["nen_A"]))
+    check("H1: lenh H2 liet ke du 6 nhom, giao thuc 2", ",".join(g8 + g6) in rg["lenh_H2"] and "noise15" in rg["lenh_H2"])
+    check("H3 truoc khi cham HUST -> tu choi", refused(lambda: PH.main(["--cham", "--runs", str(rd)])))
+    hust()
+    check("H1 sau khi HUST da cham -> tu choi", refused(lambda: PH.main(h1)))
+    f = out / PH.LOGP
+    keep = f.read_bytes()
+    f.write_bytes(keep + b"x")
+    check("H3: file log p P3 bi sua sau khi chot -> tu choi, chua ghi khoa H3",
+          refused(lambda: PH.main(["--cham", "--runs", str(rd)])) and not (out / PH.LOCK3).exists())
+    f.write_bytes(keep)
+    res = PH.main(["--cham", "--runs", str(rd)])
+    R = res["R"]
+    V = PP.v6_records(pd.read_csv(rd / "hust" / g8[0] / "preds_hust_p2.csv.gz", dtype={"snr": str}))
+    M = V.merge(D[["snr", "file", "j", "label_id"]], on=["snr", "file", "j"])
+    acc0 = float((M[M.snr == "clean"][PP.LC].to_numpy().argmax(1) == M[M.snr == "clean"].label_id.values).mean())
+    r0 = R[(R.group == g8[0]) & (R.snr == "clean")].iloc[0]
+    check("H3: CNN ban ghi = argmax tong log p 22 cua so; du 6 nhom (muc SNR score_hust da cham); khong thieu nhom",
+          abs(r0.cnn_acc - acc0) < 1e-12 and len(R) == 6 and not res["thieu"])
+    ci = pd.read_csv(out / "p3_hust_ci.csv")
+    check("H3: bootstrap theo vong bi: uoc luong nam trong CI, co Delta v8 - v6",
+          ((ci.ci_thap <= ci.uoc_luong + 1e-12) & (ci.uoc_luong <= ci.ci_cao + 1e-12)).all()
+          and "Delta CNN chinh - CNN v6" in set(ci.chi_so) and (out / "p3_hust_ket_qua.md").is_file())
+    check("H3: chay lan hai -> tu choi", refused(lambda: PH.main(["--cham", "--runs", str(rd)])))
 
 
 def main() -> None:
@@ -1427,6 +1522,7 @@ def main() -> None:
         v8 = t_v8(tmp)
         t_v9b(tmp, *v8)
         t_v9a(tmp, *v8)
+        t_p3_hust(tmp, v8[1], v8[2])
         t_hust(runs, tmp / "store")
     finally:
         shutil.rmtree(tmp, ignore_errors=True)

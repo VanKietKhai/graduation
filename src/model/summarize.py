@@ -157,6 +157,8 @@ def main() -> None:
     ap.add_argument("--v9b-bien-the", action="store_true",
                     help="v9b buoc 1: chon dai tan B1 (full) / B2 (cat) theo VAL tren ResNet18 + dieu kien di tiep, ghi bien_the_v9b.json")
     ap.add_argument("--v9", action="store_true", help="v9b buoc 2: quyet dinh v9b so voi v8 (giao thuc 2), ghi selection_v9.json")
+    ap.add_argument("--dung-som", action="store_true",
+                    help="--v9: DUNG SOM v9b (ke hoach HUST 2026-12-17) khi chi co ResNet18 v9b va moc .01 khong the dat; ghi selection_v9.json = GIU v8")
     a = ap.parse_args()
     if a.v8_bien_the:
         return main_v8_bien_the(Path(a.runs), a)
@@ -718,6 +720,8 @@ def main_v9(runs: Path, a) -> None:
     print("\nv9b - GIAO THUC 2 (Noise15). Moc = bo v8 da khoa; doi chung ResNet18 (bien the thua) chi de bao cao\n")
     print("\n".join(lines))
     missing = [f"{g} ({len(dirs[g])}/5)" for g in gb + g9 if sorted(dirs[g]) != [0, 1, 2, 3, 4]]
+    if getattr(a, "dung_som", False):
+        return _v9_dung_som(runs, a, s8, sv, gb, g9, ctrl, dirs, rows, lines, shas)
     if missing:
         msg = f"chua du 5 vong giao thuc 2: {missing}"
         if a.preview:
@@ -749,6 +753,56 @@ def main_v9(runs: Path, a) -> None:
                                         + "\n\n## Quyet dinh\n\n" + "\n".join(f"- {t}" for t in trail)
                                         + f"\n\n**Bo dung tiep: {', '.join(use)}**\n", encoding="utf-8")
     print("\n" + "\n".join(trail) + f"\n=> {'NHAN v9b' if adopt else 'GIU v8'} | bo dung tiep: {use} (da ghi selection_v9.json)")
+
+
+V9_DUNG_SOM_BIEN = 0.02          # "khong the dat": TB can co cua cac model chua chay >= TB v8 cua chung + 0.02 (= 2 x TOL)
+
+
+def _v9_dung_som(runs: Path, a, s8, sv, gb, g9, ctrl, dirs, rows, lines, shas) -> None:
+    """Dung som v9b (ke hoach HUST, nguoi dung chon 2026-12-17): chi ResNet18 v9b da chay du 5 vong, cac model con lai CHUA chay
+    lan nao, va moc Chi so 1 (TB v8 + .01) khong the dat: TB can co cua cac model con lai >= TB v8 cua chung + 0.02.
+    Ghi selection_v9.json 1 lan voi adopt_v9b = False, bo dung tiep = 3 nhom v8 (giu mo hinh tieu bieu cua selection_v8.json).
+    Dung som chi co the lam v9b thiet (khong lam dep ket qua); bao cao ghi ro: dung SAU khi xem test ResNet18 v9b."""
+    if a.preview:
+        raise SystemExit("--dung-som khong dung cung --preview")
+    if (runs / "selection_v9.json").exists():
+        raise SystemExit("selection_v9.json da ton tai: quyet dinh v9b da khoa")
+    done = [g for g in g9 if sorted(dirs[g]) == [0, 1, 2, 3, 4]]
+    rest = [g for g in g9 if g not in done]
+    if [g.split("_cbam")[0] for g in done] != ["resnet18"]:
+        raise SystemExit(f"--dung-som chi dung khi DUNG ResNet18 v9b da du 5 vong (da du: {done})")
+    started = [g for g in rest if any(runs.glob(f"{g}_r*"))]
+    if started:
+        raise SystemExit(f"--dung-som: {started} da co lan chay -> chay cho du roi dung --v9 binh thuong")
+    if any(sorted(dirs[g]) != [0, 1, 2, 3, 4] for g in gb):
+        raise SystemExit("--dung-som: can du 5 vong giao thuc 2 cua 3 nhom v8")
+    m0 = float(np.mean([rows[g]["main"] for g in gb]))
+    thr = m0 + TOL
+    need = (len(g9) * thr - sum(rows[g]["main"] for g in done)) / len(rest)
+    v8_rest = float(np.mean([rows[gb[g9.index(g)]]["main"] for g in rest]))
+    if need < v8_rest + V9_DUNG_SOM_BIEN - 1e-12:
+        raise SystemExit(f"--dung-som: TB can co cua {len(rest)} model con lai = {need:.4f} < v8 cua chung {v8_rest:.4f} + "
+                         f"{V9_DUNG_SOM_BIEN} -> chua chac khong the dat, phai chay K18 va dung --v9 binh thuong")
+    r18 = done[0]
+    trail = [f"DUNG SOM v9b (ke hoach HUST 2026-12-17): ResNet18 v9b Chi so 1 p2 {rows[r18]['main']:.4f} "
+             f"(v8 {rows[gb[0]]['main']:.4f}), ban ghi deu bo {rows[r18]['ban_ghi']:.4f} (v8 {rows[gb[0]]['ban_ghi']:.4f})",
+             f"Moc nhan = TB v8 {m0:.4f} + {TOL} = {thr:.4f} -> {len(rest)} model con lai phai dat TB >= {need:.4f}, "
+             f"trong khi v8 cua chung TB {v8_rest:.4f} (can hon >= {V9_DUNG_SOM_BIEN}) -> khong the dat, KHONG chay K18",
+             "GIU v8 cho ca 3 model (ket qua am, van bao cao). Dung sau khi da xem test ResNet18 v9b (ghi ro trong bao cao)."]
+    cands = [rows[g] for g in gb + done + [c for c in ctrl if c in rows]]
+    out = {"adopt_v9b": False, "dung_som": True, "test_protocol": "p2_noise15", "noise_split_sha256": sorted(shas - {None}),
+           "bien_the": sv["bien_the"], "mean_v8_p2": m0, "threshold": thr, "can_co_model_con_lai": need,
+           "v8_model_con_lai": v8_rest, "bien_dung_som": V9_DUNG_SOM_BIEN, "nhom_chua_chay": rest,
+           "base_groups": gb, "final_groups": gb, "final_group": s8["final_group"],
+           "final_backbone": s8.get("final_backbone", s8["final_group"].split("_cbam")[0]),
+           "rule": "ke hoach v9 (ghi truoc 2026-12-17) + dung som (ke hoach HUST 2026-12-17)", "tol": TOL, "trail": trail,
+           "candidates": cands, "doi_chung_resnet18": {g: rows[g] for g in done + ctrl if g in rows},
+           "created": time.strftime("%Y-%m-%d %H:%M:%S"), "code_sha256": engine.code_sha()}
+    (runs / "selection_v9.json").write_text(json.dumps(out, indent=2, ensure_ascii=False, default=float), encoding="utf-8")
+    (runs / "summary_v9.md").write_text("# v9b so voi v8 (giao thuc 2) - DUNG SOM\n\n" + "\n".join(lines)
+                                        + "\n\n## Quyet dinh\n\n" + "\n".join(f"- {t}" for t in trail)
+                                        + f"\n\n**Bo dung tiep: {', '.join(gb)}**\n", encoding="utf-8")
+    print("\n" + "\n".join(trail) + f"\n=> GIU v8 | bo dung tiep: {gb} (da ghi selection_v9.json)")
 
 
 if __name__ == "__main__":
