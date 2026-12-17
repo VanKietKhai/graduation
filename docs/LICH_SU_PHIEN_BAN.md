@@ -30,4 +30,5 @@ Hệ cuối dùng để chấm HUST: **v8 (CNN chính) + P3 (bổ trợ)**.
 | 18/12 | `ffa964d` | Sắp xếp tài liệu: README theo vai trò file, lịch sử phiên bản |
 | 18/12 | `af9d745` | Báo cáo: thêm v9 và kết quả HUST |
 | 18/12 | `f54653b` | Hướng B: `ghep_ensemble.py` (ensemble 3 CNN + P3, chỉ báo cáo), selftest thêm 3 kiểm tra |
-| 18/12 | (commit này) | Báo cáo mục 10: kết quả hướng B |
+| 18/12 | `45d8688` | Báo cáo mục 10: kết quả hướng B |
+| 18/12 | (commit này) | Báo cáo mục 11: bảng train/val/test hệ cuối |

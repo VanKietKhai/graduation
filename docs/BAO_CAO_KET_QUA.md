@@ -192,6 +192,24 @@ Kết luận: ghép 3 CNN có ích khi **không** có P3 (+.015 trong miền, +.
 (+.003 trong miền, ≈ 0 trên HUST): P3 đã bù đúng phần mà các CNN cùng sai. Ensemble tốn gấp 3 lần tính toán nên
 **không đổi hệ cuối**: 1 CNN v8 + P3 là đủ (dùng cho demo).
 
+## 11. Bảng train / val / test của hệ cuối v8 (+ P3)
+
+Chia theo vòng bi, 5 vòng; mỗi vòng 3 phần train, 1 val, 1 test; số là TB 5 vòng. Giao thức 2 (test nhiễu Noise15).
+
+| | ResNet18 | EfficientNet-B0 | ConvNeXt-Tiny | TB |
+|---|---|---|---|---|
+| Train acc (tại epoch chọn, mẫu train có tăng cường + nhiễu) | .878 | .843 | .827 | .849 |
+| Epoch chọn (vòng 0–4) | 18, 3, 14, 5, 6 | 6, 3, 14, 9, 8 | 9, 0, 12, 3, 6 | |
+| Val: macro-F1 cửa sổ (trọng số EMA, nhiễu kho val) | .556 | .543 | .557 | .552 |
+| Test: Chỉ số 1 (macro-F1 cửa sổ, 6 SNR) | .603 | .584 | .592 | .593 |
+| Test: acc bản ghi, CNN riêng | .741 | .726 | .692 | .720 |
+| Test: acc bản ghi, CNN + P3 | .774 | .772 | .789 | .778 |
+| HUST: acc bản ghi, CNN + P3 (số chính chốt trước) | .760 | .737 | .694 | .730 |
+
+Train acc (~.85) cao hơn rõ so với val/test (.55–.60 theo cửa sổ): khoảng cách là do **vòng bi mới**, không phải do thiếu học.
+Vòng 1 chọn epoch rất sớm (0–3) ở cả 3 mô hình: val vòng 1 kém đại diện (ghi ở mục giới hạn). Val và test cửa sổ dùng nhiễu khác nhau
+(val: kho val; test: Noise15), nên không so trực tiếp hai con số.
+
 ## Tài liệu gốc (Claude Docs)
 
 - [Báo cáo tổng hợp trước HUST (14/12)](https://claude.ai/artifact/8QuiEq149GphjFTcadm475)
