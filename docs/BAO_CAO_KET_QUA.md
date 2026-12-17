@@ -176,6 +176,22 @@ Nền khỏe chính A = 30 bản ghi normal sạch 6204/6205 (không thuộc tes
 
 Chi tiết: `result/p3_hust/p3_hust_ket_qua.md` (trên máy), log `score_hust.py`.
 
+## 10. Hướng B: ensemble 3 CNN v8 + P3 (phân tích phụ, sau HUST)
+
+Quy tắc chốt trước: trung bình đều log_softmax bản ghi của 3 CNN, cộng log p P3 (1:1), không dò trọng số. Chỉ báo cáo.
+Kiểm tra: số ghép riêng từng mô hình trùng đúng kết quả cũ (trong miền .774/.772/.789, HUST .760/.737/.694).
+
+| Acc bản ghi (sạch..0 dB) | Trong miền (giao thức 2) | HUST (sau khi chấm) |
+|---|---|---|
+| TB 3 CNN riêng | .720 | .483 |
+| Ensemble 3 CNN | .734 (Δ +.015 [.006, .024]) | .538 (Δ +.055 [.017, .098]) |
+| TB 3 mô hình ghép riêng (CNN + P3) | .778 | .730 |
+| **Ensemble 3 CNN + P3** | **.782** (Δ +.003 [.002, .005]) | **.728** (Δ −.002 [−.015, .011]) |
+
+Kết luận: ghép 3 CNN có ích khi **không** có P3 (+.015 trong miền, +.055 trên HUST). Khi đã có P3 thì lợi ích gần như mất
+(+.003 trong miền, ≈ 0 trên HUST): P3 đã bù đúng phần mà các CNN cùng sai. Ensemble tốn gấp 3 lần tính toán nên
+**không đổi hệ cuối**: 1 CNN v8 + P3 là đủ (dùng cho demo).
+
 ## Tài liệu gốc (Claude Docs)
 
 - [Báo cáo tổng hợp trước HUST (14/12)](https://claude.ai/artifact/8QuiEq149GphjFTcadm475)

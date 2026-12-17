@@ -15,7 +15,7 @@ Chỉ số: **Chỉ số 1** = macro-F1 cửa sổ, TB 6 SNR; **bản ghi** = ac
 | v9a | Hiệu chỉnh theo nền máy khỏe trên v8 | `hieu_chinh_khoe.py` | `HUONG_DAN_V9.md` (phần A) | Chỉ số 1 .570, bản ghi .708 – **không nhận** |
 | v9b | Kéo giãn về 900 v/ph trước CWT | `train.py`, `pipeline/dataset.py` | `HUONG_DAN_V9.md` (phần B) | ResNet18 .560 (v8 .603) – **dừng sớm** |
 | HUST | Chấm máy ngoài 1 lần: v8 + P3, đối chứng v6 và v9b | `p3_hust.py`, `score_hust.py`, `summarize.py --dung-som` | `HUONG_DAN_HUST.md` | **Đã chấm 18/12**: v8+P3 bản ghi .730 [.60, .85]; CNN riêng .483; ball CNN = 0 |
-| B (phụ) | Ghép 3 CNN v8 + P3, trọng số cố định | `ghep_ensemble.py` | `HUONG_DAN_HUST.md` (mục Hướng B) | chưa chạy |
+| B (phụ) | Ghép 3 CNN v8 + P3, trọng số cố định | `ghep_ensemble.py` | `HUONG_DAN_HUST.md` (mục Hướng B) | Trong miền .782 (+.003 so với ghép riêng), HUST .728 (≈ 0) – không đổi hệ cuối |
 
 Hệ cuối dùng để chấm HUST: **v8 (CNN chính) + P3 (bổ trợ)**.
 
@@ -29,4 +29,5 @@ Hệ cuối dùng để chấm HUST: **v8 (CNN chính) + P3 (bổ trợ)**.
 | 18/12 | `930ef76` | Chấm HUST: `p3_hust.py`, `summarize.py --v9 --dung-som`, selftest 257 kiểm tra, `HUONG_DAN_HUST.md` |
 | 18/12 | `ffa964d` | Sắp xếp tài liệu: README theo vai trò file, lịch sử phiên bản |
 | 18/12 | `af9d745` | Báo cáo: thêm v9 và kết quả HUST |
-| 18/12 | (commit này) | Hướng B: `ghep_ensemble.py` (ensemble 3 CNN + P3, chỉ báo cáo), selftest thêm 3 kiểm tra |
+| 18/12 | `f54653b` | Hướng B: `ghep_ensemble.py` (ensemble 3 CNN + P3, chỉ báo cáo), selftest thêm 3 kiểm tra |
+| 18/12 | (commit này) | Báo cáo mục 10: kết quả hướng B |
