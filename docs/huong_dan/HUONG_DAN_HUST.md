@@ -80,3 +80,17 @@ Gửi lại cho Claude: log của L16, H1, H2, H3 (hoặc `p3_hust_ket_qua.md`).
 - Nền A chỉ dùng bản ghi normal sạch của 6204/6205 (hust_adapt), assert không trùng vòng bi test 6206–6208. Không dùng nhãn lỗi nào của HUST.
 - CNN và P3 thấy đúng cùng cửa sổ nhiễu Noise15 (kiểu `p2`, seed 42).
 - HUST, H3 đều chỉ chạy 1 lần (2 file lock).
+
+## Hướng B (phân tích phụ, sau HUST): ghép 3 CNN v8 + P3
+
+Chép `ghep_ensemble.py` (mới) và `selftest_model.py` vào `code\`. CPU, vài phút:
+
+```
+python ghep_ensemble.py --store %STORE% --runs result --p3 result\p3_pilot --noise-split noise_v8\noise_split.json
+```
+
+- Quy tắc chốt trước (ghi `result\ensemble_v8\ensemble_quy_tac.json`): trung bình đều 3 CNN (log_softmax theo bản ghi) + log p P3, 1:1. Không dò trọng số.
+- 5 dòng `tai lap P3 giao thuc 1 100.00%` như H1. Dùng lại cache đặc trưng của `result\p3_p2_v8` nếu có.
+- Kiểm tra nhanh: cột "CNN + P3" từng mô hình ở phần trong miền phải trùng `result\p3_p2_v8\p3_p2_ket_qua.md` (R18 .774, EFF .772, CNX .789); phần HUST phải trùng số H3 (.760 / .737 / .694).
+- Phần HUST chỉ đọc file đã lưu, ghi rõ "sau khi chấm"; không thay số chính .730.
+- Ghi `result\ensemble_v8\ensemble_ket_qua.md`, `ensemble_ci.csv`.

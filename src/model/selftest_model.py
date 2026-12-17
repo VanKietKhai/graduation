@@ -1503,6 +1503,34 @@ def t_p3_hust(tmp: Path, split: str, out8: Path) -> None:
           and "Delta CNN chinh - CNN v6" in set(ci.chi_so) and (out / "p3_hust_ket_qua.md").is_file())
     check("H3: chay lan hai -> tu choi", refused(lambda: PH.main(["--cham", "--runs", str(rd)])))
 
+    # huong B: ensemble 3 CNN + P3 (chi bao cao), dung lai pilot P3 da khoa + ket qua HUST vua cham
+    import ghep_ensemble as GE
+    T = pd.DataFrame({"snr": ["clean"] * 2, "file": ["f", "g"], "j": [0, 0], "label_id": [1, 2]})
+    a1 = np.log(np.array([[.1, .6, .2, .1], [.1, .2, .3, .4]]))
+    a2 = np.log(np.array([[.1, .2, .6, .1], [.1, .2, .6, .1]]))
+    a3 = np.log(np.array([[.1, .5, .3, .1], [.1, .1, .7, .1]]))
+    cb = GE.combine(T, {"a": a1, "b": a2, "c": a3}, np.log(np.full((2, 4), .25)))
+    check("ensemble: TB deu 3 log_softmax, P3 deu -> giu quyet dinh ensemble; khac tung mo hinh",
+          cb.ens.tolist() == [1, 2] and cb.ens_p3.tolist() == [1, 2] and cb["cnn|b"].tolist() == [2, 2]
+          and cb["cnn|a"].tolist() == [1, 3])
+    for g in g8:
+        for rr in range(5):
+            shutil.copy(tmp / "runs_p3" / f"resnet18_cbam1_pre1_bal0_hyb1_v6_r{rr}" / "preds_test.csv.gz",
+                        rd / f"{g}_r{rr}" / "preds_test_p2.csv.gz")
+    ge = ["--store", str(store), "--runs", str(rd), "--p3", str(tmp / "p3_out"), "--p3-runs", str(tmp / "runs_p3"),
+          "--p3-p2", str(tmp / "khong_co"), "--noise-split", split]
+    res = GE.main(ge)
+    ci = pd.read_csv(rd / "ensemble_v8" / "ensemble_ci.csv")
+    d = ci[ci.chi_so.str.startswith("Delta")]
+    check("ensemble: 3 CNN giong nhau -> ensemble = tung mo hinh, Delta = 0 (trong mien + HUST); uoc luong trong CI",
+          res["H"] is not None and np.allclose(d[["uoc_luong", "ci_thap", "ci_cao"]].to_numpy(), 0)
+          and set(ci.phan) == {"trong_mien", "hust_sau_khi_cham"}
+          and ((ci.ci_thap <= ci.uoc_luong + 1e-12) & (ci.uoc_luong <= ci.ci_cao + 1e-12)).all()
+          and abs(res["s1"]["ens_p3"] - res["s1"][f"gop|{g8[0]}"]) < 1e-12)
+    q = rd / "ensemble_v8" / "ensemble_quy_tac.json"
+    qq = json.loads(q.read_text()); qq["nhom"] = g8[:2] + g6[:1]; q.write_text(json.dumps(qq))
+    check("ensemble: quy tac da chot bi doi -> tu choi", refused(lambda: GE.main(ge)))
+
 
 def main() -> None:
     tmp = Path(tempfile.mkdtemp(prefix="aip491_model_"))
