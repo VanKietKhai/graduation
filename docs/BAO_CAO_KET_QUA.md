@@ -1,6 +1,6 @@
-# Báo cáo kết quả AIP491: v4.1 → v8 (trước v9 và trước HUST)
+# Báo cáo kết quả AIP491: v4.1 → v9 và HUST
 
-Cập nhật: 17/12/2026. Nhánh code: `aip491-code-v9`. HUST **chưa chấm**. v9 đang chạy, nên chưa có trong báo cáo này.
+Cập nhật: 18/12/2026. Nhánh code: `aip491-code-v9`. v9 đã thử (không nhận, xem mục 8). HUST **đã chấm một lần** (mục 9).
 
 ## 1. Tóm tắt
 
@@ -140,13 +140,41 @@ Gộp tốt hơn cả P3 riêng: +.048, KTC .031–.067. Xác suất bản ghi �
 8. **Kết quả âm:** quy tắc checkpoint EMA/log-loss (v6) và v7 (+.0073, dưới ngưỡng).
 9. **5/130 file nhiễu có đoạn im lặng.** Các đoạn này bị loại khi rút, nên trọng số lấy mẫu theo file bị lệch nhẹ.
 
-## 8. Bước tiếp theo
+## 8. v9 (đã thử, không được nhận)
 
-- **v9** (kế hoạch đã chốt, đang chạy):
-  - **v9a:** hiệu chỉnh theo nền máy khỏe trên 15 mô hình v8. Nhận nếu bản ghi ≥ .7397 và Chỉ số 1 ≥ .5883.
-  - **v9b:** kéo giãn tín hiệu về 900 v/ph trước CWT. Nhận nếu Chỉ số 1 ≥ .6033 và bản ghi ≥ .7147.
-  - Hướng dẫn chạy: [huong_dan/HUONG_DAN_V9.md](huong_dan/HUONG_DAN_V9.md).
-- **HUST:** chấm một lần trên bộ cuối cùng, bằng giao thức 2, kèm các nhóm đối chứng.
+| Phiên bản | Ý tưởng | Kết quả test (giao thức 2, TB 3 mô hình) | Quyết định |
+|---|---|---|---|
+| v9a | Hiệu chỉnh theo nền máy khỏe trên v8 (biến thể H1 chọn theo val) | Chỉ số 1 .570 (v8 .593), bản ghi .708 (v8 .720) | Không nhận. Val tăng +.014 nhưng test giảm |
+| v9b | Kéo giãn về 900 v/ph trước CWT (B1 giữ dải tần, chọn theo val) | ResNet18: Chỉ số 1 .560 (v8 .603), bản ghi .711 (v8 .742) | Dừng sớm sau ResNet18: EffNet + ConvNeXt phải đạt ≥ .625 mới có thể nhận, không thể. Dừng **sau khi** xem test ResNet18 |
+
+Hệ cuối giữ nguyên **v8 + P3**.
+
+## 9. HUST (máy khác, chấm một lần 18/12/2026)
+
+Giao thức 2 (nhiễu Noise15), 12 vòng bi 6206–6208, 170 bản ghi mỗi SNR. P3 được chốt trước (SHA256) lúc 01:08, trước khi `score_hust.py` mở HUST.
+Nền khỏe chính A = 30 bản ghi normal sạch 6204/6205 (không thuộc test). Chỉ báo cáo, không có ngưỡng.
+
+**Số chính (chốt trước): accuracy bản ghi v8 + P3 (A), TB sạch..0 dB, TB 3 mô hình = .730, CI 95% [.601, .852].**
+
+| Nhóm | CNN riêng | CNN + P3 (A) | Δ | CNN + P3 (B) |
+|---|---|---|---|---|
+| v8 ResNet18 | .500 | .760 | +.260 | .722 |
+| v8 EfficientNet-B0 | .459 | .737 | +.278 | .724 |
+| v8 ConvNeXt-Tiny | .490 | .694 | +.204 | .671 |
+| **TB v8 (chính)** | **.483** [.301, .647] | **.730** | **+.248** [.156, .340] | .705 |
+| v6 (đối chứng) R18 / EFF / CNX | .519 / .466 / .534 | .809 / .832 / .688 | | |
+| v9b ResNet18 (đối chứng) | .493 | .718 | | |
+| P3 riêng: nền A / nền B | | .712 / .871 | | |
+| Luật vật lý không học | | .750 | | |
+
+Điểm chính để viết báo cáo:
+- **CNN đứng riêng không tổng quát sang máy mới** (.48 theo bản ghi, macro-F1 cửa sổ .35–.40). **Lớp ball: recall 0 ở mọi mô hình CNN, mọi SNR.**
+- **P3 cứu được phần lớn**: gộp tăng +.25 (CI không chứa 0), ball từ 0 lên .16–.49 (P3 riêng: ball 1.00).
+- v8 không hơn v6 trên HUST theo bản ghi (Δ −.024, CI [−.057, .009]). v8 bền hơn ở −5/−10 dB (v6 sụp về normal).
+- **Ghi trung thực**: (1) P3 với nền gộp B (.871) và luật vật lý không học (.750) **cao hơn** số chính. Số chính vẫn là A vì đã chốt trước; B và luật chỉ là quan sát sau, không được dùng để chọn. (2) Chỉ 12 vòng bi (3/lớp) nên CI rộng ±.12. (3) D của HUST là giá trị xấp xỉ.
+- Hướng giải thích: tri thức vật lý (tần số lỗi theo hình học vòng bi) chuyển sang máy mới tốt hơn đặc trưng ảnh CWT học từ 4 rig. Đây là lý do cho thiết kế lai CNN + P3.
+
+Chi tiết: `result/p3_hust/p3_hust_ket_qua.md` (trên máy), log `score_hust.py`.
 
 ## Tài liệu gốc (Claude Docs)
 

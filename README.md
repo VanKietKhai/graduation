@@ -4,12 +4,12 @@
 
 ## Trạng thái
 
-- Hệ cuối: **v8 (CWT-CNN, mô hình chính) + P3 (nhánh vật lý bổ trợ)**. v9a/v9b đã thử, không được nhận. Bước tiếp theo: chấm HUST một lần ([hướng dẫn](docs/huong_dan/HUONG_DAN_HUST.md)).
+- Hệ cuối: **v8 (CWT-CNN, mô hình chính) + P3 (nhánh vật lý bổ trợ)**. v9a/v9b đã thử, không được nhận. HUST đã chấm một lần (18/12): v8 + P3 accuracy bản ghi .730 ([báo cáo mục 9](docs/BAO_CAO_KET_QUA.md)).
 - Lịch sử phiên bản (mỗi bản đổi file nào, kết quả ra sao): [docs/LICH_SU_PHIEN_BAN.md](docs/LICH_SU_PHIEN_BAN.md).
 - Dữ liệu: CWRU, MFPT, PU (Paderborn), Ottawa (train/val/test theo vòng bi, 5 vòng); HUST là tập ngoài, chấm một lần.
 - Bài toán chính: 4 lớp - Normal, Outer, Inner, Ball. Mô hình: CWT + 53 đặc trưng vật lý (hybrid), ResNet18 / EfficientNet-B0 / ConvNeXt-Tiny.
 - Hướng dẫn chạy từng phiên bản: [docs/huong_dan/](docs/huong_dan/) (mới nhất: `HUONG_DAN_HUST.md`).
-- Báo cáo kết quả tổng hợp v4.1 → v8 (trước v9 và HUST): [docs/BAO_CAO_KET_QUA.md](docs/BAO_CAO_KET_QUA.md).
+- Báo cáo kết quả tổng hợp v4.1 → v9 và HUST: [docs/BAO_CAO_KET_QUA.md](docs/BAO_CAO_KET_QUA.md).
 
 ## Pipeline mục tiêu
 

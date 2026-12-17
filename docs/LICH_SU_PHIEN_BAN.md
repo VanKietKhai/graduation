@@ -14,7 +14,7 @@ Chỉ số: **Chỉ số 1** = macro-F1 cửa sổ, TB 6 SNR; **bản ghi** = ac
 | v8 | Nhiễu đa dạng + nhiễu thật trong train; giữ trọn Noise15 cho test (giao thức 2) | `pipeline/chia_nhieu.py`, `noise.py`, `train.py` | `HUONG_DAN_V8.md` | Chỉ số 1 .593, bản ghi .720 – **nhận** (v8+P3 .778) |
 | v9a | Hiệu chỉnh theo nền máy khỏe trên v8 | `hieu_chinh_khoe.py` | `HUONG_DAN_V9.md` (phần A) | Chỉ số 1 .570, bản ghi .708 – **không nhận** |
 | v9b | Kéo giãn về 900 v/ph trước CWT | `train.py`, `pipeline/dataset.py` | `HUONG_DAN_V9.md` (phần B) | ResNet18 .560 (v8 .603) – **dừng sớm** |
-| HUST | Chấm máy ngoài 1 lần: v8 + P3, đối chứng v6 và v9b | `p3_hust.py`, `score_hust.py`, `summarize.py --dung-som` | `HUONG_DAN_HUST.md` | chưa chấm |
+| HUST | Chấm máy ngoài 1 lần: v8 + P3, đối chứng v6 và v9b | `p3_hust.py`, `score_hust.py`, `summarize.py --dung-som` | `HUONG_DAN_HUST.md` | **Đã chấm 18/12**: v8+P3 bản ghi .730 [.60, .85]; CNN riêng .483; ball CNN = 0 |
 
 Hệ cuối dùng để chấm HUST: **v8 (CNN chính) + P3 (bổ trợ)**.
 
@@ -26,4 +26,5 @@ Hệ cuối dùng để chấm HUST: **v8 (CNN chính) + P3 (bổ trợ)**.
 | 17/12 | `96eda0b` | Selftest: nới sai số so khớp khi chạy GPU (AMP fp16) |
 | 17/12 | `cdcab5e` | Báo cáo kết quả v4.1 → v8 |
 | 18/12 | `930ef76` | Chấm HUST: `p3_hust.py`, `summarize.py --v9 --dung-som`, selftest 257 kiểm tra, `HUONG_DAN_HUST.md` |
-| 18/12 | (commit này) | Sắp xếp tài liệu: README theo vai trò file, lịch sử phiên bản |
+| 18/12 | `ffa964d` | Sắp xếp tài liệu: README theo vai trò file, lịch sử phiên bản |
+| 18/12 | (commit này) | Báo cáo: thêm v9 và kết quả HUST |
