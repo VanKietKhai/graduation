@@ -1,0 +1,158 @@
+# Báo cáo kết quả AIP491: v4.1 → v8 (trước v9 và trước HUST)
+
+Cập nhật: 17/12/2026. Nhánh code: `aip491-code-v9`. HUST **chưa chấm**. v9 đang chạy, nên chưa có trong báo cáo này.
+
+## 1. Tóm tắt
+
+- **Phương pháp chính:** CWT-CNN lai (ảnh CWT + 53 đặc trưng vật lý), chạy trên cả 3 mô hình ResNet18, EfficientNet-B0 và ConvNeXt-Tiny. Không chọn một mô hình duy nhất.
+- **Phiên bản đang dùng: v8**, tức v6 cộng nhiễu đa dạng khi train (50% nhiễu thật + 50% nhiễu màu). v8 được chấm bằng **giao thức 2**: nhiễu test chỉ lấy từ bộ Noise15, bộ này không bao giờ xuất hiện trong train/val.
+  - Chỉ số 1 (macro-F1 theo cửa sổ, TB 6 SNR), TB 3 mô hình: **.5933**. Mốc A0 (v6 chấm lại bằng giao thức 2) là .5566.
+  - Accuracy theo bản ghi, đều bộ, sạch..0 dB: **.720** (A0 .705).
+- **Gộp với nhánh P3** (phổ bao theo bậc lỗi + nền khỏe) ở mức bản ghi: **≈ .78** theo bản ghi, đều bộ. Con số này vượt mốc 75% theo ước lượng điểm, nhưng chưa chắc chắn về thống kê. Đo theo kiểu gộp chung thì vẫn ≈ .74–.75.
+- **Lỗi lớn nhất còn lại là vòng bi chưa từng thấy**, không phải nhiễu: vòng bi đã biết đạt ~.98 sạch, vòng bi mới chỉ .69–.74.
+
+## 2. Dữ liệu và giao thức đánh giá
+
+| Tập | Dữ liệu | Dùng để |
+|---|---|---|
+| Train | 3/5 fold vòng bi của CWRU + MFPT + PU + Ottawa | Train CNN và P3 |
+| Val | 1 fold kế tiếp | Dừng sớm, chọn checkpoint, chọn biến thể |
+| Test (trong miền) | 1 fold còn lại = vòng bi chưa từng thấy | Chấm; xoay 5 vòng, mỗi vòng bi test đúng 1 lần (69 vòng bi) |
+| HUST (ngoài miền) | 6206–6208 chấm; 6204/6205 chỉ dùng bản ghi normal làm mốc khỏe | Chấm **một lần** trên bộ cuối cùng (chưa chấm) |
+
+- **Chia theo vòng bi** (69 nhóm, mỗi nhóm nằm ở đúng 1 fold). Danh sách fold đã khóa SHA256 trong `src/pipeline/files_folds.csv`. Kho cửa sổ `manifest.csv` có SHA `ad38e16b…`.
+- **SNR:** sạch, 10, 5, 0, −5, −10 dB. Nhiễu trộn trên từng cửa sổ và cố định theo seed.
+- **Giao thức 1 (v4.1–v7):** test dùng nhiễu môi trường, gồm 130 file NOISEX-92, Noise15 và Nonspeech. Train/val chỉ dùng nhiễu tổng hợp (trắng/màu).
+- **Giao thức 2 (từ v8):** test chỉ dùng **toàn bộ Noise15** (15 file). Train/val được dùng nhiễu thật, nhưng chỉ từ NOISEX-92 và Nonspeech, chia theo file thành train 94 / val 17. Có 4 file bị loại:
+  - NOISEX white và babble, vì trùng nội dung với Noise15 n101/n102 (lưu ở 16 kHz);
+  - 2 file Nonspeech là bản sao y hệt của file khác.
+
+  Bản chia nhiễu đã khóa với SHA `a1a4cf33…`. **Số của giao thức 1 và giao thức 2 không được so với nhau.**
+- **Hai chỉ số:**
+  - *Chỉ số 1* = macro-F1 theo cửa sổ (2048 mẫu ở 12 kHz), TB 6 SNR, TB 5 vòng. Đây là chỉ số dùng để nhận/loại phiên bản từ v4.1 đến v8.
+  - *Accuracy theo bản ghi* = 22 cửa sổ liên tiếp (≈ 2 s), cộng log-xác suất; lấy TB đều 4 bộ, ở sạch/10/5/0 dB. Đây là chỉ số cho mục tiêu 75%. Luôn báo kèm số gộp chung.
+
+## 3. Hành trình các phiên bản
+
+Mỗi phiên bản có ngưỡng nhận chốt trước, chạy đúng một lần và được khóa bằng file `selection_*.json` có SHA256 của `best.pt`.
+
+| Phiên bản | Thay đổi so với bản trước | Chỉ số 1 (R18 / EFF / CNX) | TB | Bản ghi đều bộ (TB) | Quyết định |
+|---|---|---|---|---|---|
+| v4.1 | CWT + GatedCBAM, lấy mẫu cân bằng, train nhiễu trắng | .381 / .367 / .395 | .381 | – | Khóa `selection.json` |
+| v4.2 | + 53 đặc trưng vật lý (lai) | .420 / .433 / .408 | .420 | – | Nhận |
+| v5 | Nhiễu màu tổng hợp khi train/val, sampler không hoàn lại, SpecAugment | .546 / .515 / .546 | .536 | .723 | Nhận (ngưỡng .430) |
+| v6 | v5 + bỏ cân bằng lớp + EMA, chọn checkpoint theo log-loss | .560 / .558 / .557 | .559 | .713 | Nhận (ngưỡng .546) |
+| v7 | v6 + 14 đặc trưng tần số lỗi theo hình học vòng bi | .565 / .570 / .562 | .566 | – | **Không nhận** (cần ≥ .5686): kết quả âm |
+| v6 + P3 | Gộp 1:1 với nhánh P3 ở mức bản ghi | – | – | **.778** | Pilot ĐI TIẾP (cần Δ ≥ +.03, ≥ 10/15 cặp tăng) |
+| A0 (giao thức 2) | v6 chấm lại bằng Noise15 | .562 / .551 / .557 | .557 | .705 | Mốc của v8 |
+| **v8** | v6 + 50% nhiễu thật (kho train) + 50% nhiễu màu v8 | **.603 / .584 / .592** | **.593** | **.720** | **Nhận** (ngưỡng .5666 và sàn .700) |
+
+Ghi chú:
+- Ở v6, mức tăng đến từ việc bỏ cân bằng lớp. Quy tắc checkpoint EMA/log-loss mới không giúp (quy tắc cũ cho .5659). Đây là kết quả âm và được báo cáo như vậy.
+- Ở mức bản ghi, v6 không tốt hơn v5 (.713 so với .723). Hai chỉ số không luôn đi cùng chiều.
+- Biến thể v8 được chọn bằng VAL trên ResNet18:
+  - A2 (50% nhiễu thật): .5563, thắng.
+  - A3 (100% nhiễu thật): .5438.
+  - A1 (chỉ nhiễu màu): .5420.
+
+  Chỉ số 1 trên test của hai đối chứng: A1 .5485, A3 .5885.
+- v8 theo bản ghi: R18 .741 / EFF .726 / CNX .692. Riêng ConvNeXt không tăng.
+- v8 giảm mạnh lỗi "sụp về normal" ở −5/−10 dB: còn khoảng .08/.10, trước đó là .14–.33. Recall lớp ball lên .64–.70.
+
+## 4. Nhánh P3 và kết quả gộp
+
+P3 là nhánh bổ sung, không thay CNN. Cách làm:
+- Tính phổ bao chuẩn hóa theo bậc lỗi (BPFO/BPFI/BSF/tần số quay).
+- z-score theo nền khỏe của từng bộ, lấy từ train + val.
+- Gộp log-xác suất 1:1 với CNN ở mức bản ghi.
+
+Pilot đã khóa trong `P3_KHOA.json` (22 file).
+
+**Giao thức 1** (bootstrap ghép cặp theo vòng bi, 69 vòng bi, 2000 lần):
+
+| Chỉ số | ResNet18 | EfficientNet-B0 | ConvNeXt-Tiny | TB |
+|---|---|---|---|---|
+| v6 riêng, bản ghi đều bộ | .718 | .712 | .708 | .713 |
+| P3 riêng | .730 | .730 | .730 | .730 |
+| **v6 + P3** | **.769** | **.782** | **.783** | **.778** (KTC 95% .715–.840) |
+| Δ gộp − v6 (KTC 95%) | +.051 (−.012, .120) | +.070 (.011, .135) | +.076 (.012, .149) | +.066 (.005, .133) |
+| v6 + P3, gộp chung | .745 | .741 | .748 | ≈ .745 |
+
+Gộp tốt hơn cả P3 riêng: +.048, KTC .031–.067. Xác suất bản ghi đều bộ < .75 là khoảng 19%.
+
+**Giao thức 2** (chỉ báo cáo):
+- v6 + P3: .769 / .781 / .789, TB .780.
+- v8 + P3: R18 .774 / EFF .772 / CNX .789, TB **.778**. Gộp chung .746 / .736 / .749.
+- CNN càng tốt thì phần P3 bù thêm càng nhỏ, và trần hiện tại khoảng .78.
+
+**Theo bộ** (v6 / P3 / v6+P3, giao thức 1, TB 3 mô hình):
+
+| Bộ | v6 | P3 | v6+P3 |
+|---|---|---|---|
+| MFPT | .904 | .863 | .956 |
+| Ottawa | .805 | .748 | .832 |
+| PU | .678 | .720 | .745 |
+| CWRU | .536 | .618 | .629 |
+
+**Theo SNR** (v6+P3): sạch .778, 10 dB .785, 5 dB .781, 0 dB .768, −5 dB .670, −10 dB .545.
+
+**Theo vòng** (v6+P3): .830 / .868 / .709 / .722 / .762. Vòng 2 và 3 vẫn dưới .75.
+
+## 5. Thí nghiệm đối chứng (ablation)
+
+| Thí nghiệm | Kết quả | Ý nghĩa |
+|---|---|---|
+| Cấp 1: vòng bi đã biết, bản ghi mới (v4.2) | Chỉ số 1 .604 / .583 / .570; sạch .98–.99 | Hở .15–.18 so với vòng bi mới, nên lỗi nằm ở vòng bi mới |
+| MLP 56 đặc trưng (sạch) | Accuracy cấp 1 .96, cấp 2 .69 | Mốc so sánh; cùng một khoảng cách theo vòng bi |
+| B1: bỏ CBAM (v5) | +.002 / +.013 / −.008 | CBAM không có tác dụng đo được |
+| B2: không dùng ImageNet (v5) | +.007 / −.002 / −.018 | Pretrain chỉ có ích cho ConvNeXt |
+| B3: bỏ cân bằng lớp (v5) | +.021 / +.034 / +.020, tăng ở 14/15 vòng | Thành nền của v6 (qua phiên bản mới chốt trước) |
+| B4: chỉ train CWRU, test 3 bộ khác | Chỉ số 1 .17–.18 | Một bộ dữ liệu không đủ để tổng quát |
+| v4.1 chấm lại bằng nhiễu trắng | .502 / .475 / .496 (nhiễu môi trường .381 / .367 / .395) | Nhiễu môi trường khó hơn nhiều; số .797 của v3 cũ không so được |
+| Tái lập (ConvNeXt cấp 1 chạy 2 lần) | .5700 và .5696 | Dao động giữa các lần chạy khoảng .001–.01 |
+
+## 6. Chống rò rỉ và các khóa
+
+- Không có rò rỉ cứng:
+  - `round_split` có assert;
+  - 69 nhóm vòng bi, mỗi nhóm thuộc đúng 1 fold;
+  - không có file trùng SHA trong 2452 file;
+  - z-score theo từng cửa sổ, thống kê đặc trưng chỉ lấy từ train;
+  - tiến trình nạp dữ liệu khi train không mang kho nhiễu test.
+- Giao thức 2 thêm các chốt chặn:
+  - kho nhiễu có vai trò train/val/test và assert theo vai trò;
+  - Noise15 chỉ được mở sau khi train và val đã xong;
+  - phát hiện nhiễu trùng nội dung bằng NCC 2 tầng.
+- Các file khóa nằm trong `code\result` trên máy chạy: `selection.json`, `selection_v42.json`, `selection_v5.json`, `selection_v6.json`, `selection_v8.json`, `bien_the_v8.json`, `P3_KHOA.json`, `noise_split.json`. Riêng HUST chưa có `HUST_DA_CHAM.lock`.
+
+## 7. Giới hạn cần ghi trung thực
+
+1. **Fold test đã được dùng lại** qua nhiều phiên bản (v4.1 → v8, P3). Ngưỡng nhận đều chốt trước, nhưng việc chọn hướng đi tiếp vẫn chịu ảnh hưởng từ số test đã thấy. HUST là bằng chứng độc lập duy nhất.
+2. **Chỉ số theo bản ghi (đều bộ, sạch..0 dB) được chọn sau khi đã xem số v5.** Phải luôn báo kèm số gộp chung (≈ .74–.75) và Chỉ số 1.
+3. **Khoảng tin cậy còn rộng**, và có thể hẹp hơn thực tế:
+   - chỉ có 69 vòng bi test;
+   - MFPT chỉ có 1 nhóm mỗi vòng;
+   - khoảng chưa tính dao động khi train lại.
+4. **CWRU normal chỉ có 1 vòng bi, ghi ở 48 kHz**, trong khi file lỗi ở 12 kHz, nên có nguy cơ mô hình học theo dấu vết lấy mẫu. Recall CWRU normal chỉ .01–.12.
+5. **PU chiếm khoảng 88% số cửa sổ**, nên Chỉ số 1 và số gộp chung gần như là điểm của PU.
+6. **Vòng 2 và 3 vẫn dưới .75**, và ở −10 dB chỉ đạt khoảng .55.
+7. **Train P3 dùng PU đã giới hạn số cửa sổ** (pu_cap). Đây là điểm khác kế hoạch, đã được ghi lại.
+8. **Kết quả âm:** quy tắc checkpoint EMA/log-loss (v6) và v7 (+.0073, dưới ngưỡng).
+9. **5/130 file nhiễu có đoạn im lặng.** Các đoạn này bị loại khi rút, nên trọng số lấy mẫu theo file bị lệch nhẹ.
+
+## 8. Bước tiếp theo
+
+- **v9** (kế hoạch đã chốt, đang chạy):
+  - **v9a:** hiệu chỉnh theo nền máy khỏe trên 15 mô hình v8. Nhận nếu bản ghi ≥ .7397 và Chỉ số 1 ≥ .5883.
+  - **v9b:** kéo giãn tín hiệu về 900 v/ph trước CWT. Nhận nếu Chỉ số 1 ≥ .6033 và bản ghi ≥ .7147.
+  - Hướng dẫn chạy: [huong_dan/HUONG_DAN_V9.md](huong_dan/HUONG_DAN_V9.md).
+- **HUST:** chấm một lần trên bộ cuối cùng, bằng giao thức 2, kèm các nhóm đối chứng.
+
+## Tài liệu gốc (Claude Docs)
+
+- [Báo cáo tổng hợp trước HUST (14/12)](https://claude.ai/artifact/8QuiEq149GphjFTcadm475)
+- [Kết quả train/val/test v4.1 → v6](https://claude.ai/artifact/CLDDFgPK42wB2a7woq2Nkz)
+- [Kế hoạch pilot P3](https://claude.ai/artifact/2v4hXSqz5S7zLg1mTVbCTk)
+- [Audit rò rỉ / overfit + kế hoạch v8](https://claude.ai/artifact/SfQNVWtMXACV8fwSPLNbhZ)
+- [Kế hoạch v9](https://claude.ai/artifact/9pk2ykcXeVPEcHBPXSs3PX)
+- [Kế hoạch chấm HUST](https://claude.ai/artifact/UaoRviu7Sc5iU1MgiajcKT)

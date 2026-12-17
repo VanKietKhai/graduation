@@ -8,6 +8,7 @@
 - Dữ liệu: CWRU, MFPT, PU (Paderborn), Ottawa (train/val/test theo vòng bi, 5 vòng); HUST là tập ngoài, chấm một lần.
 - Bài toán chính: 4 lớp - Normal, Outer, Inner, Ball. Mô hình: CWT + 53 đặc trưng vật lý (hybrid), ResNet18 / EfficientNet-B0 / ConvNeXt-Tiny.
 - Hướng dẫn chạy từng phiên bản: [docs/huong_dan/](docs/huong_dan/) (mới nhất: `HUONG_DAN_V9.md`).
+- Báo cáo kết quả tổng hợp v4.1 → v8 (trước v9 và HUST): [docs/BAO_CAO_KET_QUA.md](docs/BAO_CAO_KET_QUA.md).
 
 ## Pipeline mục tiêu
 
