@@ -1,3 +1,5 @@
+> **Đã thay bằng kế hoạch demo 18/12/2026** (v8 + P3, Gradio, Windows + MacBook): bản đang dùng ở [src/demo/README.md](../src/demo/README.md). Nội dung bên dưới là kế hoạch tuần 1, giữ lại để tham khảo.
+
 # Kế hoạch demo cuối kỳ
 
 ## Mục tiêu demo

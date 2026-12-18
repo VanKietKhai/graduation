@@ -10,6 +10,7 @@
 - Bài toán chính: 4 lớp - Normal, Outer, Inner, Ball. Mô hình: CWT + 53 đặc trưng vật lý (hybrid), ResNet18 / EfficientNet-B0 / ConvNeXt-Tiny.
 - Hướng dẫn chạy từng phiên bản: [docs/huong_dan/](docs/huong_dan/) (mới nhất: `HUONG_DAN_HUST.md`).
 - Báo cáo kết quả tổng hợp v4.1 → v9 và HUST: [docs/BAO_CAO_KET_QUA.md](docs/BAO_CAO_KET_QUA.md).
+- Demo (Gradio, chạy trên Windows và MacBook): [src/demo/README.md](src/demo/README.md).
 
 ## Pipeline mục tiêu
 
@@ -24,6 +25,7 @@ src/data_audit/  Kiểm kê dữ liệu gốc (audit_data.py), thông số vòng
 src/data_split/  Chia 5 fold theo vòng bi (make_folds.py) -> files_folds.csv (đã khóa SHA256)
 src/pipeline/    Kho cửa sổ 1D (build_store.py), CWT dùng chung (cwt_core.py), nhiễu (noise.py, chia_nhieu.py),
                  dataset/sampler (dataset.py), selftest.py; files_folds.csv + audit_files.csv là đầu vào đã khóa
+src/demo/        Demo Gradio: đóng gói mô hình đã khóa, suy luận CNN v8 + P3, giao diện (README riêng)
 src/model/       Mô hình, train/evaluate, chọn phiên bản (summarize.py), chỉ số bản ghi, nhánh P3,
                  HUST (p3_hust.py + score_hust.py), selftest_model.py - bảng file theo vai trò: src/model/README.md
 configs/         Cấu hình thí nghiệm ban đầu (tuần 1)
@@ -38,6 +40,7 @@ Không đưa lên git: dữ liệu gốc, kho cửa sổ `store_v41/`, kho nhi�
 ```bash
 cd src/pipeline && python selftest.py          # SELFTEST PASS (90 kiem tra), ~1 phut
 cd ../model && python selftest_model.py         # SELFTEST MODEL PASS (257 kiem tra), ~30-50 phut
+cd ../demo && python selftest_demo.py           # SELFTEST DEMO PASS, ~15 phut
 ```
 
 Code model tự tìm `src/pipeline` (thư mục cùng cấp); có thể đặt biến môi trường `AIP491_PIPELINE` để trỏ nơi khác.
