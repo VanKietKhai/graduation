@@ -8,8 +8,14 @@ Giao diện web chạy trên máy cá nhân (Gradio, chỉ mở ở `127.0.0.1`)
 |---|---|
 | `xuat_mo_hinh_demo.py` | Chạy **một lần** trên máy Windows có store và kết quả. Đóng gói mô hình đã khoá vào `demo_models/`, rồi tự kiểm tra kết quả có khớp không. |
 | `suy_luan.py` | Lõi suy luận: tạo nhiễu, ảnh CWT, CNN, P3, gộp. Chỉ đọc `demo_models/`, không cần store. |
-| `app.py` | Giao diện Gradio. |
-| `selftest_demo.py` | Kiểm thử trên kho giả lập (CPU, khoảng 15 phút). |
+| `app.py` | Mở giao diện (đọc tham số dòng lệnh, nạp gói, gọi `giao_dien/`). |
+| `giao_dien/bo_cuc.py` | Bố cục: header, thanh bên điều khiển, lưới thẻ kết quả; nối sự kiện. |
+| `giao_dien/xu_ly.py` | Xử lý nút bấm: kiểm tra đầu vào, gọi `suy_luan`, gom kết quả. Không phụ thuộc Gradio nên selftest gọi trực tiếp. |
+| `giao_dien/the_html.py` | Thẻ kết luận, KPI, thanh xác suất, dải 22 cửa sổ, thẻ lỗi / trống. |
+| `giao_dien/bieu_do.py` | Biểu đồ Plotly: dạng sóng, ảnh CWT, Grad-CAM, phổ bao. |
+| `giao_dien/chu_de.py`, `style.css` | Chủ đề tối / sáng, skeleton khi đang chạy, hiệu ứng nhấn nút và chuyển động. |
+| `giai_thich.py` | Grad-CAM cho nhánh ảnh CWT (chỉ để giải thích, không dùng trong quyết định). |
+| `selftest_demo.py` | Kiểm thử trên kho giả lập (CPU, khoảng 15 phút). `--giu-goi <thư mục>` giữ lại gói giả lập để mở thử giao diện. |
 | `requirements_demo.txt` | Thư viện cho môi trường riêng của demo. |
 | `chay_demo.bat` / `chay_demo.sh` | Mở demo trên Windows / Mac. |
 
@@ -54,6 +60,13 @@ conda activate aip491_demo
 pip install -r requirements_demo.txt
 ```
 
+Nếu đã tạo môi trường `aip491_demo` từ trước, chỉ cần cài thêm Plotly cho giao diện mới:
+
+```bash
+conda activate aip491_demo
+pip install "plotly>=5.20"
+```
+
 PyTorch được ghim ở 2.2.2 vì đây là bản cuối PyTorch còn hỗ trợ Mac chip Intel. Bộ thư viện này (torch 2.2.2, NumPy 1.26, Python 3.11) đã được thử: nó đọc đúng gói mô hình và cho kết quả khớp 100%.
 
 ## Bước 3. Mở demo
@@ -66,6 +79,9 @@ Trình duyệt sẽ tự mở `http://127.0.0.1:7860`. Một số tuỳ chọn:
 - `--thiet-bi auto`: dùng GPU (CUDA) hoặc MPS trên Mac chip Apple nếu có. Mặc định là CPU để số liệu ổn định.
 - `--goi <thư mục>`: chỉ đến gói mô hình nằm ở chỗ khác.
 - `--cong 7861`: đổi cổng.
+- `--khong-mo-trinh-duyet`: không tự mở trình duyệt.
+
+Giao diện mở ở chế độ tối. Nút **Sáng / tối** ở góc phải đổi chế độ; mở `http://127.0.0.1:7860/?__theme=light` để bắt đầu ở chế độ sáng (máy chiếu thường rõ hơn với nền sáng).
 
 ### Chép sang MacBook
 
@@ -78,6 +94,18 @@ python3 suy_luan.py --kiem-tra --gioi-han 10
 ```
 
 Trên Mac, mỗi tỉ lệ trùng nên đạt ít nhất 99%.
+
+## Giao diện
+
+- **Thanh bên trái:** (1) dữ liệu đầu vào, gồm tab Mẫu có sẵn (lọc theo bộ dữ liệu, lớp, nút Mẫu ngẫu nhiên) và tab Tải tệp lên; (2) chọn mô hình CNN; (3) nhiễu; (4) bật / tắt Grad-CAM; nút **Chẩn đoán** luôn ở cuối thanh.
+- **Hàng trên:** thẻ kết luận (lớp, độ tin cậy), đáp án thật, số cửa sổ đồng thuận, nguồn quyết định, thời gian xử lý.
+- **Xác suất 4 lớp:** thanh của CNN, P3 và kết quả gộp (thanh đậm là kết luận).
+- **Kết quả theo cửa sổ trượt:** 22 ô, mỗi ô là dự đoán CNN của một cửa sổ; kèm số phiếu đa số. Tệp dài có thêm dòng thời gian các bản ghi.
+- **Dạng sóng, ảnh CWT, Grad-CAM, phổ bao:** kéo thanh *Cửa sổ đang xem* để xem cửa sổ khác (chỉ vẽ lại, không chẩn đoán lại).
+
+Bỏ phiếu đa số chỉ để xem độ ổn định. Kết luận vẫn theo quy tắc đã khoá khi chấm (tổng log-xác suất 22 cửa sổ, gộp 1:1 với P3), nên số liệu vẫn khớp kết quả đã khoá. Grad-CAM lấy ở lớp cuối của `features` (lưới 7×7 trên ảnh 224×224) và chỉ giải thích nhánh ảnh CWT, không giải thích 53 đặc trưng vật lý hay P3.
+
+Đang chạy thì các thẻ chuyển sang khung nhấp nháy và nút bị khoá. Lỗi đầu vào (thiếu tần số lấy mẫu, thiếu tốc độ quay, tệp quá ngắn, tệp hỏng) hiện thẻ đỏ kèm cách sửa. Máy bật chế độ *giảm chuyển động* thì mọi hiệu ứng tắt.
 
 ## Cách dùng
 

@@ -17,6 +17,7 @@ Chỉ số: **Chỉ số 1** = macro-F1 cửa sổ, TB 6 SNR; **bản ghi** = ac
 | HUST | Chấm máy ngoài 1 lần: v8 + P3, đối chứng v6 và v9b | `p3_hust.py`, `score_hust.py`, `summarize.py --dung-som` | `HUONG_DAN_HUST.md` | **Đã chấm 18/12**: v8+P3 bản ghi .730 [.60, .85]; CNN riêng .483; ball CNN = 0 |
 | B (phụ) | Ghép 3 CNN v8 + P3, trọng số cố định | `ghep_ensemble.py` | `HUONG_DAN_HUST.md` (mục Hướng B) | Trong miền .782 (+.003 so với ghép riêng), HUST .728 (≈ 0) – không đổi hệ cuối |
 | Demo | Giao diện Gradio dùng đúng hệ cuối v8 + P3: mẫu có sẵn (chống rò rỉ theo vòng), tải tệp từ giàn khác, thanh nhiễu; Windows + Mac | `src/demo/*` | `src/demo/README.md` | Không đổi kết quả; tự kiểm tra khớp kết quả đã khóa khi đóng gói |
+| Demo UI 2 | Dashboard tối / sáng (header, thanh bên, lưới thẻ), skeleton khi chạy, hiệu ứng nút; dạng sóng 1D, dải 22 cửa sổ + bỏ phiếu đa số (chỉ hiển thị), Grad-CAM nhánh ảnh CWT | `src/demo/giao_dien/*`, `giai_thich.py`, `app.py` | `src/demo/README.md` (mục Giao diện) | `suy_luan.py` không đổi nên kết quả vẫn khớp; selftest demo thêm 14 kiểm tra |
 
 Hệ cuối dùng để chấm HUST: **v8 (CNN chính) + P3 (bổ trợ)**.
 
