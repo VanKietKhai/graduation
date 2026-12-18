@@ -1,0 +1,211 @@
+"""bo_cuc.py - bo cuc giao dien: header, thanh ben dieu khien, luoi the ket qua; noi su kien voi xu_ly.py.
+
+Luong bam "Chẩn đoán": JS them lop body.dang-chay (skeleton tren moi the, khoa nut) -> chay mo hinh ->
+JS go lop, them body.co-kq (cac the hien ra, 22 o cua so lan luot hien). Loi dau vao -> the loi do + thong bao goc.
+"""
+from __future__ import annotations
+
+import random
+
+import gradio as gr
+
+import suy_luan as SL
+from giao_dien import bieu_do as BD
+from giao_dien import chu_de as CD
+from giao_dien import the_html as H
+from giao_dien import xu_ly as X
+
+DUOI_TEP = [".npz", ".npy", ".mat", ".csv", ".txt", ".wav"]
+
+
+def _muc(so: int, ten: str):
+    return gr.HTML(f'<div class="muc-tieu"><b>{so}</b>{ten}</div>')
+
+
+def _tieu_the(ten: str, phu: str = ""):
+    return gr.HTML(f'<div class="tieu-the"><h3>{ten}</h3>' + (f"<p>{phu}</p>" if phu else "") + "</div>")
+
+
+def build(goi: SL.GoiDemo) -> gr.Blocks:
+    ten_bb = [(SL.TEN_MO_HINH[b], b) for b in SL.BACKBONES if b in goi.groups]
+    mac_dinh_bb = ten_bb[0][1]
+
+    with gr.Blocks(title="Chẩn đoán lỗi vòng bi") as demo:
+        xem = gr.State(None)
+        tab = gr.State("mau")
+
+        # ------------------------------------------------------------ thanh ben
+        with gr.Sidebar(width=372, open=True, elem_classes="sidebar"):
+            _muc(1, "Dữ liệu đầu vào")
+            with gr.Tabs():
+                with gr.Tab("Mẫu có sẵn", id="mau") as tab_mau:
+                    with gr.Row():
+                        loc_nguon = gr.Dropdown(list(X.NGUON_LOC), value="Tất cả", label="Bộ dữ liệu", min_width=120)
+                        loc_lop = gr.Dropdown(["Tất cả", *H.TEN_NGAN], value="Tất cả", label="Lớp", min_width=110)
+                    ds0 = X.loc_mau(goi)
+                    mau = gr.Dropdown(ds0, value=ds0[0][1] if ds0 else None, label="Bản ghi (≈2 s)",
+                                      info="Lấy từ phần kiểm tra: mô hình chưa từng thấy vòng bi này.")
+                    ghi_608 = gr.HTML(H.the_trong_nho("Giàn vật lý 608 chưa có bản ghi đo và thông số vòng bi. "
+                                                      "Khi có tệp đo, dùng tab Tải tệp lên."), visible=False)
+                    nut_nn = gr.Button("Mẫu ngẫu nhiên", size="sm", elem_id="nut-ngau-nhien")
+                with gr.Tab("Tải tệp lên", id="tep") as tab_tep:
+                    tep = gr.File(label="Tệp tín hiệu rung (.npz .npy .mat .csv .txt .wav, ≤ 50 MB)",
+                                  file_types=DUOI_TEP, type="filepath", height=110)
+                    kenh = gr.Dropdown([], label="Kênh / biến tín hiệu")
+                    with gr.Row():
+                        fs = gr.Number(label="Tần số lấy mẫu (Hz)", value=None, minimum=1, min_width=100)
+                        rpm = gr.Number(label="Tốc độ quay (vòng/phút)", value=None, minimum=1, min_width=100)
+                    vb = gr.Dropdown(list(X.VONG_BI), value="Không rõ (chỉ dùng CNN)", label="Loại vòng bi",
+                                     info="Cần để tính tần số lỗi và chạy P3.")
+                    with gr.Row(visible=False) as hang_tu_nhap:
+                        n_bi = gr.Number(label="Số bi", value=None, precision=0, min_width=70)
+                        d_bi = gr.Number(label="Đ.kính bi", value=None, min_width=70)
+                        D_bi = gr.Number(label="Đ.kính vòng chia", value=None, min_width=70)
+                        goc = gr.Number(label="Góc tiếp xúc (°)", value=0, min_width=70)
+                    khoe = gr.File(label="Tín hiệu khoẻ của cùng máy (không bắt buộc, ≥ 10 s)", file_count="multiple",
+                                   type="filepath", file_types=DUOI_TEP, height=90)
+                    toi_da = gr.Slider(1, 10, value=5, step=1, label="Số bản ghi tối đa (mỗi bản ghi 1,96 s)")
+
+            _muc(2, "Mô hình CNN")
+            bb = gr.Radio(ten_bb, value=mac_dinh_bb, label="Mô hình", show_label=False)
+            goi_y_bb = gr.HTML(f'<p class="goi-y">Trên CPU: {H.THOI_GIAN_UOC[mac_dinh_bb]} mỗi lần chẩn đoán.</p>')
+
+            _muc(3, "Nhiễu môi trường")
+            sach = gr.Checkbox(value=True, label="Tín hiệu sạch (không thêm nhiễu)")
+            db = gr.Slider(-10, 10, value=0, step=5, label="SNR (dB): càng thấp càng nhiễu", interactive=False)
+            nguon = gr.Radio([("Noise15 (như lúc chấm)", "noise15"), ("Nhiễu trắng", "trang")], value="noise15",
+                             label="Nguồn nhiễu", interactive=False)
+
+            _muc(4, "Giải thích")
+            dung_cam = gr.Checkbox(value=True, label="Tính Grad-CAM (thêm khoảng 1–5 giây)")
+
+            nut = gr.Button("Chẩn đoán", variant="primary", elem_id="nut-chan-doan")
+
+        # ------------------------------------------------------------ vung chinh
+        with gr.Row(elem_id="hang-dau"):
+            gr.HTML(H.header(goi))
+            nut_che_do = gr.Button("Sáng / tối", size="sm", elem_id="nut-che-do", scale=0)
+
+        with gr.Column(elem_classes=["the", "the-kq"]):
+            tong_quan = gr.HTML(H.trong())
+
+        with gr.Row(equal_height=False):
+            with gr.Column(scale=5, min_width=320, elem_classes=["the", "the-kq"]):
+                _tieu_the("Xác suất 4 lớp", "CNN, nhánh vật lý P3 và kết quả gộp")
+                xac_suat = gr.HTML(H.the_trong_nho("Chưa có kết quả."))
+            with gr.Column(scale=7, min_width=320, elem_classes=["the", "the-kq"]):
+                _tieu_the("Kết quả theo cửa sổ trượt", "22 cửa sổ của một bản ghi, và các bản ghi của tệp dài")
+                dai = gr.HTML(H.the_trong_nho("Chưa có kết quả."))
+                bang = gr.Dataframe(headers=["Bản ghi", "Thời gian (s)", "Kết luận", "Độ tin"], visible=False,
+                                    interactive=False, label="Từng bản ghi của tệp")
+
+        with gr.Column(elem_classes=["the", "the-kq"]):
+            _tieu_the("Tín hiệu rung theo thời gian (time-domain waveform)",
+                      "Cả bản ghi ≈1,96 s; vùng tô sáng là cửa sổ đang xem")
+            song = gr.Plot(BD.trong(cao=260), show_label=False)
+            cua_so = gr.Slider(1, SL.REC, value=1, step=1, label="Cửa sổ đang xem (đổi để xem ảnh CWT và Grad-CAM khác)",
+                               interactive=False)
+
+        with gr.Row(equal_height=False):
+            with gr.Column(min_width=300, elem_classes=["the", "the-kq"]):
+                _tieu_the("Ảnh CWT (scalogram)", "Đúng ảnh CNN nhìn thấy: Morlet, 128 thang, 50–5400 Hz")
+                cwt = gr.Plot(BD.trong(cao=330), show_label=False)
+            with gr.Column(min_width=300, elem_classes=["the", "the-kq"]):
+                _tieu_the("Grad-CAM chồng lên scalogram", "Vùng ảnh mô hình dựa vào nhiều nhất cho lớp kết luận")
+                cam = gr.Plot(BD.trong(cao=330), show_label=False)
+                chu_cam = gr.HTML('<p class="ghi-chu">Grad-CAM chỉ giải thích nhánh ảnh CWT.</p>')
+
+        with gr.Column(elem_classes=["the", "the-kq"]):
+            _tieu_the("Phổ bao (envelope spectrum)", "Đỉnh trùng vạch tần số lỗi nào thì đó là dấu hiệu của lỗi ấy. Nét liền là bậc 1, nét chấm là hài 2 và 3.")
+            pho = gr.Plot(BD.trong(cao=300), show_label=False)
+
+        with gr.Row():
+            with gr.Accordion("Hệ này đúng đến đâu", open=False):
+                tin_cay = gr.Markdown(H.bang_tin_cay(mac_dinh_bb))
+            with gr.Accordion("Nguồn gốc kết quả (truy vết)", open=False):
+                truy_vet = gr.Markdown("Chưa có kết quả.")
+
+        # ------------------------------------------------------------ su kien
+        ra = [tong_quan, xac_suat, dai, song, cwt, cam, chu_cam, pho, truy_vet, bang, cua_so, xem]
+
+        def _ket_qua(r: dict, x: dict):
+            b = r.get("bang")
+            return (r["tong_quan"], r["xac_suat"], r["dai"], r["song"], r["cwt"], r["cam"],
+                    f'<p class="ghi-chu">{H.e(r["chu_cam"])}</p>', r["pho"], r["truy_vet"],
+                    gr.update(value=b, visible=True) if b else gr.update(value=None, visible=False),
+                    gr.update(value=r["cua_so"], interactive=True), x)
+
+        def _loi(ex: X.LoiDauVao):
+            gr.Warning(str(ex))
+            o = H.the_trong_nho("Chưa có kết quả.")
+            return (H.loi(str(ex), ex.cach_sua), o, o, BD.trong(cao=260), BD.trong(cao=330), BD.trong(cao=330),
+                    "", BD.trong(cao=300), "Chưa có kết quả.", gr.update(visible=False),
+                    gr.update(interactive=False), None)
+
+        def chay(tab_dang, bb_, rid, f, kenh_, fs_, rpm_, vb_, n_, d_, D_, goc_, khoe_, toi_da_, sach_, db_, nguon_,
+                 cam_, progress=gr.Progress()):
+            progress(0.05, desc="Đang tạo ảnh CWT và chạy mô hình")
+            try:
+                if tab_dang == "tep":
+                    r, x = X.chay_tep(goi, bb_, f, kenh_, fs_, rpm_, vb_, n_, d_, D_, goc_, khoe_, toi_da_, sach_, db_,
+                                      nguon_, cam_)
+                else:
+                    r, x = X.chay_mau(goi, bb_, rid, sach_, db_, nguon_, cam_)
+            except X.LoiDauVao as ex:
+                return _loi(ex)
+            return _ket_qua(r, x)
+
+        vao = [tab, bb, mau, tep, kenh, fs, rpm, vb, n_bi, d_bi, D_bi, goc, khoe, toi_da, sach, db, nguon, dung_cam]
+        (nut.click(None, None, None, js=CD.JS_BAT_DAU)
+            .then(chay, vao, ra, show_progress="hidden", concurrency_limit=1)
+            .then(None, None, None, js=CD.JS_KET_THUC))
+
+        def doi_cua_so(j, x, c):
+            if not x:
+                return gr.update(), gr.update(), gr.update(), gr.update(), gr.update()
+            v = X.ve_cua_so(goi, x, int(j) - 1, c)
+            return v["song"], v["cwt"], v["cam"], f'<p class="ghi-chu">{H.e(v["chu_cam"])}</p>', v["dai"]
+
+        cua_so.release(doi_cua_so, [cua_so, xem, dung_cam], [song, cwt, cam, chu_cam, dai], show_progress="minimal")
+        dung_cam.change(doi_cua_so, [cua_so, xem, dung_cam], [song, cwt, cam, chu_cam, dai], show_progress="minimal")
+
+        tab_mau.select(lambda: "mau", None, tab)
+        tab_tep.select(lambda: "tep", None, tab)
+        sach.change(lambda s: (gr.update(interactive=not s), gr.update(interactive=not s)), sach, [db, nguon])
+        bb.change(lambda b: (H.bang_tin_cay(b), f'<p class="goi-y">Trên CPU: {H.THOI_GIAN_UOC[b]} mỗi lần chẩn đoán.</p>'),
+                  bb, [tin_cay, goi_y_bb])
+        vb.change(lambda v: gr.update(visible=X.VONG_BI.get(v) == "tu_nhap"), vb, hang_tu_nhap)
+
+        def loc(ng, lp):
+            ds = X.loc_mau(goi, ng, lp)
+            return gr.update(choices=ds, value=ds[0][1] if ds else None), gr.update(visible=X.NGUON_LOC.get(ng) == "gian_608")
+
+        loc_nguon.change(loc, [loc_nguon, loc_lop], [mau, ghi_608])
+        loc_lop.change(loc, [loc_nguon, loc_lop], [mau, ghi_608])
+
+        def ngau_nhien(ng, lp):
+            ds = X.loc_mau(goi, ng, lp)
+            if not ds:
+                gr.Info("Bộ lọc hiện không có mẫu nào.")
+                return gr.update()
+            return gr.update(value=random.choice(ds)[1])
+
+        nut_nn.click(ngau_nhien, [loc_nguon, loc_lop], mau, show_progress="hidden")
+
+        def doc_tep(f):
+            try:
+                k, f_s = X.doc_kenh(f)
+            except X.LoiDauVao as ex:
+                gr.Warning(str(ex))
+                return gr.update(choices=[], value=None), gr.update()
+            return gr.update(choices=k, value=k[0] if k else None), (gr.update(value=f_s) if f_s else gr.update())
+
+        tep.change(doc_tep, tep, [kenh, fs])
+        nut_che_do.click(None, None, None, js=CD.JS_DOI_CHE_DO)
+    return demo
+
+
+def mo(demo: gr.Blocks, cong: int, mo_trinh_duyet: bool = True, **kw):
+    demo.queue(default_concurrency_limit=1)
+    return demo.launch(server_name="127.0.0.1", server_port=cong, share=False, inbrowser=mo_trinh_duyet, show_error=True,
+                       max_file_size="50mb", theme=CD.chu_de(), css=CD.CSS, js=CD.JS_KHOI_DONG, footer_links=[], **kw)

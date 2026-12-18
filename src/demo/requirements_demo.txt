@@ -9,3 +9,4 @@ pandas>=2.1
 PyWavelets>=1.5
 matplotlib>=3.8
 gradio>=6.0,<7
+plotly>=5.20          # bieu do tuong tac (dang song, pho bao, CWT, Grad-CAM); khong keo theo pyarrow
