@@ -1,0 +1,11 @@
+# Moi truong RIENG cho demo (khong cai vao moi truong Anaconda dang train/cham).
+# Ghim torch 2.2.2: ban cuoi cung PyTorch con phat hanh cho MacBook chip Intel; dung chung cho Windows va Mac chip Apple
+# de so lieu giong nhau. Da thu: torch 2.2.2 + numpy 1.26.4 + pandas 3.0 + gradio 6.34 (Python 3.11) khop 100 % ket qua da khoa.
+torch==2.2.2
+torchvision==0.17.2
+numpy>=1.26,<2
+scipy>=1.11
+pandas>=2.1
+PyWavelets>=1.5
+matplotlib>=3.8
+gradio>=6.0,<7
