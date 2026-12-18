@@ -7,7 +7,10 @@ Dung lai chuoi gia lap cua selftest_model.py (pilot P3 + khoa, v8 giao thuc 2, H
   2. xuat_mo_hinh_demo.py: tu choi khi SHA best.pt khac selection; xuat goi; kiem tra khop 100 %;
   3. suy_luan.py: chong ro ri theo vong, HUST dung 5 vong, nhieu co dinh theo seed, doc tep tai len (npz/csv/wav/mat),
      tep tai len trung dung cua so luc cham, nen khoe nguoi dung, goi bi sua thi tu choi;
-  4. app.py dung duoc giao dien (khong mo trinh duyet).
+  4. giai_thich.py: Grad-CAM dung kich thuoc, khong doi trong so / du doan, HUST TB 5 vong;
+  5. giao dien: bo loc mau, chan doan mau / tep, doi cua so, loi dau vao, HTML an toan.
+
+  python selftest_demo.py --giu-goi <thu_muc>   # giu lai goi gia lap de mo thu giao dien
 """
 from __future__ import annotations
 
@@ -179,31 +182,123 @@ def t_suy_luan(tmp: Path, env: dict, out: Path) -> None:
     mc.write_bytes(keep)
 
 
-def t_app(out: Path) -> None:
-    print("\n[demo] app.py dung giao dien")
-    import app
+def t_giai_thich(out: Path) -> None:
+    import torch
+    import giai_thich as GT
+    print("\n[demo] giai_thich.py: Grad-CAM")
     goi = SL.GoiDemo(out)
-    demo = app.build(goi)
-    nh = app.nhan_mau(goi)
-    check("app: dung duoc giao dien Gradio, danh sach mau du, nhan mau ghi vong/bo/lop",
-          demo is not None and len(nh) == len(goi.mau) and nh[0][0].startswith("Vòng "))
-    kq = SL.chan_doan_mau(goi, 0, "resnet18", "clean")
-    h = app.the_ket_luan(kq, int(goi.mau.label_id.iloc[0]))
-    check("app: the ket luan co ten lop + dap an that", SL.TEN_LOP[kq["lop"]] in h and "Đáp án thật" in h)
-    app.hinh_xac_suat(kq); app.hinh_pho_bao(kq)
-    check("app: ve duoc hinh xac suat va pho bao; bang do tin cay du 3 mo hinh",
-          all(SL.TEN_MO_HINH[b] in app.bang_tin_cay("resnet18") for b in BBS))
+    rh = int(goi.mau[goi.mau.nguon == "hust"].rid.iloc[0])
+    for bb in BBS:
+        kq = SL.chan_doan_mau(goi, 0, bb, "clean")
+        truoc = {k: v.detach().clone() for k, v in goi.cnn(bb, kq["vong"][0]).state_dict().items()}
+        cam = GT.grad_cam(goi, bb, kq["vong"], kq["cua_so"][3], kq["rpm"], kq["lop"])
+        sau = goi.cnn(bb, kq["vong"][0]).state_dict()
+        kq2 = SL.chan_doan_mau(goi, 0, bb, "clean")
+        ok = {"hinh": cam.shape == (224, 224), "mien": bool(np.isfinite(cam).all() and cam.min() >= 0
+                                                          and (abs(cam.max() - 1) < 1e-5 or cam.max() == 0)),
+              "trong_so": all(torch.equal(truoc[k], sau[k]) for k in truoc),
+              "du_doan": bool(np.array_equal(kq["cuoi"], kq2["cuoi"])),
+              "grad": all(p.grad is None for p in goi.cnn(bb, kq["vong"][0]).parameters())}
+        check(f"grad-cam {bb}: [224,224] trong [0,1], khong doi trong so, khong doi du doan, khong de lai gradient",
+              all(ok.values()), f"{ok} max={cam.max():.3g}")
+    kh = SL.chan_doan_mau(goi, rh, "resnet18", "clean")
+    c5 = GT.grad_cam(goi, "resnet18", kh["vong"], kh["cua_so"][0], kh["rpm"], kh["lop"])
+    yy, xx = np.mgrid[0:224, 0:224]
+    gia = np.exp(-((yy - 111.5) ** 2 + (xx - 56) ** 2) / 200.0).astype(np.float32)      # dinh o giua truc tan so, 1/4 cua so
+    v = GT.vung_tap_trung(gia)
+    f_giua = float(np.sqrt(5400.0 * 50.0))
+    check("grad-cam HUST (TB 5 vong) hop le; tom tat vung tap trung dung truc (dinh giua = TB nhan 50-5400 Hz, 1/4 cua so)",
+          c5.shape == (224, 224) and np.isfinite(c5).all() and abs(v["tan_dinh"] / f_giua - 1) < 0.03
+          and v["tan_thap"] < v["tan_dinh"] < v["tan_cao"] and abs(v["thoi_gian_dinh_ms"] - 56 / 223 * GT.THOI_GIAN_MS) < 1.0,
+          json.dumps(v))
 
 
-def main() -> None:
+def t_app(out: Path, tmp: Path) -> None:
+    print("\n[demo] giao dien (app.py + giao_dien/)")
+    import app  # noqa: F401  (nap duoc, khong mo trinh duyet)
+    from giao_dien import bieu_do as BD
+    from giao_dien import bo_cuc
+    from giao_dien import the_html as H
+    from giao_dien import xu_ly as X
+    goi = SL.GoiDemo(out)
+    demo = bo_cuc.build(goi)
+    check("app: dung duoc giao dien Gradio (sidebar, the ket qua)", demo is not None)
+    tat_ca = X.loc_mau(goi)
+    hust = X.loc_mau(goi, "HUST (máy khác)")
+    binh = X.loc_mau(goi, "Tất cả", "Bình thường")
+    check("bo loc mau: day du, loc theo bo / lop dung; gian 608 chua co mau -> rong",
+          len(tat_ca) == len(goi.mau) and len(hust) == int((goi.mau.nguon == "hust").sum())
+          and all(int(goi.mau.label_id.iloc[r]) == 0 for _, r in binh) and X.loc_mau(goi, "Giàn vật lý 608") == [])
+    ra, xem = X.chay_mau(goi, "resnet18", 0, True, 0, "noise15", True)
+    kq = xem["kq"]
+    khoa = [k for k in ("tong_quan", "xac_suat", "dai", "song", "cwt", "cam", "chu_cam", "pho", "truy_vet", "cua_so")
+            if k not in ra]
+    check("chan doan mau: du cac o hien thi; ket luan + dap an + dong thuan cua so; ket luan = suy_luan",
+          not khoa and SL.TEN_LOP[kq["lop"]] in ra["tong_quan"] and "Đáp án thật" in ra["tong_quan"]
+          and "/22" in ra["tong_quan"] and np.array_equal(kq["cuoi"], SL.chan_doan_mau(goi, 0, "resnet18", "clean")["cuoi"]),
+          ",".join(khoa))
+    check("dai 22 cua so co 22 o, cua so mac dinh = cua so CNN tin nhat cho lop ket luan",
+          ra["dai"].count('class="cs ') == 22 and ra["cua_so"] - 1 == int(np.asarray(kq["p_cua_so"])[:, kq["lop"]].argmax()))
+    v = X.ve_cua_so(goi, xem, 5, False)
+    check("doi cua so: ve lai song/CWT/dai, Grad-CAM tat thi khong tinh", 'cs lop' in v["dai"] and "Bật Grad-CAM" in v["chu_cam"])
+    ra_n, xem_n = X.chay_mau(goi, "resnet18", 0, False, -5, "noise15", False)
+    check("co nhieu: dang song ve ca tin hieu goc va sau tron nhieu", len(ra_n["song"].data) == 2 and len(ra["song"].data) == 1)
+    loi = []
+    for f in (lambda: X.chay_mau(goi, "resnet18", None, True, 0, "noise15"),
+              lambda: X.chay_tep(goi, "resnet18", None, None, 12000, 1800, "Không rõ (chỉ dùng CNN)", None, None, None, 0,
+                                 None, 5, True, 0, "noise15"),
+              lambda: X.chay_tep(goi, "resnet18", "x.npz", None, None, 1800, "Không rõ (chỉ dùng CNN)", None, None, None, 0,
+                                 None, 5, True, 0, "noise15"),
+              lambda: X.chay_tep(goi, "resnet18", "x.npz", None, 12000, None, "Không rõ (chỉ dùng CNN)", None, None, None, 0,
+                                 None, 5, True, 0, "noise15")):
+        try:
+            f()
+            loi.append(False)
+        except X.LoiDauVao as ex:
+            loi.append(bool(ex.cach_sua))
+    d = tmp / "tai_len_app"
+    d.mkdir()
+    np.savez(d / "ngan.npz", rung=np.random.default_rng(0).standard_normal(9000), fs=np.array(12000.0))
+    try:
+        X.chay_tep(goi, "resnet18", str(d / "ngan.npz"), None, 12000, 1800, "Không rõ (chỉ dùng CNN)", None, None, None, 0,
+                   None, 5, True, 0, "noise15")
+        loi.append(False)
+    except X.LoiDauVao as ex:
+        loi.append("ngắn" in str(ex) or "ngan" in str(ex))
+    check("loi dau vao (chua chon mau, thieu tep / fs / rpm, tep qua ngan) -> LoiDauVao co huong dan sua",
+          all(loi), str(loi))
+    w, _ = goi.cua_so(0)
+    x = np.r_[w[0], *[w[k, SL.HOP:] for k in range(1, SL.REC)]]
+    x = np.r_[x, x, x]
+    np.savez(d / "dai.npz", rung=x, fs=np.array(12000.0))
+    rt, xt = X.chay_tep(goi, "resnet18", str(d / "dai.npz"), None, 12000, float(goi.mau.rpm.iloc[0]), "6205 (CWRU, đầu dẫn động)",
+                        None, None, None, 0, None, 5, True, 0, "noise15", True)
+    check("tep dai 3 ban ghi: bang 3 dong, dong thoi gian ban ghi, khong co dap an, co canh bao ngoai mien",
+          len(rt["bang"]) == 3 and 'class="bg ' in rt["dai"] and "Không có nhãn" in rt["tong_quan"]
+          and "ngoài miền" in rt["tong_quan"] and xt["ban_ghi"] is not None)
+    h = H.loi("Tệp <script>", "sửa")
+    check("HTML an toan: chuoi tu nguoi dung duoc escape", "<script>" not in h and "&lt;script&gt;" in h)
+    BD.trong()
+    check("bang do tin cay du 3 mo hinh", all(SL.TEN_MO_HINH[b] in H.bang_tin_cay("resnet18") for b in BBS))
+
+
+def main(argv=None) -> None:
+    import argparse
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--giu-goi", default=None, help="chep goi demo gia lap ra thu muc nay (de mo thu giao dien)")
+    a = ap.parse_args(argv)
     t0 = time.time()
     tmp = Path(tempfile.mkdtemp(prefix="aip491_demo_"))
     try:
         env = chuan_bi(tmp)
         n0 = len(OK)
         out = t_xuat(tmp, env)
+        if a.giu_goi:
+            shutil.copytree(out, a.giu_goi, dirs_exist_ok=True)
+            print(f"da chep goi gia lap ra {a.giu_goi}")
         t_suy_luan(tmp, env, out)
-        t_app(out)
+        t_giai_thich(out)
+        t_app(out, tmp)
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
     print(f"\nSELFTEST DEMO PASS ({len(OK) - n0} kiem tra demo, {n0} kiem tra chuoi gia lap, {time.time() - t0:.0f} s)")
