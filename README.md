@@ -1,6 +1,8 @@
 # Bearing Fault Diagnosis with CWT and Transfer Learning
 
-Đồ án tốt nghiệp: chẩn đoán lỗi vòng bi từ tín hiệu rung CWRU bằng Continuous Wavelet Transform (CWT) và Transfer Learning.
+Đồ án tốt nghiệp: chẩn đoán lỗi vòng bi từ tín hiệu rung (CWRU, MFPT, PU, Ottawa; kiểm tra máy ngoài HUST) bằng Continuous Wavelet Transform (CWT) và Transfer Learning.
+
+**Bắt đầu từ đây:** [docs/HUONG_DAN_TONG.md](docs/HUONG_DAN_TONG.md) - hướng dẫn tổng: cài đặt, dữ liệu, train, P3, HUST, demo, lỗi hay gặp.
 
 ## Trạng thái
 

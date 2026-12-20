@@ -34,4 +34,10 @@ Hệ cuối dùng để chấm HUST: **v8 (CNN chính) + P3 (bổ trợ)**.
 | 18/12 | `f54653b` | Hướng B: `ghep_ensemble.py` (ensemble 3 CNN + P3, chỉ báo cáo), selftest thêm 3 kiểm tra |
 | 18/12 | `45d8688` | Báo cáo mục 10: kết quả hướng B |
 | 18/12 | `9b7f202` | Báo cáo mục 11: bảng train/val/test hệ cuối |
-| 18/12 | (commit này) | Demo Gradio: `xuat_mo_hinh_demo.py`, `suy_luan.py`, `app.py`, `selftest_demo.py`, chạy được trên Windows và Mac |
+| 18/12 | `96f7bb3` | Demo Gradio: `xuat_mo_hinh_demo.py`, `suy_luan.py`, `app.py`, `selftest_demo.py`, chạy được trên Windows và Mac |
+| 18/12 | `3a37c5f` | Tài liệu: trỏ tới demo trong README và lịch sử phiên bản |
+| 18/12 | `22d14c2` | Demo: `giai_thich.py` (Grad-CAM nhánh ảnh CWT) |
+| 18/12 | `62362dc` | Demo: giao diện dashboard mới (`giao_dien/`), `app.py` chỉ còn phần khởi động |
+| 18/12 | `9c1bb71` | Demo: selftest thêm 14 kiểm tra cho Grad-CAM và giao diện mới |
+| 18/12 | `18d9663` | Tài liệu: hướng dẫn giao diện demo mới |
+| 20/12 | (commit này) | Hướng dẫn tổng `docs/HUONG_DAN_TONG.md`; README trỏ tới; demo README thêm cách đặt `AIP491_PIPELINE` và chạy `python app.py` |

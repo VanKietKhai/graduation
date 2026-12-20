@@ -67,11 +67,19 @@ conda activate aip491_demo
 pip install "plotly>=5.20"
 ```
 
+Trên máy Windows có thư mục pipeline cũ, lưu biến trỏ tới bản đúng một lần (nếu không, demo báo `cannot import name 'eval_window_v8'`):
+
+```bat
+conda env config vars set AIP491_PIPELINE=C:\FPT\AIP491\Bearing_Fault_Diagnosis_Project\pipeline1
+conda deactivate
+conda activate aip491_demo
+```
+
 PyTorch được ghim ở 2.2.2 vì đây là bản cuối PyTorch còn hỗ trợ Mac chip Intel. Bộ thư viện này (torch 2.2.2, NumPy 1.26, Python 3.11) đã được thử: nó đọc đúng gói mô hình và cho kết quả khớp 100%.
 
 ## Bước 3. Mở demo
 
-- Windows: bấm đúp `chay_demo.bat`.
+- Windows: bấm đúp `chay_demo.bat`, hoặc trong Anaconda Prompt: `conda activate aip491_demo`, `cd` vào thư mục demo, gõ `python app.py`.
 - Mac: chạy `./chay_demo.sh` trong Terminal.
 
 Trình duyệt sẽ tự mở `http://127.0.0.1:7860`. Một số tuỳ chọn:
