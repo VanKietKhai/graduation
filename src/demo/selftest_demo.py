@@ -1,16 +1,15 @@
-"""selftest_demo.py - kiem thu demo tren KHO GIA LAP (CPU, khong can du lieu that, ~15 phut).
+"""Kiem thu demo tren kho gia lap (CPU, khong can du lieu that, ~15 phut).
 
   python selftest_demo.py
-
-Dung lai chuoi gia lap cua selftest_model.py (pilot P3 + khoa, v8 giao thuc 2, HUST H1-H3), roi:
-  1. danh gia lai cac lan chay v8 o 6 muc SNR + p3_giao_thuc2 (tham chieu da khoa nhu tren may that);
-  2. xuat_mo_hinh_demo.py: tu choi khi SHA best.pt khac selection; xuat goi; kiem tra khop 100 %;
-  3. suy_luan.py: chong ro ri theo vong, HUST dung 5 vong, nhieu co dinh theo seed, doc tep tai len (npz/csv/wav/mat),
-     tep tai len trung dung cua so luc cham, nen khoe nguoi dung, goi bi sua thi tu choi;
-  4. giai_thich.py: Grad-CAM dung kich thuoc, khong doi trong so / du doan, HUST TB 5 vong;
-  5. giao dien: bo loc mau, chan doan mau / tep, doi cua so, loi dau vao, HTML an toan.
-
   python selftest_demo.py --giu-goi <thu_muc>   # giu lai goi gia lap de mo thu giao dien
+
+Dung lai chuoi gia lap cua selftest_model.py roi kiem tra:
+  1. danh gia lai cac lan chay v8 + p3_giao_thuc2 lam tham chieu;
+  2. xuat_mo_hinh_demo.py: tu choi khi SHA best.pt sai, xuat goi, khop 100%;
+  3. suy_luan.py: chong ro ri theo vong, HUST dung 5 vong, nhieu co dinh, doc tep tai len (npz/csv/wav/mat),
+     nen khoe nguoi dung, tu choi goi bi sua;
+  4. giai_thich.py: kich thuoc dung, khong doi trong so / du doan;
+  5. giao dien: bo loc mau, chan doan, doi cua so, loi dau vao, HTML an toan.
 """
 from __future__ import annotations
 
@@ -129,7 +128,7 @@ def t_suy_luan(tmp: Path, env: dict, out: Path) -> None:
     check("xac suat hop le (tong = 1) cho CNN, P3, gop",
           all(abs(k[x].sum() - 1) < 1e-6 for k in (k1, kh, a) for x in ("cnn", "p3", "gop")))
 
-    # tep tai len = tin hieu lien tuc cua mau HUST (noi 22 cua so buoc 1024) -> phai ra DUNG cac cua so luc cham
+    # tep tai len la tin hieu lien tuc cua mau HUST, phai cat ra dung cac cua so luc cham
     w, _ = goi.cua_so(rh)
     x = np.r_[w[0], *[w[k, SL.HOP:] for k in range(1, SL.REC)]].astype(np.float64)
     d = tmp / "tai_len"

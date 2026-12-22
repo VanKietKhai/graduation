@@ -1,18 +1,17 @@
-"""suy_luan.py - LOI SUY LUAN cua demo (CNN v8 + P3), chi doc goi demo_models/ (khong can store, khong can GPU).
+"""Phan suy luan cua demo (CNN v8 + P3), chi doc goi demo_models/ (khong can store, khong can GPU).
 
-Dung chung cho app.py (giao dien) va xuat_mo_hinh_demo.py (kiem tra khop ket qua da khoa). Chay duoc tren Windows,
-MacBook chip Apple va chip Intel (torch 2.2.2 tro len). Mac dinh chay CPU, float32 (khong AMP) de so lieu on dinh.
+Dung chung cho app.py va xuat_mo_hinh_demo.py. Chay tren Windows va macOS (Apple/Intel, torch >= 2.2.2).
+Mac dinh CPU, float32, khong AMP de so lieu on dinh.
 
-Quy tac chong ro ri (ke hoach demo, buoc 3):
-  - mau trong mien (CWRU/MFPT/PU/Ottawa): CHI dung mo hinh cua dung vong r ma vong bi do nam trong fold TEST
-    (CNN vong r + P3 vong r, nen khoe cua bo du lieu do lay tu train+val vong r) -> giong het luc cham.
-  - mau HUST va file tai len: TB xac suat 5 mo hinh theo vong (giong score_hust.py / p3_hust.py).
-    Nen khoe P3: HUST = ban ghi normal sach 6204/6205 (nen A da chot); file tai len = ban ghi khoe nguoi dung tai kem
-    (>= 5 ban ghi) hoac nen gop train+val (canh bao).
-Ban ghi = 22 cua so 2048 mau lien tiep (buoc 1024, 12 kHz, ~1,96 s). Quyet dinh CNN = log_softmax(TB log p 22 cua so,
-cat 1e-6); gop = CNN + log p_P3 (1:1) - y nguyen chi_so_ban_ghi.py / p3_pilot.fuse.
+Chong ro ri:
+  - mau trong mien (CWRU/MFPT/PU/Ottawa): chi dung mo hinh cua dung vong r co vong bi do trong fold test
+    (CNN + P3 vong r, nen khoe lay tu train+val vong r), giong luc cham.
+  - mau HUST va file tai len: TB xac suat 5 mo hinh theo vong. Nen khoe P3: HUST dung ban ghi normal sach 6204/6205;
+    file tai len dung ban ghi khoe nguoi dung gui kem (>= 5 ban ghi), neu khong co thi dung nen gop va canh bao.
+Ban ghi = 22 cua so 2048 mau (buoc 1024, 12 kHz, ~1,96 s). CNN = log_softmax(TB log p 22 cua so, cat 1e-6);
+gop = CNN + log p_P3 (1:1), giong chi_so_ban_ghi.py va p3_pilot.fuse.
 
-Kiem tra nhanh (khong can store):  python suy_luan.py --goi demo_models --kiem-tra [--snr clean,0] [--gioi-han 20]
+Kiem tra nhanh:  python suy_luan.py --goi demo_models --kiem-tra [--snr clean,0] [--gioi-han 20]
 """
 from __future__ import annotations
 
@@ -30,7 +29,7 @@ HERE = Path(__file__).resolve().parent
 
 
 def _find_model_dir() -> Path:
-    """Thu muc chua models.py (phan mo hinh): AIP491_MODEL -> ../model (repo) -> thu muc cha (code\\ cua may Windows) -> ."""
+    """Thu muc chua models.py: AIP491_MODEL -> ../model -> thu muc cha -> thu muc hien tai."""
     for c in (os.environ.get("AIP491_MODEL"), HERE.parent / "model", HERE.parent, HERE):
         if c and (Path(c) / "models.py").is_file() and (Path(c) / "p3_dac_trung.py").is_file():
             return Path(c).resolve()
@@ -103,8 +102,8 @@ class P3Mo:
 
     @torch.no_grad()
     def logp(self, F: np.ndarray, khoa: str, nen=None) -> np.ndarray:
-        """F [R,57] dac trung tho; khoa = ten bo du lieu (cwru/mfpt/pu/ottawa) hoac 'hust'/'tai_len'.
-        nen (mu, sd) ghi de nen cua khoa (HUST: nen A; tai len: nen nguoi dung). Khong co -> nen bo, khong co bo -> nen gop."""
+        """F [R,57] dac trung tho; khoa = ten bo du lieu hoac 'hust'/'tai_len'.
+        nen (mu, sd) neu co se thay nen cua khoa; khong co thi dung nen bo, roi den nen gop."""
         X = np.asarray(F, float).copy()
         if self.hc:
             mu, sd = nen if nen is not None else self.cal.get(khoa, self.cal["_gop"])
@@ -163,7 +162,7 @@ class GoiDemo:
 
     # ---- tai nguyen
     def cua_so(self, rid: int) -> tuple[np.ndarray, np.ndarray]:
-        """Cua so THO [22,2048] float32 va uid [22] cua mau rid."""
+        """Cua so tho [22,2048] float32 va uid [22] cua mau rid."""
         return np.asarray(self._w[rid]), self._uid[rid]
 
     def cwt(self):
@@ -191,7 +190,7 @@ class GoiDemo:
         return self._p3[r]
 
     def pool(self):
-        """Kho nhieu Noise15 (vai tro test, giao thuc 2) - dung de tao lai DUNG cua so nhieu luc cham."""
+        """Kho nhieu Noise15 de tao lai dung cua so nhieu luc cham."""
         if self._pool is None:
             from noise import NoisePool
             z = np.load(self.root / "nhieu" / "noise15_test.npz")
@@ -283,8 +282,7 @@ def thanh_ban_ghi(x: np.ndarray, fs: float, ten: str, toi_da: int = 5) -> tuple[
 
 def lam_nhieu(w: np.ndarray, uid, snr, nguon: str, goi: GoiDemo | None) -> np.ndarray:
     """Cua so tho [n,2048] -> cua so da tron nhieu (float64), co dinh theo (uid, SNR) nhu luc cham.
-    noise15: noise.eval_window_v8(..., 'p2', kho Noise15, 42) = DUNG cua so CNN da thay (giao thuc 2).
-    trang  : noise.eval_window(..., 'white', seed 42) (bang phu, khong co ket qua khoa de so)."""
+    noise15: dung cua so nhieu CNN da thay o giao thuc 2. trang: nhieu trang seed 42."""
     from noise import eval_window, eval_window_v8
     snr = "clean" if str(snr) == "clean" else int(snr)
     if nguon == "noise15":
@@ -330,7 +328,7 @@ def gop(l_sum: np.ndarray, logp3: np.ndarray | None, n: int = REC) -> np.ndarray
 
 # ---------------------------------------------------------------- P3
 def dac_trung_p3(xn_ban_ghi: list[np.ndarray], rpm: float, orders) -> np.ndarray:
-    """Danh sach ban ghi (moi cai [22,2048] da tron nhieu, CHUA z-score) -> dac trung P3 [R,57]."""
+    """Danh sach ban ghi [22,2048] da tron nhieu, chua z-score -> dac trung P3 [R,57]."""
     R = len(xn_ban_ghi)
     fr = np.full(R, float(rpm) / 60.0)
     od = np.tile(np.asarray(orders, np.float32)[None], (R, 1))
@@ -391,8 +389,8 @@ def chan_doan_mau(goi: GoiDemo, rid: int, bb: str, snr, nguon: str = "noise15", 
 
 def chan_doan_tai_len(goi: GoiDemo, ban_ghi: np.ndarray, uid: np.ndarray, rpm: float, bb: str, snr, nguon: str,
                       orders=None, ban_ghi_khoe: np.ndarray | None = None) -> list[dict]:
-    """File tai len (da cat ban ghi) -> ket qua tung ban ghi. TB 5 vong. orders None -> chi CNN.
-    ban_ghi_khoe [k,22,2048]: ban ghi KHOE cung may (sach) de lap nen P3; < 5 ban ghi -> nen gop (canh bao)."""
+    """File tai len -> ket qua tung ban ghi (TB 5 vong). orders None thi chi dung CNN.
+    ban_ghi_khoe [k,22,2048]: ban ghi khoe cung may de lap nen P3; < 5 ban ghi thi dung nen gop."""
     vong = list(goi.rounds)
     F_nen = None
     if orders is not None and ban_ghi_khoe is not None and len(ban_ghi_khoe) >= MIN_NEN:

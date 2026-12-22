@@ -1,11 +1,10 @@
-"""app.py - mo giao dien demo chan doan loi vong bi (CWT-CNN v8 + P3), chi tren may nay (127.0.0.1).
+"""Mo giao dien demo chan doan loi vong bi (CWT-CNN v8 + P3) tren may nay (127.0.0.1).
 
-  python app.py                                   # mo http://127.0.0.1:7860, che do toi
+  python app.py                                   # http://127.0.0.1:7860, che do toi
   python app.py --goi <demo_models> --thiet-bi auto --cong 7861
-  http://127.0.0.1:7860/?__theme=light            # bat dau o che do sang (nut "Sáng / tối" o goc phai de doi)
+  http://127.0.0.1:7860/?__theme=light            # mo o che do sang
 
-Giao dien nam trong giao_dien/ (bo_cuc, xu_ly, the_html, bieu_do, chu_de, style.css); loi suy luan van la suy_luan.py
-(khong doi), Grad-CAM o giai_thich.py (chi de giai thich, khong dung trong quyet dinh).
+Giao dien nam trong giao_dien/, suy luan o suy_luan.py, Grad-CAM o giai_thich.py.
 """
 from __future__ import annotations
 

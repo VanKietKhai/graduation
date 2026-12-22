@@ -1,4 +1,4 @@
-"""chu_de.py - chu de Gradio (mau, font, bo goc) + CSS + doan JS dat che do toi mac dinh."""
+"""Chu de Gradio (mau, font, bo goc) + CSS + doan JS dat che do toi mac dinh."""
 from __future__ import annotations
 
 from pathlib import Path

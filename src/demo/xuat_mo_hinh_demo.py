@@ -1,20 +1,18 @@
-"""xuat_mo_hinh_demo.py - D1 cua demo: dong goi mo hinh DA KHOA (v8 + P3) thanh thu muc demo_models/ nho gon.
+"""Dong goi mo hinh da khoa (v8 + P3) thanh thu muc demo_models/ cho demo.
 
-Chay MOT lan tren may Windows co store + ket qua (khong train lai gi, khong sua file nao trong result\\):
-  set AIP491_PIPELINE=C:\\FPT\\AIP491\\Bearing_Fault_Diagnosis_Project\\pipeline1
+Chay mot lan tren may co store va ket qua (khong train lai, khong sua result/):
+  set AIP491_PIPELINE=<thu muc pipeline>
   python xuat_mo_hinh_demo.py --store <store_v41> --runs result --p3 result\\p3_pilot ^
          --p3-p2 result\\p3_p2_v8 --noise-split noise_v8\\noise_split.json --out demo_models
 
-Lam gi (theo thu tu, sai buoc nao thi DUNG):
-  1. Nhom CNN = final_groups cua selection_v8.json (selection_v9.json neu co phai trung). 15 best.pt phai khop SHA256 da khoa.
-  2. P3: kiem tra P3_KHOA.json, fit lai bien the da chot tung vong tu cache pilot (p3_hust.refit_round: tai lap
-     giao thuc 1 >= 99,9 %). Luu mo hinh P3 nho + nen khoe; nen A HUST = ban ghi normal sach 6204/6205.
-  3. Kho nhieu Noise15 (vai tro test, dung ban chia da khoa) -> thanh truot nhieu cua demo tao lai DUNG cua so luc cham.
-  4. Mau co san: moi vong, moi (bo du lieu, lop) trong fold TEST lay --mau-moi-o ban ghi (chon theo bam, khong theo ket qua);
-     HUST test lay --hust-moi-vb ban ghi moi vong bi. Kem tham chieu DA KHOA: tong log p CNN (preds_test_p2 / preds_hust_p2),
-     du doan P3 va du doan gop (p3_p2_ban_ghi_test / p3_hust_logp).
-  5. demo_manifest.json: SHA256 moi file + nguon goc. Sau do tu chay kiem tra: suy luan lai bang goi vua xuat, so voi tham chieu.
-Khong ghi de goi cu (them --ghi-de neu that su can).
+Cac buoc (sai buoc nao thi dung):
+  1. Nhom CNN = final_groups cua selection_v8.json; 15 best.pt phai khop SHA256 da khoa.
+  2. P3: kiem tra P3_KHOA.json, fit lai bien the da chot tung vong (tai lap >= 99,9%), luu mo hinh P3 va nen khoe.
+  3. Chep kho nhieu Noise15 de demo tao lai dung cua so nhieu luc cham.
+  4. Mau co san: moi vong, moi (bo, lop) trong fold test lay --mau-moi-o ban ghi (chon theo bam, khong theo ket qua);
+     HUST lay --hust-moi-vb ban ghi moi vong bi. Kem ket qua tham chieu da khoa (CNN, P3, gop).
+  5. Ghi demo_manifest.json (SHA256 moi file) roi suy luan lai de so voi tham chieu.
+Khong ghi de goi cu tru khi co --ghi-de.
 """
 from __future__ import annotations
 
@@ -107,7 +105,7 @@ def chon_mau(m: pd.DataFrame, rounds, k_mien: int, k_hust: int):
 
 
 def tham_chieu(M: pd.DataFrame, groups: dict, runs: Path, p3p2: Path, p3h: Path) -> pd.DataFrame:
-    """Ket qua DA KHOA cho tung (mau, SNR, backbone): l0..l3 = tong log p CNN 22 cua so, p3_ref, gop_ref."""
+    """Ket qua da khoa cho tung (mau, SNR, backbone): l0..l3 = tong log p CNN 22 cua so, p3_ref, gop_ref."""
     import p3_pilot as PP
     lc = PP.LC
     B2 = pd.read_csv(p3p2 / "p3_p2_ban_ghi_test.csv.gz", dtype={"snr": str})
@@ -155,7 +153,7 @@ def main(argv=None) -> dict:
     ap.add_argument("--kiem-tra-snr", default="clean,0")
     ap.add_argument("--kiem-tra-gioi-han", type=int, default=0)
     ap.add_argument("--thiet-bi", default="auto", help="thiet bi de KIEM TRA (auto: GPU neu co)")
-    ap.add_argument("--bo-kiem-sha-best", action="store_true", help=argparse.SUPPRESS)       # chi selftest
+    ap.add_argument("--bo-kiem-sha-best", action="store_true", help=argparse.SUPPRESS)       # cho selftest
     a = ap.parse_args(argv)
     from chia_nhieu import load_split
     from cwt_core import SNR_LEVELS

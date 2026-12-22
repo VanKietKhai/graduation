@@ -1,4 +1,4 @@
-"""the_html.py - cac khoi HTML cua giao dien: header, the ket luan, xac suat, dai 22 cua so, trang thai trong / loi.
+"""Cac khoi HTML cua giao dien: header, the ket luan, xac suat, dai 22 cua so, trang thai trong / loi.
 
 Moi chuoi lay tu du lieu (ten file, ten kenh, thong bao loi) deu qua html.escape. Khong co thuoc tinh on... va khong co <script>.
 """

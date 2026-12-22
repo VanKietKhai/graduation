@@ -1,4 +1,4 @@
-"""bieu_do.py - bieu do Plotly cua giao dien (dang song 1D, anh CWT, Grad-CAM, pho bao).
+"""Bieu do Plotly cua giao dien (dang song 1D, anh CWT, Grad-CAM, pho bao).
 
 Nen trong suot + mau trung tinh nen doc duoc o ca che do toi va sang. Truc tan so CWT la thang log 50-5400 Hz
 (hang 0 = 5400 Hz o tren cung, dung nhu anh CNN thay).

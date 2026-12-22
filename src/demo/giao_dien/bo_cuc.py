@@ -1,4 +1,4 @@
-"""bo_cuc.py - bo cuc giao dien: header, thanh ben dieu khien, luoi the ket qua; noi su kien voi xu_ly.py.
+"""Bo cuc giao dien: header, thanh ben dieu khien, luoi the ket qua; noi su kien voi xu_ly.py.
 
 Luong bam "Chẩn đoán": JS them lop body.dang-chay (skeleton tren moi the, khoa nut) -> chay mo hinh ->
 JS go lop, them body.co-kq (cac the hien ra, 22 o cua so lan luot hien). Loi dau vao -> the loi do + thong bao goc.

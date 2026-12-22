@@ -1,4 +1,4 @@
-"""xu_ly.py - ham xu ly su kien cua giao dien (khong phu thuoc Gradio de selftest goi truc tiep).
+"""Ham xu ly su kien cua giao dien (khong phu thuoc Gradio de selftest goi truc tiep).
 
 Moi ham chan doan tra ve mot dict `ra` (gia tri cho tung o hien thi) va `xem` (trang thai de doi cua so dang xem ma
 khong chan doan lai). Loi do nguoi dung (thieu fs/rpm, tep sai, tep qua ngan) -> LoiDauVao: giao dien hien the loi do.

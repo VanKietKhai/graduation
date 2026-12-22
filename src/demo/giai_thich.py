@@ -1,13 +1,11 @@
-"""giai_thich.py - Grad-CAM cho nhanh anh CWT cua CNN v8 (ResNet18 / EfficientNet-B0 / ConvNeXt-Tiny).
+"""Grad-CAM cho nhanh anh CWT cua CNN v8 (ResNet18 / EfficientNet-B0 / ConvNeXt-Tiny).
 
-Chi dung de GIAI THICH tren giao dien demo; KHONG dung trong quyet dinh, nen suy_luan.py khong doi va tieu chi khop ket qua
-da khoa khong bi anh huong.
-
-  - Lop dich: lop cuoi cung cua `model.features` (sau CBAM cua stage cuoi), luoi 7x7 tren anh 224x224.
-  - Grad-CAM = ReLU(sum_k a_k * A_k), a_k = TB khong gian cua d(logit lop c)/dA_k  (Selvaraju va cs., 2017).
-  - Mo hinh v8 la hybrid (anh CWT + 53 dac trung vat ly): Grad-CAM chi noi ve phan ANH, khong noi ve 53 dac trung hay P3.
-  - Mau trong mien: mo hinh cua dung vong chua mau (chong ro ri). HUST / tep tai len: TB Grad-CAM cua 5 vong.
-  - Dung torch.autograd.grad (khong .backward) nen khong de lai gradient trong tham so mo hinh dang cache.
+Chi dung de giai thich tren giao dien, khong tham gia quyet dinh.
+  - Lop dich: lop cuoi cua model.features (sau CBAM stage cuoi), luoi 7x7 tren anh 224x224.
+  - Grad-CAM = ReLU(sum_k a_k * A_k), a_k = TB khong gian cua d(logit lop c)/dA_k (Selvaraju va cs., 2017).
+  - Mo hinh la hybrid nen Grad-CAM chi giai thich phan anh, khong noi ve 53 dac trung hay P3.
+  - Mau trong mien dung mo hinh cua dung vong chua mau; HUST / tep tai len lay TB 5 vong.
+  - Dung torch.autograd.grad nen khong de lai gradient trong mo hinh dang cache.
 """
 from __future__ import annotations
 
