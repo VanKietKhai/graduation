@@ -191,7 +191,7 @@ def to_markdown(T: pd.DataFrame, info: dict, missing: list[str]) -> str:
     lab = {"chi_so_1": "Chi so 1", "ban_ghi_deu_bo": "Ban ghi deu bo (sach..0 dB)", "ban_ghi_gop": "Ban ghi gop chung",
            "f1_snr_thap": "Macro-F1 0/-5/-10 dB", "recall_ball": "Recall ball"}
     out = ["# Ablation bieu dien tin hieu (sau HUST, chi bao cao)", "",
-           f"ResNet18, cong thuc v8, 5 vong, giao thuc 2 (Noise15). Bootstrap ghep cap theo vong bi: {info['n_vong_bi']} vong bi, "
+           f"{info.get('backbone', 'resnet18')}, cong thuc v8, 5 vong, giao thuc 2 (Noise15). Bootstrap ghep cap theo vong bi: {info['n_vong_bi']} vong bi, "
            f"B = {info['nboot']}, seed {info['seed']}, tang (vong, bo). Ban chia nhieu {str(info['noise_split_sha256'])[:16]}...", "",
            f"Luat: |Delta| < {TOL} hoac KTC 95% chua 0 -> tuong duong. Khong thay he cuoi, khong cham HUST.", ""]
     if missing:
@@ -233,6 +233,7 @@ def main(argv=None) -> tuple[pd.DataFrame, dict]:
     if len(data) < 2:
         raise SystemExit("chua co bien the nao du 5 vong de so voi T0")
     T, info = analyse(data, a.nboot, a.seed)
+    info["backbone"] = a.backbone
     out = Path(a.out) if a.out else runs / "ablation_tf"
     out.mkdir(parents=True, exist_ok=True)
     T.to_csv(out / "ablation_tf.csv", index=False)
