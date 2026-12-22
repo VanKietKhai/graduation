@@ -1,0 +1,31 @@
+# Kiem tra nhanh moi lan push / PR len nhanh aip491-code-v9 (CPU, ~5 phut).
+# Bo day du (selftest_model ~30-50 phut, selftest_demo ~15 phut) chay tren may: xem tests/README.md.
+name: tests
+
+on:
+  push:
+    branches: [aip491-code-v9]
+  pull_request:
+    branches: [aip491-code-v9]
+  workflow_dispatch:
+
+jobs:
+  nhanh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Cai thu vien (torch CPU, numpy < 2 nhu may Windows)
+        run: |
+          python -m pip install --upgrade pip
+          pip install "numpy<2" pandas scipy PyWavelets matplotlib pytest
+          pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+      - name: Kiem tra nhanh (pytest, bo nhan cham)
+        run: pytest tests -m "not cham" -q
+      - name: Selftest pipeline (~1 phut)
+        working-directory: src/pipeline
+        run: python selftest.py
