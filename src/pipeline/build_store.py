@@ -1,12 +1,12 @@
-"""build_store.py - tao KHO CUA SO 1D cho ke hoach v4.1 (muc 8.1). Chay MOT lan tren may co du lieu tho.
+"""Tao kho cua so 1D tu du lieu tho. Chay mot lan tren may co du lieu.
 
 Dau vao:
-  - files_folds.csv (data_split/make_folds.py) - cach chia DA KHOA, kiem tra SHA256 truoc khi chay.
+  - files_folds.csv (data_split/make_folds.py) - cach chia da khoa, kiem tra SHA256 truoc khi chay.
   - audit_files.csv (data_audit/audit_data.py) - lay rpm, sha256 file goc va danh sach file HUST.
   - Thu muc du lieu tho (mac dinh = duong dan trong audit_data.py) + thu muc nhieu Noises-master.
 
 Dau ra (thu muc --out):
-  windows.f32      cua so 1D THO (chua tron nhieu, chua z-score), float32, 12 kHz, [N, 2048]
+  windows.f32      cua so 1D tho (chua tron nhieu, chua z-score), float32, 12 kHz, [N, 2048]
   manifest.csv     moi dong 1 cua so: uid, dataset, file, label, label_id, group, fold, role, rpm, win_idx
                    role = cv (4 bo, fold 0-4) | hust_adapt (6204, 6205) | hust_test (6206, 6207, 6208)
   noise_bank.npz   130 file nhieu moi truong da dua ve 12 kHz
@@ -49,12 +49,12 @@ AUDIT_DIR = _audit_dir()
 sys.path.insert(0, str(AUDIT_DIR))
 sys.path.insert(0, str(HERE))
 
-import audit_data as ad                      # noqa: E402  (bo doc file + nhan cua buoc kiem ke)
+import audit_data as ad                      # noqa: E402
 from cwt_core import CLASSES, FS, HOP, WIN, frame, resample_to   # noqa: E402
 from noise import NOISE_ROOT, build_noise_bank   # noqa: E402
 
 LOCKED_FOLDS_SHA = "1c363ae570f28132ba8bd2146d2d22915b62d7c53e196c2a8aed111722af0df7"
-HUST_ADAPT_MODELS = {"6204", "6205"}         # muc 6.3 v4.1: nhom moi; con lai la nhom test
+HUST_ADAPT_MODELS = {"6204", "6205"}         # con lai la nhom test
 TRAIN_SETS = ("cwru", "mfpt", "pu", "ottawa")
 
 
@@ -84,7 +84,7 @@ def plan_rows(folds_csv: Path, audit_csv: Path) -> pd.DataFrame:
 
 
 def check_hust_roles(rows: pd.DataFrame) -> None:
-    """Ca nhom moi va nhom test HUST phai du 4 lop (muc 6.3)."""
+    """Ca nhom thich nghi va nhom test HUST phai du 4 lop."""
     for role in ("hust_adapt", "hust_test"):
         labs = set(rows.loc[rows["role"] == role, "label"])
         if labs != set(CLASSES):

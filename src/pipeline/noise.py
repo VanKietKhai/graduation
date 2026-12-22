@@ -1,20 +1,13 @@
-"""noise.py - nhieu cho ke hoach v4.1 (muc 4.2).
+"""Nhieu cho huan luyen va danh gia.
 
-  Train, val : nhieu TRANG (v4.1, v4.2). v5 (--recipe v5): nhieu MAU TONG HOP 'colored' (trang/hong/nau/pho ngau nhien),
-               sinh bang cong thuc, KHONG lay tu file nhieu that nao (xem colored_noise).
-  Test trong mien, HUST : nhieu MOI TRUONG, kho 130 file (NOISEX-92, Noise15, Nonspeech);
-                          chon bo voi xac suat 1/3, roi chon file, roi chon doan 2048 mau ngau nhien.
+  Train, val     nhieu trang (v4.x), nhieu mau tong hop (v5), nhieu that + nhieu mau (v8)
+  Test, HUST     nhieu moi truong tu kho 130 file (NOISEX-92, Noise15, Nonspeech); tu v8 test chi dung Noise15
 
-Val/test/HUST dung seed CO DINH theo (uid cua so, muc SNR, loai nhieu) -> chay lai bao nhieu lan cung ra
-dung cung mot cua so nhieu, khong can luu anh ra dia. Train dung rng thay doi moi epoch.
+Val/test/HUST dung seed co dinh theo (uid cua so, muc SNR, loai nhieu) nen chay lai luon ra cung mot cua so nhieu,
+khong can luu anh ra dia. Train dung rng thay doi theo epoch.
 
-build_noise_bank() doc 130 file mot lan, dua ve 12 kHz va luu noise_bank.npz (de may Kaggle khong can
-thu muc nhieu goc).
-
-v8 (--recipe v8, ke hoach nhieu da dang 2026-12-14): kho nhieu chia theo VAI TRO bang chia_nhieu.py (noise_split.json):
-  test = CA BO Noise15 (giao thuc 2) | val, train = NOISEX-92 + Nonspeech chia theo file (bo file trung noi dung voi Noise15).
-  NoisePool chi chua file cua DUNG 1 vai tro, kiem tra SHA tung file; colored_noise_v8 them nhieu xanh (f^+1), tim (f^+2);
-  mix_checked = mix_snr + kiem tra lai SNR thuc te. colored_noise / add_noise / eval_window cua v5 giu NGUYEN.
+build_noise_bank() doc 130 file mot lan, dua ve 12 kHz va luu noise_bank.npz.
+NoisePool (v8) chi chua file cua mot vai tro (train / val / test) theo noise_split.json tao boi chia_nhieu.py.
 """
 from __future__ import annotations
 
@@ -35,7 +28,7 @@ NOISEX_FS = 19_980
 NOISE15_FS = 20_000
 
 
-# ---------------------------------------------------------------- doc file nhieu goc (lay tu v3)
+# ---------------------------------------------------------------- doc file nhieu goc
 def load_noise_file(path: str) -> tuple[np.ndarray, float]:
     """.wav: Fs trong header; .raw: int16, 20 kHz; .mat (NOISEX-92): bien fs neu co, neu khong 19 980 Hz."""
     p = Path(path)
@@ -135,7 +128,7 @@ def fixed_rng(uid: str, snr, kind: str, base_seed: int = 42) -> np.random.Genera
     return np.random.default_rng(int.from_bytes(h, "little"))
 
 
-# ---------------------------------------------------------------- v5: nhieu mau tong hop (chot truoc, ke hoach v5 muc 1)
+# ---------------------------------------------------------------- nhieu mau tong hop (v5)
 COLORED_TYPES = ("white", "pink", "brown", "random")
 COLORED_P = (0.2, 0.2, 0.2, 0.4)
 BUMPS = 3                       # pho ngau nhien: 3 "buou" trong mien log-tan so
@@ -199,18 +192,18 @@ def eval_window(w: np.ndarray, uid: str, snr, kind: str, bank: NoiseBank | None 
 BETA = {"white": 0.0, "pink": -1.0, "brown": -2.0, "blue": 1.0, "violet": 2.0}   # PSD ~ f^beta
 V8_TYPES = ("white", "pink", "brown", "blue", "violet", "random")
 V8_P = (0.15, 0.15, 0.15, 0.10, 0.05, 0.40)
-P_ENV = 0.5                      # v8: ty le cua so train dung nhieu THAT (kho train); con lai nhieu mau v8
+P_ENV = 0.5                      # ty le cua so train dung nhieu that
 ROLES = ("train", "val", "test")
-# kieu nhieu danh gia v8 -> (vai tro kho bat buoc, ty le nhieu that)
-V8_EVAL = {"v8val": ("val", P_ENV),   # val cua v8: 1/2 nhieu that kho val + 1/2 nhieu mau, co dinh theo uid
-           "p2": ("test", 1.0),       # giao thuc 2: test bang Noise15
-           "p2v": ("val", 1.0),       # bang phu: fold test voi nhieu that kho val (do khoang ho mien nhieu)
-           "v9tr": ("train", P_ENV)}  # v9a: cua so TRAIN co dinh theo uid (kho train, nhu cong thuc v8) de fit lai lop cuoi
+# kieu nhieu danh gia -> (vai tro kho, ty le nhieu that)
+V8_EVAL = {"v8val": ("val", P_ENV),
+           "p2": ("test", 1.0),       # giao thuc 2
+           "p2v": ("val", 1.0),       # fold test voi nhieu kho val
+           "v9tr": ("train", P_ENV)}  # v9a: cua so train co dinh de fit lai lop cuoi
 
 
 def colored_noise_v8(n: int, rng: np.random.Generator, kind: str | None = None) -> tuple[np.ndarray, str]:
-    """Nhieu mau v8: PSD ~ f^beta (trang 0, hong -1, nau -2, xanh +1, tim +2) hoac pho ngau nhien 3 buou (= v5).
-    Ty le V8_P. Bien do ~ f^(beta/2). Bo DC. Do lon khong quan trong (mix chinh theo SNR)."""
+    """Nhieu mau PSD ~ f^beta (trang 0, hong -1, nau -2, xanh +1, tim +2) hoac pho ngau nhien 3 buou.
+    Ty le theo V8_P, bo DC; do lon khong quan trong vi mix chinh theo SNR."""
     if kind is None:
         kind = V8_TYPES[int(rng.choice(len(V8_TYPES), p=V8_P))]
     if kind == "random":
@@ -228,7 +221,7 @@ def colored_noise_v8(n: int, rng: np.random.Generator, kind: str | None = None) 
 
 
 def mix_checked(w: np.ndarray, noise: np.ndarray, snr_db: float, tol_db: float = 1e-6) -> np.ndarray:
-    """= cwt_core.mix_snr (cong suat tinh tren chinh cua so, sau khi bo DC) + kiem tra lai SNR thuc te."""
+    """cwt_core.mix_snr roi kiem tra lai SNR thuc te."""
     w = np.asarray(w, dtype=np.float64)
     noise = np.asarray(noise, dtype=np.float64)
     if noise.shape != w.shape:
@@ -244,21 +237,20 @@ def mix_checked(w: np.ndarray, noise: np.ndarray, snr_db: float, tol_db: float =
 
 
 def norm_name(name: str) -> str:
-    """Ten file nhieu chuan hoa (dau / thay cho \\): ten trong noise_bank.npz tao tren Windows dung \\."""
+    """Doi \\ thanh / (noise_bank.npz tao tren Windows)."""
     return str(name).replace("\\", "/")
 
 
 def samples_sha(x: np.ndarray) -> str:
-    """SHA256 cua CHINH mau nhieu (float32, 12 kHz) - so noi dung, khong phu thuoc ten file."""
+    """SHA256 cua mau nhieu (float32, 12 kHz), khong phu thuoc ten file."""
     return hashlib.sha256(np.ascontiguousarray(x, dtype=np.float32).tobytes()).hexdigest()
 
 
 class NoisePool:
-    """Kho nhieu cua DUNG MOT vai tro (train / val / test) theo noise_split.json.
-    open_npy: doc file .npy kieu memmap (train, val trong train.py: cac tien trinh con dung chung, khong chep).
-    from_bank: lay tu noise_bank.npz cua store (danh gia: test Noise15, bang phu kho val).
-    Ca hai deu kiem tra: dung vai tro, dung tap ten file, SHA tung file khop ban chia. Rut doan: chon bo (deu)
-    -> chon file (deu) -> chon doan, bo doan im lang nhu NoiseBank."""
+    """Kho nhieu cua mot vai tro (train / val / test) theo noise_split.json.
+    open_npy: memmap file .npy (dung khi train, worker dung chung khong chep).
+    from_bank: lay tu noise_bank.npz cua store (dung khi danh gia).
+    Ca hai kiem tra vai tro, tap ten file va SHA tung file. Rut doan: bo -> file -> doan, bo doan im lang."""
 
     SILENT_REL = NoiseBank.SILENT_REL
     MAX_TRIES = NoiseBank.MAX_TRIES
@@ -286,7 +278,7 @@ class NoisePool:
     def __getstate__(self):
         d = self.__dict__.copy()
         if self.npy is not None:
-            d["_data"] = None                   # memmap: moi tien trinh con tu mo lai, khong chep du lieu
+            d["_data"] = None                   # worker tu mo lai memmap
         return d
 
     @staticmethod
@@ -342,7 +334,7 @@ class NoisePool:
 
 
 def add_noise_v8(w: np.ndarray, snr, rng: np.random.Generator, pool: NoisePool, p_env: float = P_ENV) -> np.ndarray:
-    """v8: voi xac suat p_env lay 1 doan nhieu THAT tu pool, con lai nhieu mau v8. Tron bang mix_checked."""
+    """Voi xac suat p_env lay doan nhieu that tu pool, con lai nhieu mau."""
     if snr == "clean":
         return np.asarray(w, dtype=np.float64)
     if rng.random() < p_env:

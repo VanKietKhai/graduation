@@ -1,20 +1,14 @@
-"""dataset.py - doc kho cua so 1D (build_store.py) cho huan luyen va danh gia, ke hoach v4.1 (muc 4.3, 4.4, 5, 6).
+"""Doc kho cua so 1D (tao boi build_store.py) cho huan luyen va danh gia.
 
-  Store            : mo windows.f32 + manifest.csv, kiem tra SHA256 manifest.
-  round_split(r)   : vong r (0-4): test = fold r, val = fold r+1, train = 3 fold con lai (giong rounds.csv).
-  pu_cap_mask()    : GOT PU (chi dung cho train): moi vong bi PU giu 5 lan do moi dieu kien (~26 nghin cua so).
-  BalancedSampler  : lay mau 4 tang lop -> bo du lieu -> vong bi -> cua so; ball ~15%, 3 lop con lai chia deu.
-                     v5 (mode='v5'): hang doi khong hoan lai moi vong bi + tran 2 lan/cua so/epoch, tra (dong, epoch, so lan rut).
-  TrainSet         : cua so train + TANG CUONG CHO CA 4 LOP (nhieu trang o 6 muc SNR, co gian toc do +-10%).
-  EvalSet          : val (nhieu trang) / test, HUST (nhieu moi truong), MOT muc SNR, nhieu co dinh theo seed.
-  v8 (recipe='v8')  : TrainSet nhan NoisePool vai tro 'train' (chia_nhieu.py): 50% nhieu that + 50% nhieu mau v8.
-                     EvalSet kieu 'v8val' (val), 'p2' (test Noise15), 'p2v' (test voi kho val) nhan NoisePool dung vai tro.
-  v9b (store.order)  : CHUAN HOA THEO BAC QUAY (ke hoach v9). with_order(store, cfg) gan {'ref_rpm', 'band'} vao ban sao
-                     store; TrainSet/EvalSet khi do: lay doan GOC 2048*f mau (f = ref_rpm*tang_cuong/rpm, lam tron 1/200),
-                     tron nhieu TREN DOAN GOC, keo gian ve ref_rpm (time_stretch), [band 'cat': loc thong thap 2,47 kHz],
-                     cat giua 2048 mau. rpm hieu dung cho nhanh dac trung = rpm * f. store.order = None -> y nguyen v5-v8.
+  Store            mo windows.f32 + manifest.csv, kiem tra SHA256 manifest
+  round_split(r)   test = fold r, val = fold r+1, train = 3 fold con lai
+  pu_cap_mask()    gioi han so lan do PU dung khi train (5 lan do moi dieu kien)
+  BalancedSampler  lay mau theo lop -> bo du lieu -> vong bi -> cua so (ball ~15%)
+  TrainSet         cua so train + tang cuong (nhieu, co gian toc do +-10%)
+  EvalSet          val / test o mot muc SNR, nhieu co dinh theo seed
+  with_order()     chuan hoa theo bac quay (v9): keo gian moi doan ve ref_rpm truoc CWT
 
-Moi Dataset tra ve (cua so 1D da z-score [2048] float32, nhan, chi so dong). Anh CWT tao tren GPU theo lo:
+Moi Dataset tra ve (cua so z-score [2048] float32, nhan, chi so dong). Anh CWT tao tren GPU theo lo:
     imgs = cwt_core.windows_to_images(x.to(device), cwt, already_normalized=True)
 """
 from __future__ import annotations
@@ -30,11 +24,11 @@ from cwt_core import CLASSES, HOP, SNR_LEVELS, WIN, zscore
 from noise import P_ENV, V8_EVAL, NoiseBank, add_noise, add_noise_v8, eval_window, eval_window_v8
 
 K = 5
-STRETCH_STEP = 0.005           # he so co gian lam tron theo buoc nay (41 muc trong 0.9-1.1)
-REF_RPM_V9 = 900.0             # v9b: toc do chuan (ke hoach v9, nguoi dung chot 17/12/2026)
-ORDER_DEN = 200                # v9b: he so keo gian lam tron k/200 -> resample_poly nhanh, rpm hieu dung tinh tu he so da lam tron
-ORDER_PAD = 64                 # v9b: mau goc lay du them (bien cua resample), sau do cat giua 2048
-LOWPASS_V9 = 2470.0            # v9b bien the 'cat' (B2): 6000 * 900 / 2190 = 2466 Hz = dai con lai cua may nhanh nhat (Ottawa)
+STRETCH_STEP = 0.005           # 41 muc trong 0.9-1.1
+REF_RPM_V9 = 900.0             # toc do chuan cua v9
+ORDER_DEN = 200                # he so keo gian lam tron k/200 cho resample_poly nhanh
+ORDER_PAD = 64                 # mau du them o bien khi resample
+LOWPASS_V9 = 2470.0            # 6000 * 900 / 2190: dai tan con lai cua may nhanh nhat (Ottawa)
 BANDS_V9 = ("full", "cat")
 LOCKED_MANIFEST_SHA = "ad38e16b84401716225e24710ad420be5547377e261ab85dbca541ab8b7f0023"
 
@@ -61,12 +55,12 @@ class Store:
         prv = np.r_[-1, self.m["row"].values[:-1]]
         same_p = np.r_[False, same[:-1]]
         self.prev_row = np.where(same_p, prv, -1)
-        self.order = None           # v9b: {'ref_rpm', 'band'} do with_order() gan; None = khong chuan hoa (v4.1-v8)
+        self.order = None           # {'ref_rpm', 'band'}, gan boi with_order()
 
 
     @property
     def w(self):
-        """Mo memmap luc can (moi worker cua DataLoader tu mo, khong bi chep 1 GB khi spawn tren Windows)."""
+        """Mo memmap luc can de moi worker tu mo (tranh chep 1 GB khi spawn tren Windows)."""
         if self._w is None:
             self._w = np.memmap(self.root / "windows.f32", np.float32, "r", shape=(self.info["n_windows"], WIN))
         return self._w
@@ -77,7 +71,7 @@ class Store:
         return d
 
 
-# ---------------------------------------------------------------- v9b: chuan hoa theo bac quay
+# ---------------------------------------------------------------- chuan hoa theo bac quay (v9)
 def order_factor(rpm, ref: float = REF_RPM_V9, aug=1.0):
     """He so keo gian f = ref*aug/rpm, lam tron k/ORDER_DEN (k >= 1). f < 1: keo cham (may nhanh hon ref).
     Nhan so hoac mang; rpm phai huu han va > 0 (khong doan toc do)."""
@@ -89,7 +83,7 @@ def order_factor(rpm, ref: float = REF_RPM_V9, aug=1.0):
 
 
 def with_order(store, cfg: dict | None):
-    """Ban sao nong cua store; cfg cua lan chay v9 (recipe 'v9') -> gan store.order, nguoc lai order = None."""
+    """Ban sao nong cua store, gan store.order neu cfg la lan chay v9."""
     import copy
     c = copy.copy(store)
     c.order = None
@@ -138,8 +132,8 @@ def _raw_segment(store, i: int, need: int, start_frac: float) -> np.ndarray:
 
 
 def order_window(store, i: int, f: float, band: str, noise_fn, start_frac: float = 0.5) -> tuple[np.ndarray, float]:
-    """Cua so v9b: doan goc -> noise_fn (tron nhieu tren doan GOC) -> keo gian he so f -> [loc 2,47 kHz] -> cat giua 2048.
-    Tra (cua so [2048] chua z-score, he so f thuc dung). Doan goc thieu (cuoi file) -> giam f cho vua (rpm hieu dung theo f)."""
+    """Doan goc -> tron nhieu -> keo gian he so f -> [loc 2,47 kHz] -> cat giua 2048 mau.
+    Tra (cua so chua z-score, he so f thuc dung). Cuoi file thieu mau thi giam f cho vua."""
     from cwt_core import time_stretch
     need = int(np.ceil(WIN * f)) + ORDER_PAD
     seg = _raw_segment(store, i, need, start_frac)
@@ -194,11 +188,10 @@ class BalancedSampler:
     """Moi epoch rut n_samples chi so: lop (ty le target) -> bo du lieu (deu, trong cac bo co lop do)
     -> vong bi (deu) -> cua so (deu). Dung voi torch DataLoader(sampler=...).
 
-    mode='v42' (mac dinh, giu nguyen v4.1/v4.2): cua so rut CO hoan lai, tra ve chi so dong.
-    mode='v5'  (ke hoach v5 muc 3-4): moi vong bi co hang doi cua so da xao tron, rut lan luot het hang roi moi xao lai;
-               moi cua so toi da `cap` lan/epoch (vong bi da rut du cap x so cua so thi 'day'). Bo du lieu / vong bi da day
-               thi khong duoc chon nua -> phan vuot tu chuyen sang bo / vong bi khac CUNG LOP. Chi khi CA LOP da day moi
-               vuot tran (rut tiep theo hang doi). Tra ve (dong, epoch, so thu tu lan rut) de TrainSet dat seed theo lan rut."""
+    mode='v42': rut cua so co hoan lai, tra ve chi so dong.
+    mode='v5' : moi vong bi co hang doi cua so da xao tron, rut het hang moi xao lai; moi cua so toi da `cap`
+                lan/epoch. Vong bi da day thi phan con lai chuyen sang vong bi khac cung lop, chi vuot tran khi ca lop
+                da day. Tra ve (dong, epoch, lan rut) de TrainSet dat seed theo lan rut."""
 
     def __init__(self, m: pd.DataFrame, idx: np.ndarray, n_samples: int, ball_frac: float = 0.15, seed: int = 42,
                  mode: str = "v42", cap: int = 2):
@@ -238,7 +231,7 @@ class BalancedSampler:
 
     def _iter_v5(self):
         rng = np.random.default_rng([self.seed, self.epoch, 5])
-        cls = rng.choice(len(CLASSES), size=self.n, p=self.p)     # ty le lop giu nhu v4.2
+        cls = rng.choice(len(CLASSES), size=self.n, p=self.p)
         # trang thai moi vong bi: [hang doi hien tai, so lan da rut trong epoch]
         state = {c: {ds: [[None, 0] for _ in self.tree[c][ds]] for ds in self.tree[c]} for c in CLASSES}
 
@@ -262,8 +255,7 @@ class BalancedSampler:
 
 
 def repeat_stats(m: pd.DataFrame, sampler) -> dict:
-    """Thong ke lap mau cua 1 epoch (epoch hien tai cua sampler): so lan rut moi cua so (trong so cac cua so duoc rut),
-    theo lop va theo bo du lieu. Ghi vao config.json de kiem chung sampler tren du lieu that."""
+    """So lan rut moi cua so trong epoch hien tai cua sampler, theo lop va theo bo du lieu (ghi vao config.json)."""
     rows = np.array([r[0] if isinstance(r, tuple) else r for r in sampler], dtype=np.int64)
     uniq, cnt = np.unique(rows, return_counts=True)
     lab, ds = m["label"].values[uniq], m["dataset"].values[uniq]
@@ -281,13 +273,11 @@ def repeat_stats(m: pd.DataFrame, sampler) -> dict:
 
 
 class TrainSet:
-    """Cua so train + tang cuong cho CA 4 LOP. Tham so mac dinh theo v4.1.
-    recipe='v42': nhieu trang, seed [seed, epoch, dong] (giu nguyen v4.1/v4.2).
-    recipe='v5' : nhieu mau tong hop ('colored'); nhan khoa (dong, epoch, lan rut) tu BalancedSampler(mode='v5')
-                  -> seed [seed, epoch, lan rut, 5]: cung 1 cua so rut 2 lan co co gian + nhieu KHAC nhau,
-                  khong phu thuoc so worker cua DataLoader.
-    recipe='v8' : nhu v5 (khoa, co gian, 6 muc SNR) nhung nhieu = add_noise_v8: xac suat p_env lay doan nhieu THAT tu
-                  pool (BAT BUOC vai tro 'train'), con lai nhieu mau v8 (them xanh, tim). Seed [seed, epoch, lan rut, 8]."""
+    """Cua so train + tang cuong cho ca 4 lop.
+    recipe='v42': nhieu trang, seed [seed, epoch, dong].
+    recipe='v5' : nhieu mau tong hop, khoa (dong, epoch, lan rut) tu BalancedSampler(mode='v5'), seed
+                  [seed, epoch, lan rut, 5] nen cung cua so rut 2 lan se co tang cuong khac nhau.
+    recipe='v8' : nhu v5 nhung voi xac suat p_env lay nhieu that tu pool (vai tro 'train'), seed [..., 8]."""
 
     def __init__(self, store: Store, snr_levels=SNR_LEVELS, stretch: float = 0.10, p_stretch: float = 0.5,
                  seed: int = 42, return_scale: bool = False, recipe: str = "v42", pool=None, p_env: float = P_ENV):
@@ -300,7 +290,7 @@ class TrainSet:
         if not 0.0 <= p_env <= 1.0:
             raise ValueError(f"p_env ngoai [0, 1]: {p_env}")
         self.s, self.snr, self.stretch, self.p_stretch, self.seed = store, list(snr_levels), stretch, p_stretch, seed
-        self.return_scale = return_scale     # v4.2 hybrid: tra them he so co gian (rpm hieu dung = rpm * he so)
+        self.return_scale = return_scale     # hybrid can he so co gian de tinh rpm hieu dung
         self.recipe, self.pool, self.p_env = recipe, pool, float(p_env)
         self.noise_kind = {"v5": "colored", "v8": "v8"}.get(recipe, "white")
         self.labels = store.m["label_id"].values
@@ -332,7 +322,7 @@ class TrainSet:
 
     def __getitem__(self, key):
         from cwt_core import time_stretch
-        if isinstance(key, (tuple, list)):                      # v5, v8: (dong, epoch, lan rut)
+        if isinstance(key, (tuple, list)):                      # (dong, epoch, lan rut)
             if self.recipe not in ("v5", "v8"):
                 raise ValueError("khoa (dong, epoch, lan rut) chi dung voi recipe='v5' / 'v8'")
             i, ep, k = (int(v) for v in key)
@@ -348,7 +338,7 @@ class TrainSet:
         used = 1.0
         if self.stretch > 0 and rng.random() < self.p_stretch:
             sc = float(rng.uniform(1 - self.stretch, 1 + self.stretch))
-            sc = round(sc / STRETCH_STEP) * STRETCH_STEP   # lam tron buoc 0.005: resample_poly dung bo loc ngan, nhanh ~17 lan (06/12/2026)
+            sc = round(sc / STRETCH_STEP) * STRETCH_STEP   # bo loc resample ngan hon, nhanh ~17 lan
             seg = self._segment(i, int(np.ceil(WIN * sc)) + 64)
             y, _ = time_stretch(seg, sc)
             if y.size >= WIN:
@@ -366,8 +356,8 @@ class TrainSet:
 
 
     def _order_item(self, i: int, rng: np.random.Generator):
-        """v9b: tang cuong +-10% nhan VAO he so keo gian (1 lan resample); nhieu tron tren doan goc truoc khi keo.
-        He so tra ve (return_scale) = f / f_danh_gia, vi engine.rpm_table da nhan san f_danh_gia (rpm * f = rpm hieu dung)."""
+        """Tang cuong +-10% gop vao he so keo gian (chi resample 1 lan). He so tra ve = f / f_danh_gia
+        vi engine.rpm_table da nhan san f_danh_gia."""
         ref, aug = self.order["ref_rpm"], 1.0
         if self.stretch > 0 and rng.random() < self.p_stretch:
             aug = float(rng.uniform(1 - self.stretch, 1 + self.stretch))
@@ -382,8 +372,8 @@ class TrainSet:
 
 
 class EvalSet:
-    """Danh gia o MOT muc SNR. kind='white' cho val (v5: 'colored'), kind='env' cho test trong mien va HUST.
-    v8: kind 'v8val' / 'p2v' (pool vai tro 'val'), 'p2' (pool vai tro 'test' = Noise15)."""
+    """Danh gia o mot muc SNR. kind: 'white' / 'colored' (val), 'env' (test, HUST),
+    'v8val' / 'p2v' (pool vai tro val), 'p2' (pool vai tro test = Noise15)."""
 
     def __init__(self, store: Store, idx: np.ndarray, snr, kind: str, base_seed: int = 42, pool=None):
         if kind == "env" and store.bank is None and snr != "clean":
@@ -397,7 +387,7 @@ class EvalSet:
         self.uid = store.m["uid"].values
         self.labels = store.m["label_id"].values
         self.order = getattr(store, "order", None)
-        if self.order is not None:                     # v9b: he so keo gian co dinh theo dong (khong tang cuong)
+        if self.order is not None:                     # he so co dinh theo dong, khong tang cuong
             self.f = order_factor(store.m["rpm"].values[self.idx], self.order["ref_rpm"]) if len(self.idx) else np.array([])
 
     def __len__(self) -> int:

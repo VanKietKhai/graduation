@@ -1,27 +1,18 @@
-"""chia_nhieu.py - v8 (ke hoach nhieu da dang, 2026-12-14): chia kho nhieu (noise_bank.npz, 130 file) theo VAI TRO.
+"""Chia kho nhieu (noise_bank.npz, 130 file) theo vai tro train / val / test cho v8.
 
-  1) Liet ke - CHI DOC, chay truoc de xac nhan bo Noise15:
-       python chia_nhieu.py --store <store_v41> --liet-ke --out noise_v8
-     In danh sach file tung bo (do dai, ty le doan im lang, SHA noi dung), KIEM TRA TRUNG NOI DUNG giua Noise15 va
-     cac bo khac (ke ca khi file duoc luu o tan so lay mau khac), va ban chia SE duoc chot. Ghi noise_v8/noise_liet_ke.csv
-     + noise_v8/noise_trung.csv. Khong ghi gi vao store.
-  2) Chot ban chia (1 lan):
-       python chia_nhieu.py --store <store_v41> --chia --out noise_v8
-     -> noise_v8/noise_split.json (co SHA256). File da co thi CHI doi chieu, khong ghi de.
-  3) Kiem tra lai bat ky luc nao:
-       python chia_nhieu.py --store <store_v41> --kiem-tra --out noise_v8
+  python chia_nhieu.py --store <store_v41> --liet-ke --out noise_v8    # chi doc: liet ke file, tim file trung noi dung
+  python chia_nhieu.py --store <store_v41> --chia --out noise_v8       # ghi noise_split.json (da co thi chi doi chieu)
+  python chia_nhieu.py --store <store_v41> --kiem-tra --out noise_v8   # kiem tra lai ban chia
 
-Quy tac chia (chot truoc, ke hoach v8):
-  test  = CA BO Noise15 (giao thuc 2). Khong bao gio vao train/val.
-  loai  = file cua bo khac TRUNG NOI DUNG voi 1 file Noise15 (kiem tra bang tuong quan, khong chi bang ten/SHA:
-          vd Noise15 n101 = NOISEX white, n102 = NOISEX babble, luu o 16 kHz) -> khong dung o train LAN val;
-          va ban sao Y HET (cung SHA mau) trong bo khac: giu 1 ban (ten nho nhat), bo ban con lai (vd Nonspeech n9 = n7).
-  val   = ~15% file moi bo con lai (NOISEX-92, Nonspeech), thu tu theo hash(seed 2026 | ten file), toi thieu 1 file.
+Quy tac chia:
+  test  = toan bo Noise15, khong bao gio vao train/val.
+  loai  = file bo khac trung noi dung voi Noise15 (kiem tra bang tuong quan, ke ca khi luu o Fs khac,
+          vd Noise15 n101 = NOISEX white luu o 16 kHz); ban sao y het trong bo khac chi giu 1 ban.
+  val   = ~15% file moi bo con lai (NOISEX-92, Nonspeech), thu tu theo hash(seed | ten file), it nhat 1 file.
   train = phan con lai.
-  Assert: 3 vai tro roi nhau ve TEN va ve SHA noi dung; moi file co dung 1 vai tro (hoac bi loai); fs = 12 kHz.
+3 vai tro roi nhau ca ve ten lan SHA noi dung.
 
-train.py (--recipe v8) goi ensure_pools(): tao noise_train.npy / noise_val.npy (memmap) tu noise_bank.npz, chi chua file
-cua dung vai tro, kiem tra SHA tung file. Kho test KHONG bao gio duoc tao thanh file .npy, khong mo trong vong train/val.
+train.py goi ensure_pools() de tao noise_train.npy / noise_val.npy (memmap). Kho test khong duoc tao thanh .npy.
 """
 from __future__ import annotations
 
@@ -44,13 +35,13 @@ SEED = 2026
 VAL_FRAC = 0.15
 SPLIT_FILE = "noise_split.json"
 
-# ---- kiem tra trung noi dung (chot truoc; hieu chinh tren ban cong khai cua kho nhieu, 2026-12-14)
+# ---- kiem tra trung noi dung
 DEC = 4                        # 12 kHz -> 3 kHz (noi dung trung van con o tan thap, bot troi do lech toc do)
 PRE = 0.97                     # nhan manh tan cao (lam phang pho 1/f) truoc khi tuong quan
 L1, K1 = 1024, 3               # buoc 1 (sang loc): doan 0,34 s, 3 doan / file
 S1 = 0.5                       # buoc 1: NCC >= S1 -> dua sang buoc 2
 L2, K2 = 2048, 4               # buoc 2 (xac nhan): doan 0,68 s, 4 doan
-S2 = 0.75                      # TRUNG neu trung vi NCC buoc 2 >= S2 HOAC tuong quan toan file (da can lech) >= S2
+S2 = 0.75                      # trung neu trung vi NCC buoc 2 >= S2 hoac tuong quan toan file >= S2
 # Noise15 (.raw, khong co header) duoc doc nhu 20 kHz. Neu Fs that khac, noi dung bi co gian -> thu cac Fs nay.
 FS_THU = (8000, 11025, 16000, 19980, 20000, 22050, 32000, 44100, 48000)
 NFFT = 1 << 15
@@ -207,8 +198,7 @@ def split_sha(sp: dict) -> str:
 
 
 def chia(tab: pd.DataFrame, loai: dict[str, str], seed: int = SEED, val_frac: float = VAL_FRAC) -> dict:
-    """loai: {ten file bo khac: ly do} (trung noi dung voi Noise15). Them: ban sao y het (cung SHA) trong bo khac ->
-    giu 1 file (ten nho nhat), cac ban con lai bi loai (tranh 2 ban cung noi dung o 2 vai tro / nhan doi trong so)."""
+    """{ten file bi loai: ly do}: trung noi dung voi Noise15, hoac la ban sao y het cua file khac (giu ten nho nhat)."""
     names = tab.ten.tolist()
     assert len(set(names)) == len(names), "ten file nhieu bi trung"
     sets = sorted(set(tab.bo))
@@ -304,10 +294,10 @@ def ensure_pools(bank: NoiseBank | None, sp: dict, cache_dir, roles=("train", "v
     return out
 
 
-# ---------------------------------------------------------------- kho gia lap (CHI dung cho selftest)
+# ---------------------------------------------------------------- kho gia lap cho selftest
 def kho_gia_lap(npz, seed: int = 7) -> dict:
-    """noise_bank.npz gia lap cho selftest: noisex92 4 file (white.wav = CUNG noi dung voi noise15 n101 nhung n101 luu
-    16 kHz va bi doc nhu 20 kHz), noise15 3 file, nonspeech 6 file (n5 = ban sao y het n4). Ten dung dau \\ nhu tren Windows."""
+    """noise_bank.npz gia lap cho selftest: noisex92 4 file (white.wav trung noi dung voi noise15 n101 luu o 16 kHz),
+    noise15 3 file, nonspeech 6 file (n6 la ban sao cua n4). Ten dung dau \\ nhu tren Windows."""
     rng = np.random.default_rng(seed)
 
     def mau(n, beta):

@@ -1,4 +1,4 @@
-"""preview_batch.py - nhin tan mat batch train da can bang (khong train gi ca).
+"""Xem truc tiep batch train da can bang (khong train gi ca).
 
 In ra ty le lop va bo du lieu cua vai batch, roi luu:
   <out>/ty_le_batch.png      cot chong: moi lop gom bao nhieu cua so tu bo nao (cong don cac batch)

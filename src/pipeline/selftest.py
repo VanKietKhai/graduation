@@ -1,4 +1,4 @@
-"""selftest.py - kiem tra cwt_core.py, noise.py, build_store.py tren du lieu GIA LAP (khong can du lieu that).
+"""Kiem tra cwt_core.py, noise.py, build_store.py, dataset.py tren du lieu gia lap.
 
 Chay:  python selftest.py            (CPU, khoang 1 phut)
        python selftest.py --cuda     (them kiem tra GPU cho ra cung ket qua voi CPU)
@@ -315,7 +315,7 @@ def t_dataset() -> None:
     check("EvalSet val nhieu mau: co dinh, chay lai trung", np.array_equal(ev5[1][0], D.EvalSet(st, sp["val"], 0, "colored")[1][0]))
 
 
-# ham v5 KHONG duoc doi boi v8: SHA256 (16 ky tu dau) cua ma nguon, tinh tu ban truoc v8 (backup_truoc_v8)
+# cac ham nhieu cu phai giu nguyen ma nguon: SHA256 (16 ky tu dau) tinh tu ban truoc v8
 V5_SRC_SHA = {"colored_noise": "1cd5500372e4c264", "add_noise": "482cee533abdf99e", "eval_window": "7016692d2cb27e35",
               "fixed_rng": "42be12ce83dc4d64", "NoiseBank": "e49075253cde5fc6", "load_noise_file": "0a89572df9e1102c",
               "build_noise_bank": "8a3dafdfbdb33a6a"}
@@ -538,7 +538,7 @@ def t_v9b() -> None:
         ac = np.correlate(env - env.mean(), env - env.mean(), "full")[len(env) - 1:]
         lo = 60
         return lo + int(np.argmax(ac[lo:900]))
-    want = fs * 60.0 / (order * 900.0)                   # chu ky sau chuan hoa: 224 mau, KHONG phu thuoc rpm
+    want = fs * 60.0 / (order * 900.0)                   # 224 mau, khong phu thuoc rpm
     lags_raw, lags_ord = {}, {}
     for nm, i in (("1500", 2), ("1800", 8), ("2190", 14)):
         lags_raw[nm] = lag(np.asarray(st.w[i], float))
@@ -607,7 +607,7 @@ class _FakePool:
 
 
 def t_tf() -> None:
-    """Ablation bieu dien (22/12/2026): mexh / cmor khop pywt.cwt, STFT dung dai tan, 'morl' qua make_tf = MorletCWT."""
+    """Ablation bieu dien: mexh / cmor khop pywt.cwt, STFT dung dai tan, 'morl' qua make_tf = MorletCWT."""
     import torch
     print("10. Ablation bieu dien (make_tf)")
     rng = np.random.default_rng(11)

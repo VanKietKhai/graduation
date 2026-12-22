@@ -1,12 +1,11 @@
-"""cwt_core.py - chuoi tien xu ly DUNG CHUNG cho moi tap (train, val, test, HUST), ke hoach v4.1.
+"""Chuoi tien xu ly dung chung cho moi tap (train, val, test, HUST).
 
-Thu tu (muc 4.1 v4.1):
-  resample 12 kHz -> cua so 2048/1024 -> tron nhieu THEO TUNG CUA SO dung SNR -> z-score tung cua so
-  -> CWT Morlet 128 scale log 50-5400 Hz -> log(1+|W|) -> cat p1-p99 TREN TUNG ANH -> [0,1] -> jet -> 224x224
+  resample 12 kHz -> cua so 2048/1024 -> tron nhieu theo tung cua so -> z-score tung cua so
+  -> CWT Morlet 128 scale log 50-5400 Hz -> log(1+|W|) -> cat p1-p99 tren tung anh -> [0,1] -> jet -> 224x224
 
-Mot ham CWT duy nhat: MorletCWT (PyTorch, chay CPU hoac GPU). No tai tao dung thuat toan cua pywt.cwt
-(wavelet 'morl', tich phan wavelet precision=12 nhu mac dinh cua pywt.cwt, -sqrt(scale) * diff(conv)), nen anh train (tinh on-the-fly)
-va anh val/test/HUST giong nhau. selftest.py so sanh voi pywt.cwt.
+MorletCWT (PyTorch, CPU hoac GPU) tai tao dung thuat toan cua pywt.cwt voi wavelet 'morl'
+(precision=12, -sqrt(scale) * diff(conv)), nen anh train tinh on-the-fly va anh val/test giong nhau.
+selftest.py so sanh voi pywt.cwt.
 """
 from __future__ import annotations
 
@@ -47,7 +46,7 @@ def frame(x: np.ndarray, win: int = WIN, hop: int = HOP) -> np.ndarray:
 
 
 def mix_snr(w: np.ndarray, noise: np.ndarray, snr_db: float) -> np.ndarray:
-    """Tron nhieu vao MOT cua so dung SNR (tinh cong suat tren chinh cua so do, sau khi bo DC).
+    """Tron nhieu vao mot cua so theo SNR (cong suat tinh tren chinh cua so, sau khi bo DC).
     SNR = 10 log10(Ps / Pn')  =>  k = sqrt(Ps / (Pn * 10^(SNR/10)))."""
     s = np.asarray(w, dtype=np.float64)
     n = np.asarray(noise, dtype=np.float64)
@@ -66,10 +65,9 @@ def zscore(w: np.ndarray) -> np.ndarray:
 
 
 def time_stretch(x: np.ndarray, s: float, rpm: float | None = None):
-    """Co gian toc do he so s (s > 1: tan so tang). Lam bang resample (doi ca toc do lan tan so); KHONG phai
-    phase vocoder. Tra ve (x_moi, rpm_moi = rpm * s).
-    Voi s > 1: loc thong thap Butterworth bac 8 (2 chieu) tai 0.95 * 6000 / s Hz TRUOC khi resample, vi bo loc
-    san co cua resample_poly co dai chuyen tiep rong, de lot thanh phan vuot Nyquist 6 kHz (selftest do duoc)."""
+    """Co gian toc do he so s (s > 1: tan so tang) bang resample. Tra ve (x_moi, rpm * s).
+    Voi s > 1 loc thong thap Butterworth bac 8 tai 0.95 * 6000 / s Hz truoc, vi bo loc cua resample_poly
+    co dai chuyen tiep rong, de lot thanh phan vuot Nyquist."""
     x = np.asarray(x, dtype=np.float64)
     if s > 1:
         from scipy.signal import butter, sosfiltfilt
@@ -84,14 +82,13 @@ def cwt_frequencies() -> np.ndarray:
 
 
 def cwt_scales(wavelet: str = WAVELET) -> np.ndarray:
-    """Thang do cho 128 tan so 50-5400 Hz. wavelet khac 'morl' (ablation) -> thang do theo tan so trung tam cua wavelet do,
-    nen moi bieu dien co CUNG truc tan so."""
+    """Thang do cho 128 tan so 50-5400 Hz, tinh theo tan so trung tam cua wavelet nen moi wavelet cung truc tan so."""
     import pywt
     return pywt.frequency2scale(wavelet, cwt_frequencies() / FS)
 
 
 # ---------------------------------------------------------------- CWT dung chung (torch)
-CWT_PRECISION = 12   # CO DINH trong pipeline, khong phu thuoc phien ban pywt (pywt cu dung 10, pywt >= 1.5 dung 12)
+CWT_PRECISION = 12   # co dinh, vi pywt cu dung 10 con pywt >= 1.5 dung 12
 
 
 def _morl_int_psi(precision: int = CWT_PRECISION):
@@ -188,21 +185,19 @@ def coef_to_image(coef, size: int = IMG):
 
 
 def windows_to_images(w, cwt: MorletCWT, already_normalized: bool = False):
-    """Lo cua so 1D (da tron nhieu neu can) -> anh [B,3,224,224]. Buoc z-score lam o day neu chua lam.
-    cwt: MorletCWT (mac dinh) hoac bat ky bien doi nao tu make_tf (ablation bieu dien)."""
+    """Lo cua so 1D -> anh [B,3,224,224]. z-score o day neu chua lam. cwt: MorletCWT hoac ket qua cua make_tf."""
     import torch
     x = torch.as_tensor(np.asarray(w) if not isinstance(w, torch.Tensor) else w, dtype=cwt.dtype, device=_tf_device(cwt))
     if not already_normalized:
         x = (x - x.mean(dim=-1, keepdim=True)) / (x.std(dim=-1, unbiased=False, keepdim=True) + 1e-8)
-    if getattr(cwt, "raw", False):                 # CNN 1D (ablation T4): khong tao anh, tra cua so [B,1,2048]
+    if getattr(cwt, "raw", False):                 # CNN 1D: khong tao anh
         return x[:, None, :]
     return coef_to_image(cwt(x))
 
 
-# ---------------------------------------------------------------- ablation bieu dien (sau HUST, chi bao cao)
-# Ke hoach 22/12/2026: chi thay buoc "cua so -> he so thoi gian-tan so"; log1p, cat p1-p99, jet, 224x224 giu nguyen
-# (coef_to_image). Mac dinh 'morl' = MorletCWT o tren, KHONG doi mot byte nao.
-TF_NAMES = ("morl", "mexh", "cmor", "stft", "raw")      # raw = cua so 1D cho CNN 1D (khong tao anh)
+# ---------------------------------------------------------------- ablation bieu dien
+# Chi thay buoc cua so -> he so thoi gian-tan so; coef_to_image giu nguyen.
+TF_NAMES = ("morl", "mexh", "cmor", "stft", "raw")      # raw: cua so 1D cho CNN 1D
 CMOR = "cmor1.5-1.0"                     # Morlet phuc: bang thong 1.5, tan so trung tam 1.0
 STFT_NFFT, STFT_HOP = 256, 16            # cua so Hann 256 mau (~21 ms), buoc 16 mau
 
@@ -213,10 +208,8 @@ def _tf_device(tf):
 
 
 class WaveletCWT(MorletCWT):
-    """CWT theo lo cho wavelet bat ky cua pywt ('mexh', 'cmor1.5-1.0', ...), cung thuat toan voi MorletCWT/pywt.cwt
-    (tich phan wavelet, -sqrt(scale) * diff(conv)), cung 128 tan so 50-5400 Hz.
-    Wavelet phuc: pywt lien hop int_psi; o day chay 2 bo loc thuc (phan thuc, phan ao) roi tra ve |W| (do lon),
-    vi coef_to_image chi dung |W|. Bo nho dinh bang MorletCWT (2 luot tuan tu)."""
+    """CWT theo lo cho wavelet bat ky cua pywt ('mexh', 'cmor1.5-1.0', ...), cung thuat toan va truc tan so voi MorletCWT.
+    Wavelet phuc chay 2 bo loc thuc (phan thuc, phan ao) roi tra |W|, vi coef_to_image chi dung do lon."""
 
     def __init__(self, wavelet: str, n: int = WIN, device="cpu", dtype=None, precision: int = CWT_PRECISION):
         import pywt
@@ -281,8 +274,8 @@ class WaveletCWT(MorletCWT):
 
 
 class STFTTF:
-    """STFT: cua so Hann STFT_NFFT mau, buoc STFT_HOP, |X| tai cac bin 50-5400 Hz (truc tan TUYEN TINH),
-    hang 0 = tan so cao nhat (giong CWT). x [B, 2048] -> [B, so bin, so khung]; coef_to_image resize ve 224x224."""
+    """STFT cua so Hann STFT_NFFT mau, buoc STFT_HOP, |X| tai cac bin 50-5400 Hz (truc tan tuyen tinh),
+    hang 0 = tan so cao nhat. x [B, 2048] -> [B, so bin, so khung]."""
 
     def __init__(self, n: int = WIN, device="cpu", dtype=None, nfft: int = STFT_NFFT, hop: int = STFT_HOP):
         import torch
@@ -312,7 +305,7 @@ class STFTTF:
 
 
 class RawTF:
-    """CNN 1D (ablation T4): khong bien doi thoi gian-tan so; windows_to_images tra cua so z-score [B, 1, 2048]."""
+    """Dung cho CNN 1D: windows_to_images tra thang cua so z-score [B, 1, 2048]."""
     raw = True
 
     def __init__(self, device="cpu", dtype=None):
@@ -330,7 +323,7 @@ class RawTF:
 
 
 def make_tf(name: str = WAVELET, device="cpu", dtype=None):
-    """Bien doi cua so -> he so thoi gian-tan so theo ten ('morl' mac dinh = MorletCWT y nguyen)."""
+    """Tao bien doi thoi gian-tan so theo ten (mac dinh 'morl' = MorletCWT)."""
     if name == "morl":
         return MorletCWT(device=device, dtype=dtype)
     if name == "mexh":
