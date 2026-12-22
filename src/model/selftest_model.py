@@ -1576,7 +1576,11 @@ def t_tf(tmp: Path, store: Path, split: str) -> None:
         mm = a_.merge(b_, on=["uid", "snr"], suffixes=("", "_b"))
         return float(np.abs(mm[pc].values - mm[[c + "_b" for c in pc]].values).max()) if len(mm) == len(a_) else 1.0
     e1 = lech(p0, p1)
-    check("evaluate.py dung lai bieu dien STFT tu config: xac suat trung lan cham trong train (cung lo 64)", e1 < 1e-4, f"(lech {e1:.1e})")
+    # CPU fp32: lech ~0. GPU: train va evaluate deu chay AMP fp16 + cudnn.benchmark (thuat toan chon lai moi lan goi)
+    # -> lech so hoc ~1e-3..1e-2, cung muc da do o goi demo (GPU fp16 so voi CPU 1,45e-2). Nguong theo thiet bi.
+    tol = 2e-2 if torch.cuda.is_available() else 1e-4
+    check(f"evaluate.py dung lai bieu dien STFT tu config: xac suat trung lan cham trong train (cung lo 64, nguong {tol:g})",
+          e1 < tol, f"(lech {e1:.1e})")
     c2 = json.loads((cp / "config.json").read_text()); c2["bieu_dien"] = "morl"
     (cp / "config.json").write_text(json.dumps(c2))
     for f in ("preds_test_p2.csv.gz", "metrics_test_p2.json"):
@@ -1584,7 +1588,7 @@ def t_tf(tmp: Path, store: Path, split: str) -> None:
     E.main(["--store", str(store), "--run", str(cp), "--workers", "0", "--batch", "64", "--noise", "noise15", "--noise-split", split])
     p2 = pd.read_csv(cp / "preds_test_p2.csv.gz", dtype={"snr": str})
     e2 = lech(p0, p2)
-    check("doi bieu_dien trong config -> xac suat doi han (evaluate thuc su doc config)", e2 > 100 * max(e1, 1e-6), f"(lech {e2:.1e})")
+    check("doi bieu_dien trong config -> xac suat doi han (evaluate thuc su doc config)", e2 > max(10 * e1, 3 * tol), f"(lech {e2:.1e}, lech cung config {e1:.1e})")
 
     # T4: CNN 1D tren cua so z-score + 53 dac trung
     a1d = train.get_args(base + ["--backbone", "cnn1d", "--cbam", "off", "--pretrained", "off"])
@@ -1617,7 +1621,7 @@ def t_tf(tmp: Path, store: Path, split: str) -> None:
     q1 = pd.read_csv(cp1 / "preds_test_p2.csv.gz", dtype={"snr": str})
     check("train cnn1d: ten _r0_thu, config bieu_dien raw; evaluate.py tai tao dung du doan",
           o1.name == "cnn1d_cbam0_pre0_bal0_hyb1_v8_r0_thu" and c1d["bieu_dien"] == "raw"
-          and lech(q0, q1) < 1e-4, o1.name)
+          and lech(q0, q1) < tol, f"{o1.name} (lech {lech(q0, q1):.1e})")
 
     # ablation_tf.py: du lieu gia lap 5 vong, uoc luong diem = cach tinh chinh thuc, KTC ghep cap
     rng = np.random.default_rng(3)
