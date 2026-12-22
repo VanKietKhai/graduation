@@ -1,4 +1,4 @@
-"""test_nhanh.py - kiem tra nhanh (< 2 phut CPU) cho nhung diem hoi dong hay hoi. Khong can store hay kho nhieu that:
+"""Kiem tra nhanh (< 2 phut CPU) cac diem quan trong cua pipeline. Khong can store hay kho nhieu that:
 chi dung files_folds.csv (da khoa SHA256 trong repo) va tin hieu gia lap.
 
   pytest tests -m "not cham"

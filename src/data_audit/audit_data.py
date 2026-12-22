@@ -1,10 +1,10 @@
 """
 audit_data.py - Kiểm kê toàn bộ dữ liệu gốc của đồ án AIP491 (CWRU, MFPT, PU, Ottawa, HUST).
 
-CHỈ ĐỌC: script không sửa, không ghi đè, không xóa bất kỳ file dữ liệu gốc nào.
+Chỉ đọc: không sửa, không ghi đè, không xóa file dữ liệu gốc nào.
 Mọi kết quả được ghi vào thư mục --out (mặc định: ./audit_out).
 
-Chạy trên Windows (mặc định dùng đúng đường dẫn trên máy của bạn):
+Chạy với đường dẫn mặc định:
     python audit_data.py
 Hoặc chỉ định đường dẫn:
     python audit_data.py --cwru "D:\\...\\Source_CWRU" --hust "D:\\...\\HUST bearing dataset"
@@ -39,7 +39,7 @@ WINDOW = 2048
 HOP = 1024
 CLASSES = ("normal", "outer", "inner", "ball")
 
-# Đường dẫn mặc định trên máy Windows của bạn
+# Đường dẫn mặc định
 RAW_ROOT = r"C:\FPT\AIP491\Bearing_Fault_Diagnosis_Project\raw_data"
 DEFAULT_PATHS = {
     "cwru": RAW_ROOT + r"\Source_CWRU",
@@ -61,7 +61,7 @@ EXPECTED_FS = {
 
 # CWRU
 CWRU_FS = 12_000
-CWRU_NORMAL_FS = 48_000      # '<rpm>_Normal.npz' của bản NumPy CWRU là 48 kHz (đã kiểm 30/10/2026)
+CWRU_NORMAL_FS = 48_000      # '<rpm>_Normal.npz' của bản NumPy CWRU là 48 kHz
 
 # PU: 29 vòng bi dùng được (bỏ lỗi kép KB23/KB24/KB27). K0xx normal, KAxx outer, KIxx inner.
 PU_FS = 64_000

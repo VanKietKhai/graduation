@@ -1,16 +1,13 @@
-"""thong_so_ottawa.py - CHI DOC: tim thong so vong bi (hinh hoc) cua bo Ottawa UORED-VAFCLS de tinh tan so loi (v7).
+"""Tim thong so hinh hoc vong bi cua bo Ottawa UORED-VAFCLS de tinh tan so loi. Chi doc.
 
   python thong_so_ottawa.py
   python thong_so_ottawa.py --ottawa "D:\\duong\\dan\\khac"
 
-Viec script lam (khong sua, khong ghi gi vao thu muc du lieu):
-  1. Dem file theo duoi; liet ke moi file KHONG phai .mat (README, PDF, Word, Excel, txt...).
-  2. Doc chu trong cac file do (txt/md/csv/json; docx/xlsx bang zipfile; pdf neu co pypdf hoac PyPDF2)
+  1. Dem file theo duoi, liet ke moi file khong phai .mat (README, PDF, Word, Excel, txt...).
+  2. Doc chu trong cac file do (txt/md/csv/json, docx/xlsx qua zipfile, pdf neu co pypdf/PyPDF2)
      va in cac dong co tu khoa vong bi (bearing, 6203, NSK, SKF, ball, pitch, BPFO, ...).
-  3. Mo 2 file .mat: in ten bien, kich thuoc, thong ke tung cot (de biet cot nao la rung, cot nao la toc do),
-     va moi bien dang chu (co the chua mo ta).
-Ket qua in ra man hinh va ghi vao ottawa_thong_so.txt (thu muc hien tai). Gui file txt nay cho Claude.
-Khong dung scikit-learn / pandas.
+  3. Mo 2 file .mat: in ten bien, kich thuoc, thong ke tung cot va cac bien dang chu.
+Ket qua in ra man hinh va ghi vao ottawa_thong_so.txt (thu muc hien tai).
 """
 from __future__ import annotations
 
@@ -114,7 +111,7 @@ def main() -> None:
     for p in (pick or mats[:2]):
         show_mat(p)
     Path("ottawa_thong_so.txt").write_text("\n".join(OUT), encoding="utf-8")
-    say("\nDa ghi ottawa_thong_so.txt - gui file nay cho Claude.")
+    say("\nDa ghi ottawa_thong_so.txt.")
 
 
 if __name__ == "__main__":

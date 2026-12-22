@@ -1,4 +1,4 @@
-"""test_selftests.py - goi 3 bo selftest san co (khong sua chung). Danh dau `cham`: bo qua bang  pytest -m "not cham".
+"""Goi 3 bo selftest san co. Danh dau `cham`: bo qua bang  pytest -m "not cham".
 
   pytest tests -m cham        # ~1 phut (pipeline) + 30-50 phut (model) + ~15 phut (demo, can moi truong aip491_demo)
 """

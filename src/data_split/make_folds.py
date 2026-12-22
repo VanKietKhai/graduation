@@ -1,6 +1,6 @@
-"""make_folds.py - chia 5 fold theo VONG BI cho 4 bo train (CWRU, MFPT, PU, Ottawa). HUST khong chia.
+"""Chia 5 fold theo vong bi cho 4 bo train (CWRU, MFPT, PU, Ottawa). HUST khong chia.
 
-Dau vao : audit_files.csv (do audit_data.py tao). Chi doc CSV, KHONG doc du lieu tho.
+Dau vao : audit_files.csv (do audit_data.py tao). Chi doc CSV, khong doc du lieu tho.
 Dau ra  : <out>/groups_folds.csv   moi nhom vong bi -> fold
           <out>/files_folds.csv    moi file -> nhom -> fold (de buoc tao anh CWT dung lai)
           <out>/rounds.csv         5 vong: train 3 fold, val 1 fold, test 1 fold
@@ -8,9 +8,9 @@ Dau ra  : <out>/groups_folds.csv   moi nhom vong bi -> fold
 
 Quy tac gom nhom (moi nhom nam tron trong 1 fold):
   CWRU  : bearing_id da bo rpm (B_14 o 4 muc tai = 1 vong bi). Normal = 1 nhom.
-  MFPT  : (A) gom theo thu muc 1-4 (--mfpt-group folder, mac dinh) hoac theo file (--mfpt-group file).
+  MFPT  : gom theo thu muc 1-4 (--mfpt-group folder, mac dinh) hoac theo file (--mfpt-group file).
   PU    : ma vong bi (K001, KA04, ...).
-  Ottawa: so vong bi; H_x_0 + I/O/B_x_1,2 la CUNG vong bi -> cung nhom. (B) bo O_7_2 (--keep-o72 de giu).
+  Ottawa: so vong bi; H_x_0 + I/O/B_x_1,2 la cung vong bi nen cung nhom. Bo O_7_2 (--keep-o72 de giu).
 
 Thuat toan: chia tang (stratified) theo (bo du lieu, lop loi chinh, loai hu hong PU) bang cach xoay vong,
 roi thu --n-trials lan ngau nhien (seed co dinh) va giu cach chia co do lech so cua so moi lop giua cac fold nho nhat,

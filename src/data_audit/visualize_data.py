@@ -1,7 +1,7 @@
 """
 visualize_data.py - Vẽ hình trực quan cho cả 5 bộ dữ liệu AIP491 (CWRU, MFPT, PU, Ottawa, HUST).
 
-CHỈ ĐỌC dữ liệu gốc. Dùng chung luật đọc file / gán nhãn với audit_data.py (đặt 2 file cùng thư mục).
+Chỉ đọc dữ liệu gốc. Dùng chung luật đọc file / gán nhãn với audit_data.py (đặt 2 file cùng thư mục).
 
 Chạy trên Windows (đường dẫn mặc định giống audit_data.py):
     python visualize_data.py
@@ -13,14 +13,14 @@ Tùy chọn:
     --n-mau 3                               số ảnh mẫu cho mỗi slide (bộ x lớp)
     --skip pu                               bỏ qua bộ nào đó
 
-Hình xuất ra: MỖI HÌNH MỘT FILE PNG (150 dpi), trục nào cũng ghi tên và đơn vị.
+Mỗi hình một file PNG (150 dpi), trục nào cũng ghi tên và đơn vị.
 Mặc định vẽ 2 bản: viz_out/vi/ (tiếng Việt) và viz_out/en/ (tiếng Anh). Chỉ 1 bản: --lang vi hoặc --lang en.
     01_tong_quan/ (en: 01_overview/)            4 hình tổng quan từ audit_files.csv
     02_dang_song/ (en: 02_waveform/)            <bộ>_<lớp>.png: 1 cửa sổ 2048 mẫu (12 kHz, đã chuẩn hóa)
     03_pho_bao/   (en: 03_envelope_spectrum/)   <bộ>_<lớp>.png: phổ bao 0-400 Hz + vạch BPFO / BPFI / BSF
     04_cwt/                                     <bộ>_<lớp>.png: ảnh CWT (Morlet, 128 scale log 50-5400 Hz, jet, 224x224)
     05_chuan_hoa/ (en: 05_normalisation/)       biên độ trước/sau chuẩn hóa
-    06_anh_mau_slide/ (en: 06_sample_slides/)   <bộ>_<lớp>.png: KHỔ SLIDE 16:9, --n-mau ảnh (mặc định 3) dạng sóng + CWT
+    06_anh_mau_slide/ (en: 06_sample_slides/)   <bộ>_<lớp>.png: khổ slide 16:9, --n-mau ảnh (mặc định 3) dạng sóng + CWT
     anh_cwt_goc_raw_cwt/<bộ>/<lớp>/             ảnh CWT 224x224 gốc, đúng file mô hình nhận vào (không có chữ)
     mau_da_chon.csv                             file nào đã được chọn làm mẫu
 
@@ -70,7 +70,7 @@ GEOMETRY = {
     "ottawa": (8, 6.77, 28.5),      # Sehri et al. 2023, Table 2 (external_datasets.json v3)
 }
 HUST_GEOMETRY = {"4": (8, 7.6, 33.5), "5": (9, 7.8, 38.5), "6": (9, 9.0, 46.0),
-                 "7": (9, 11.0, 53.5), "8": (9, 12.0, 60.0)}   # D = (ID+OD)/2 là ƯỚC TÍNH (ghi rõ trong báo cáo)
+                 "7": (9, 11.0, 53.5), "8": (9, 12.0, 60.0)}   # D = (ID+OD)/2 là ước tính
 
 # Màu (bảng màu đã kiểm tra mù màu)
 C_DS = {"cwru": "#257de0", "mfpt": "#f47230", "pu": "#00b894", "ottawa": "#f2a600", "hust": "#6a4ce2"}
@@ -168,7 +168,7 @@ def pick_samples(roots: dict, seed: int) -> dict:
 
 
 def pick_gallery(roots: dict, n: int, seed: int) -> dict:
-    """Mỗi (bộ, lớp): chọn n file, ưu tiên VÒNG BI KHÁC NHAU (để thấy độ đa dạng); thiếu vòng bi thì lấy thêm
+    """Mỗi (bộ, lớp): chọn n file, ưu tiên vòng bi khác nhau; thiếu vòng bi thì lấy thêm
     bản ghi khác của cùng vòng bi (tải/tốc độ khác). Mỗi file 1 cửa sổ giữa."""
     rng = np.random.default_rng(seed + 1)
     out = {}
@@ -211,7 +211,7 @@ def middle_window(x12: np.ndarray) -> np.ndarray:
 
 
 # ----------------------------------------------------------------------------------------------
-# Hình: MỖI HÌNH MỘT FILE PNG, trục nào cũng có tên và đơn vị. Có 2 ngôn ngữ: vi và en.
+# Hình: mỗi hình một file PNG, có 2 ngôn ngữ vi và en.
 DPI = 150
 LANG = "vi"
 SLIDE = (13.33, 7.5)            # khổ slide 16:9 (inch)

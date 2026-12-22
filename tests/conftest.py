@@ -1,4 +1,4 @@
-"""conftest.py - dua src/pipeline va src/model vao sys.path cho pytest; dang ky nhan `cham` (bo kiem tra dai)."""
+"""Dua src/pipeline va src/model vao sys.path cho pytest; dang ky nhan `cham` (bo kiem tra dai)."""
 from __future__ import annotations
 
 import os
