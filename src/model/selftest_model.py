@@ -1532,6 +1532,103 @@ def t_p3_hust(tmp: Path, split: str, out8: Path) -> None:
     check("ensemble: quy tac da chot bi doi -> tu choi", refused(lambda: GE.main(ge)))
 
 
+def t_tf(tmp: Path, store: Path, split: str) -> None:
+    """Ablation bieu dien (22/12/2026): --bieu-dien mexh/cmor/stft tren cong thuc v8, ten nhom _tf-<ten>, evaluate doc lai
+    dung bieu dien tu config, score_hust tu choi, ablation_tf.py tinh dung uoc luong diem va KTC ghep cap."""
+    print("\n[ablation bieu dien] --bieu-dien, ten nhom, evaluate theo config, ablation_tf.py")
+    import ablation_tf as AT
+    import evaluate as E
+    import train
+    base = ["--store", "x", "--hybrid", "on", "--recipe", "v8", "--noise-split", split, "--seed", "2026", "--round", "2"]
+    names = {t: train.run_name(train.get_args(base + ["--bieu-dien", t])) for t in ("morl", "mexh", "cmor", "stft")}
+    check("ten nhom: morl giu nguyen ten v8, bien the them _tf-<ten>",
+          names == {"morl": "resnet18_cbam1_pre1_bal0_hyb1_v8_r2", "mexh": "resnet18_cbam1_pre1_bal0_hyb1_v8_tf-mexh_r2",
+                    "cmor": "resnet18_cbam1_pre1_bal0_hyb1_v8_tf-cmor_r2", "stft": "resnet18_cbam1_pre1_bal0_hyb1_v8_tf-stft_r2"}, str(names))
+    check("mac dinh --bieu-dien la morl", train.get_args(base).bieu_dien == "morl")
+    bad = 0
+    for args in (["--store", "x", "--round", "0", "--hybrid", "on", "--recipe", "v6", "--bieu-dien", "mexh"],
+                 ["--store", "x", "--round", "0", "--hybrid", "on", "--recipe", "v9", "--bang-tan", "full", "--noise-split", split,
+                  "--bieu-dien", "stft"],
+                 base + ["--bieu-dien", "haar"]):
+        try:
+            train.get_args(args)
+        except SystemExit:
+            bad += 1
+    check("--bieu-dien khac morl ngoai v8 / ten la -> tu choi", bad == 3)
+
+    runs = tmp / "runs_tf"
+    common = ["--store", str(store), "--out", str(runs), "--backbone", "resnet18", "--pretrained", "off",
+              "--samples", "48", "--batch", "16", "--eval-batch", "64", "--workers", "0", "--min-epochs", "1",
+              "--val-snr", "clean,0", "--test-snr", "clean,-5", "--hybrid", "on", "--seed", "2026", "--noise-split", split,
+              "--recipe", "v8", "--round", "0", "--epochs", "1", "--p2v", "off"]
+    out = train.main(common + ["--bieu-dien", "stft"])
+    cfg = json.loads((out / "config.json").read_text())
+    check("train --bieu-dien stft: ten _v8_tf-stft, config ghi bieu_dien, co file giao thuc 2",
+          out.name == "resnet18_cbam1_pre0_bal0_hyb1_v8_tf-stft_r0_thu" and cfg["bieu_dien"] == "stft"
+          and (out / "preds_test_p2.csv.gz").is_file(), out.name)
+    cp = tmp / "tf_eval" / out.name
+    shutil.copytree(out, cp, ignore=shutil.ignore_patterns("preds_test_p2*", "metrics_test_p2*"))
+    E.main(["--store", str(store), "--run", str(cp), "--workers", "0", "--batch", "64", "--noise", "noise15", "--noise-split", split])
+    p0 = pd.read_csv(out / "preds_test_p2.csv.gz", dtype={"snr": str})
+    p1 = pd.read_csv(cp / "preds_test_p2.csv.gz", dtype={"snr": str})
+    pc = [f"p_{c}" for c in C.CLASSES]
+    def lech(a_, b_):                             # train chi cham --test-snr (clean,-5); evaluate cham du 6 SNR
+        mm = a_.merge(b_, on=["uid", "snr"], suffixes=("", "_b"))
+        return float(np.abs(mm[pc].values - mm[[c + "_b" for c in pc]].values).max()) if len(mm) == len(a_) else 1.0
+    e1 = lech(p0, p1)
+    check("evaluate.py dung lai bieu dien STFT tu config: xac suat trung lan cham trong train (cung lo 64)", e1 < 1e-4, f"(lech {e1:.1e})")
+    c2 = json.loads((cp / "config.json").read_text()); c2["bieu_dien"] = "morl"
+    (cp / "config.json").write_text(json.dumps(c2))
+    for f in ("preds_test_p2.csv.gz", "metrics_test_p2.json"):
+        (cp / f).unlink()
+    E.main(["--store", str(store), "--run", str(cp), "--workers", "0", "--batch", "64", "--noise", "noise15", "--noise-split", split])
+    p2 = pd.read_csv(cp / "preds_test_p2.csv.gz", dtype={"snr": str})
+    e2 = lech(p0, p2)
+    check("doi bieu_dien trong config -> xac suat doi han (evaluate thuc su doc config)", e2 > 100 * max(e1, 1e-6), f"(lech {e2:.1e})")
+
+    # ablation_tf.py: du lieu gia lap 5 vong, uoc luong diem = cach tinh chinh thuc, KTC ghep cap
+    rng = np.random.default_rng(3)
+    rows = []
+    for r in range(5):
+        for b in range(8):
+            ds = ("pu", "cwru")[b % 2]
+            lab = b % 4
+            for f in range(2):
+                for k in range(22):
+                    for snr in AT.SNR_ALL:
+                        rows.append((r, f"{ds}/r{r}b{b}f{f}.mat/{k}", snr, ds, f"{ds}:B{r}_{b}", lab))
+    d0 = pd.DataFrame(rows, columns=["round", "uid", "snr", "dataset", "group", "label_id"])
+    good = rng.random(len(d0)) < 0.7
+    d0["pred"] = np.where(good, d0.label_id, (d0.label_id + 1 + rng.integers(0, 3, len(d0))) % 4)
+    for k, c in enumerate(C.CLASSES):
+        d0[f"p_{c}"] = np.where(d0.pred == k, 0.7, 0.1)
+    d0.attrs["noise_sha"] = "x"
+    d1 = d0.copy(); d1.attrs["noise_sha"] = "x"
+    flip = (rng.random(len(d1)) < 0.15) & (d1.pred != d1.label_id)
+    d1.loc[flip, "pred"] = d1.loc[flip, "label_id"]
+    for k, c in enumerate(C.CLASSES):
+        d1[f"p_{c}"] = np.where(d1.pred == k, 0.7, 0.1)
+    T, info = AT.analyse({"morl": d0, "mexh": d1, "stft": d0.copy()}, nboot=200, seed=1)
+    c1 = np.mean([np.mean([engine.macro_f1(g.label_id.values, g.pred.values) for _, g in x.groupby("snr")])
+                  for _, x in d0.groupby("round")])
+    import chi_so_ban_ghi as BG
+    deu = np.mean([BG.run_tables(x)[0].set_index("snr").loc[BG.SNR_CHINH, "acc_deu"].mean() for _, x in d0.groupby("round")])
+    v = T.set_index(["bien_the", "chi_so"])["uoc_luong"]
+    check("ablation_tf: Chi so 1 va ban ghi deu bo (W = 1) trung cach tinh chinh thuc",
+          abs(v[("morl", "chi_so_1")] - c1) < 1e-12 and abs(v[("morl", "ban_ghi_deu_bo")] - deu) < 1e-12,
+          f"{v[('morl', 'chi_so_1')]:.4f}/{c1:.4f} {v[('morl', 'ban_ghi_deu_bo')]:.4f}/{deu:.4f}")
+    t = T.set_index(["bien_the", "chi_so"])
+    check("ablation_tf: bien the tot hon -> Delta > 0, KTC > 0; bien the y het -> Delta = 0, tuong duong",
+          t.loc[("mexh", "chi_so_1"), "delta_vs_T0"] > 0.01 and t.loc[("mexh", "chi_so_1"), "ci_thap"] > 0
+          and t.loc[("mexh", "chi_so_1"), "ket_luan"] == "tot hon" and t.loc[("stft", "chi_so_1"), "delta_vs_T0"] == 0
+          and t.loc[("stft", "ban_ghi_deu_bo"), "ket_luan"] == "tuong duong" and info["n_vong_bi"] == 40)
+    try:
+        AT.analyse({"morl": d0, "mexh": d1.iloc[:-1].copy()}, nboot=10); ok = False
+    except SystemExit:
+        ok = True
+    check("ablation_tf: cua so test khac T0 -> tu choi (khong ghep cap)", ok)
+
+
 def main() -> None:
     tmp = Path(tempfile.mkdtemp(prefix="aip491_model_"))
     try:
@@ -1548,6 +1645,7 @@ def main() -> None:
         t_v6(tmp, tmp / "store")
         t_v7(tmp, tmp / "store")
         v8 = t_v8(tmp)
+        t_tf(tmp, v8[0], v8[1])
         t_v9b(tmp, *v8)
         t_v9a(tmp, *v8)
         t_p3_hust(tmp, v8[1], v8[2])

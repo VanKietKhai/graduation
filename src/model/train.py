@@ -39,6 +39,9 @@ Bat buoc --hybrid on va --noise-split <noise_v8/noise_split.json>. Ten nhom <bac
 ve --ref-rpm (900) truoc CWT va 53 dac trung (nhieu tron tren doan GOC truoc khi keo; tang cuong +-10% nhan vao he so keo;
 nhanh dac trung nhan rpm hieu dung = rpm * he so). --bang-tan full (B1) / cat (B2, loc 2,47 kHz). Ten nhom
 <backbone>_cbam1_pre1_bal0_hyb1_v9_full / _v9_cat. Ghi file giao thuc 2 nhu v8.
+--bieu-dien mexh|cmor|stft (ablation bieu dien, ke hoach 22/12/2026, SAU HUST, chi bao cao): giu y nguyen --recipe v8, chi thay
+buoc cua so -> he so thoi gian-tan so (cwt_core.make_tf). Ten nhom them _tf-<ten> (vd resnet18_cbam1_pre1_bal0_hyb1_v8_tf-mexh).
+Mac dinh morl = khong doi gi (ten nhom, anh trung tung bit).
 Code KHONG doc du lieu HUST trong luc train (chi role = cv). HUST cham rieng bang score_hust.py.
 
 Chon checkpoint: diem val moi epoch = macro-F1 tren val (nhieu trang) trung binh o --val-snr;
@@ -78,6 +81,8 @@ def get_args(argv=None):
     ap.add_argument("--ref-rpm", type=float, default=900.0, help="v9: toc do chuan (vong/phut) de keo gian truoc CWT")
     ap.add_argument("--bang-tan", default=None, choices=["full", "cat"],
                     help="v9: full = giu dai tan sau keo gian (B1); cat = loc thong thap 2,47 kHz (B2)")
+    ap.add_argument("--bieu-dien", default="morl", choices=["morl", "mexh", "cmor", "stft"],
+                    help="ablation bieu dien (chi voi --recipe v8): morl = mac dinh (CWT Morlet), mexh/cmor = CWT wavelet khac, stft")
     ap.add_argument("--p2v", default="on", choices=["on", "off"], help="v8: cham them fold test voi nhieu kho val (bang phu)")
     ap.add_argument("--cbam", default="on", choices=["on", "off"])
     ap.add_argument("--pretrained", default="on", choices=["on", "off"])
@@ -121,6 +126,8 @@ def get_args(argv=None):
             raise SystemExit("--p-env phai trong [0, 1]")
     elif a.p_env != 0.5 or a.noise_split:
         raise SystemExit("--p-env / --noise-split chi dung voi --recipe v8 / v9")
+    if a.bieu_dien != "morl" and a.recipe != "v8":
+        raise SystemExit("--bieu-dien khac morl chi dung voi --recipe v8 (ablation bieu dien tren cong thuc v8)")
     if a.recipe == "v9":
         if a.bang_tan is None:
             raise SystemExit("--recipe v9 can --bang-tan full (B1) hoac cat (B2)")
@@ -195,8 +202,15 @@ def group_base(a) -> str:
         base += f"_v9_{a.bang_tan}" + ("" if ref == 900.0 else f"_ref{int(round(ref))}") + env_suffix(a)
     elif is_v8(a):
         base += "_v8" + env_suffix(a)
+    base += tf_suffix(a)
     sets = train_sets(a)
     return base + ("" if sets == ALL_SETS else "_ds" + "-".join(sets)) + ("_known" if a.protocol == "known" else "")
+
+
+def tf_suffix(a) -> str:
+    """Ablation bieu dien: '' voi morl (mac dinh, giu ten nhom cu), '_tf-<ten>' voi mexh/cmor/stft."""
+    t = getattr(a, "bieu_dien", "morl")
+    return "" if t == "morl" else f"_tf-{t}"
 
 
 def run_name(a) -> str:
@@ -235,7 +249,7 @@ def main(argv=None) -> Path:
     import torch
     import torch.nn as nn
     from torch.utils.data import DataLoader
-    from cwt_core import MorletCWT, windows_to_images
+    from cwt_core import make_tf, windows_to_images
     from dataset import BalancedSampler, Store, TrainSet, pu_cap_mask, repeat_stats
     from models import build_model, count_params
     import evaluate as E
@@ -310,7 +324,9 @@ def main(argv=None) -> Path:
     val_loader = None if no_val else engine.make_loader(
         engine.MultiSNRSet(st_light, val_idx, val_snrs, val_kind, base_seed=a.seed, pool=pools.get("val")),   # v5: val cung hon hop nhieu
         a.eval_batch, a.workers, dev, persistent=True)   # tao 1 lan, dung lai moi epoch
-    cwt = MorletCWT(device=dev)
+    cwt = make_tf(getattr(a, "bieu_dien", "morl"), device=dev)       # morl = MorletCWT y nguyen
+    if getattr(a, "bieu_dien", "morl") != "morl":
+        print(f"  ablation bieu dien: {a.bieu_dien} (sau HUST, chi bao cao)", flush=True)
 
     # ---------------- mo hinh
     model = build_model(a.backbone, a.cbam == "on", a.pretrained == "on", a.dropout, hybrid=hybrid, fault=fault).to(dev)

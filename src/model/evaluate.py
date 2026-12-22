@@ -80,7 +80,7 @@ def main(argv=None) -> dict:
     a = ap.parse_args(argv)
     engine.add_pipeline_path(a.pipeline)
     import torch
-    from cwt_core import MorletCWT
+    from cwt_core import make_tf
     from dataset import Store
     from models import build_model
     import train as T
@@ -115,7 +115,7 @@ def main(argv=None) -> dict:
         kind, st_eval = ("p2" if a.noise == "noise15" else "p2v"), engine.light_store(st)
         print(f"   kho nhieu {role}: {len(pool.names)} file, ban chia {nsp['sha256'][:16]}...", flush=True)
     print(f"== {run.name} | nhieu {a.noise} | {len(idx):,} cua so test", flush=True)
-    d = evaluate_model(model, st_eval, idx, engine.parse_snrs(a.snr), kind, MorletCWT(device=dev), dev, a.batch, a.workers, pool=pool)
+    d = evaluate_model(model, st_eval, idx, engine.parse_snrs(a.snr), kind, make_tf(cfg.get("bieu_dien", "morl"), device=dev), dev, a.batch, a.workers, pool=pool)
     met = save(run, d, suffix)
     if suffix:
         met["kiem_tra_clean"] = check_clean(run, d)

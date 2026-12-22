@@ -159,6 +159,11 @@ def main(argv=None) -> None:
                 if c.get("recipe") in ("v8", "v9") and c.get("noise_split_sha256") != nsha:
                     raise SystemExit(f"{d.name}: train voi ban chia nhieu khac {nsha[:12]}")
         print(f"HUST giao thuc 2: nhieu tu {len(pool.names)} file Noise15, ban chia {nsha[:16]}...")
+    for g, ds in found.items():                           # ablation bieu dien (sau HUST) khong bao gio duoc cham HUST
+        for d in ds:
+            c = json.loads((d / "config.json").read_text(encoding="utf-8"))
+            if c.get("bieu_dien", "morl") != "morl":
+                raise SystemExit(f"{d.name}: lan chay ablation bieu dien ({c['bieu_dien']}) chi de bao cao, khong cham HUST")
     (runs / LOCK).write_text(json.dumps({"started": time.strftime("%Y-%m-%d %H:%M:%S"), "groups": groups,
                                          "test_noise": a.test_noise, "noise_split_sha256": nsha}), encoding="utf-8")
     dev = torch.device("cuda" if torch.cuda.is_available() else "cpu")

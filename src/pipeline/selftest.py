@@ -606,6 +606,48 @@ class _FakePool:
         return rng.standard_normal(n)
 
 
+def t_tf() -> None:
+    """Ablation bieu dien (22/12/2026): mexh / cmor khop pywt.cwt, STFT dung dai tan, 'morl' qua make_tf = MorletCWT."""
+    import torch
+    print("10. Ablation bieu dien (make_tf)")
+    rng = np.random.default_rng(11)
+    X = np.stack([C.zscore(rng.standard_normal(C.WIN)) for _ in range(3)])
+    check("make_tf('morl') la MorletCWT", type(C.make_tf("morl")) is C.MorletCWT)
+    a = C.windows_to_images(X.astype(np.float32), C.make_tf("morl"), already_normalized=True)
+    b = C.windows_to_images(X.astype(np.float32), C.MorletCWT(), already_normalized=True)
+    check("anh 'morl' qua make_tf trung tung bit", bool(torch.equal(a, b)))
+    for name, w in (("mexh", "mexh"), ("cmor", C.CMOR)):
+        import inspect
+        if "precision" in inspect.signature(pywt.cwt).parameters:
+            prec = C.CWT_PRECISION
+            ref = np.stack([pywt.cwt(x, C.cwt_scales(w), w, method="fft", precision=prec)[0] for x in X])
+        else:                              # pywt cu: precision co dinh = 10 ben trong pywt.cwt
+            prec = 10
+            ref = np.stack([pywt.cwt(x, C.cwt_scales(w), w, method="fft")[0] for x in X])
+        ref = np.abs(ref) if np.iscomplexobj(ref) else ref
+        got = C.WaveletCWT(w, dtype=torch.float64, precision=prec)(X).numpy()
+        e = np.abs(got - ref).max() / np.abs(ref).max()
+        check(f"{name} float64 trung pywt", e < 1e-9, f"(sai so {e:.1e})")
+        f = pywt.scale2frequency(w, C.cwt_scales(w)[[0, -1]]) * C.FS
+        check(f"{name} cung dai tan 50-5400 Hz", np.allclose(f, [C.F_MAX, C.F_MIN]))
+        img = C.windows_to_images(X.astype(np.float32), C.make_tf(name), already_normalized=True)
+        check(f"{name} anh 3x224x224 trong [0,1]", tuple(img.shape) == (3, 3, 224, 224) and 0 <= float(img.min()) and float(img.max()) <= 1)
+    s = C.make_tf("stft")
+    z = s(X.astype(np.float32))
+    check("stft dai tan trong 50-5400 Hz, hang 0 = tan cao", s.freqs.min() >= C.F_MIN and s.freqs.max() <= C.F_MAX
+          and s.freqs[0] > s.freqs[-1] and z.shape[1] == s.freqs.size)
+    t = np.arange(C.WIN) / C.FS
+    k = int(np.argmax(C.make_tf("stft")(np.sin(2 * np.pi * 3000 * t)[None].astype(np.float32))[0].mean(-1).numpy()))
+    check("stft: dinh hinh sin 3 kHz dung hang", abs(s.freqs[k] - 3000) <= C.FS / C.STFT_NFFT)
+    img = C.windows_to_images(X.astype(np.float32), s, already_normalized=True)
+    check("stft anh 3x224x224 trong [0,1]", tuple(img.shape) == (3, 3, 224, 224) and 0 <= float(img.min()) and float(img.max()) <= 1)
+    try:
+        C.make_tf("haar"); ok = False
+    except ValueError:
+        ok = True
+    check("ten bieu dien la -> bao loi", ok)
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--cuda", action="store_true")
@@ -624,6 +666,7 @@ def main() -> None:
     t_dataset()
     t_v8()
     t_v9b()
+    t_tf()
     print(f"\nSELFTEST PASS ({len(OK)} kiem tra)")
 
 
