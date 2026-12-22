@@ -23,6 +23,18 @@ Mục tiêu: dùng matrix này để viết related work và quyết định pro
 4. **Protocol bắt buộc:** chia theo source file trước windowing; log seed/config và công bố cả macro-F1, confusion matrix, learning curves.
 5. **Không làm MVP:** attention module, Res2Net, multi-sensor fusion hay Grad-CAM++; chỉ thực hiện khi phần bắt buộc đã hoàn thành.
 
+## Đối chiếu với hệ đã triển khai
+
+Phần "Kết luận thiết kế" ở trên là kế hoạch tuần 1. Khi triển khai, một số điểm đã đổi:
+
+| Kế hoạch | Thực tế (xem `docs/BAO_CAO_KET_QUA.md`) |
+|---|---|
+| Chia theo source file trước windowing | Chia theo **vòng bi** (69 nhóm, 5 fold), chặt hơn vì cùng một vòng bi không nằm ở cả train và test |
+| L03: freeze backbone rồi unfreeze dần | Fine-tune toàn bộ ngay từ đầu với 2 learning rate (1e-4 backbone, 1e-3 CBAM + đầu); so với from-scratch bằng ablation B2 (không pretrained) |
+| Ablation 3 wavelet trước, rồi dùng wavelet tốt nhất | Dùng morl từ đầu; ablation mexh / cmor / STFT / CNN 1D làm sau HUST, chỉ để báo cáo (`src/model/ablation_tf.py`) |
+| Chỉ CWRU, kênh DE | 4 bộ CWRU + MFPT + PU + Ottawa trong miền, HUST làm máy khác |
+| Không attention trong MVP | Có GatedCBAM (cổng γ khởi tạo 0); ablation B1 cho thấy không có tác dụng đo được |
+
 ## Việc đọc sâu còn lại của Khải
 
 - Đọc full text L04, L06, L07, L08 trước để viết Chương 2 và phần protocol.

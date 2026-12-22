@@ -43,7 +43,7 @@ Không đưa lên git: dữ liệu gốc, kho cửa sổ `store_v41/`, kho nhi�
 ```bash
 pytest tests -m "not cham"                      # kiem tra nhanh (25), < 1 phut - xem tests/README.md
 cd src/pipeline && python selftest.py          # SELFTEST PASS (102 kiem tra), ~1 phut
-cd ../model && python selftest_model.py         # SELFTEST MODEL PASS (khoang 270 kiem tra), ~30-50 phut
+cd ../model && python selftest_model.py         # SELFTEST MODEL PASS (274 kiem tra), ~30-50 phut
 cd ../demo && python selftest_demo.py           # SELFTEST DEMO PASS, ~15 phut
 ```
 

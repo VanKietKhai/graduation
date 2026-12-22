@@ -18,7 +18,7 @@ Cập nhật: 18/12/2026. Nhánh code: `aip491-code-v9`. v9 đã thử (không n
 | Train | 3/5 fold vòng bi của CWRU + MFPT + PU + Ottawa | Train CNN và P3 |
 | Val | 1 fold kế tiếp | Dừng sớm, chọn checkpoint, chọn biến thể |
 | Test (trong miền) | 1 fold còn lại = vòng bi chưa từng thấy | Chấm; xoay 5 vòng, mỗi vòng bi test đúng 1 lần (69 vòng bi) |
-| HUST (ngoài miền) | 6206–6208 chấm; 6204/6205 chỉ dùng bản ghi normal làm mốc khỏe | Chấm **một lần** trên bộ cuối cùng (chưa chấm) |
+| HUST (ngoài miền) | 6206–6208 chấm; 6204/6205 chỉ dùng bản ghi normal làm mốc khỏe | Chấm **một lần** trên bộ cuối cùng (đã chấm 18/12/2026, xem mục 9) |
 
 - **Chia theo vòng bi** (69 nhóm, mỗi nhóm nằm ở đúng 1 fold). Danh sách fold đã khóa SHA256 trong `src/pipeline/files_folds.csv`. Kho cửa sổ `manifest.csv` có SHA `ad38e16b…`.
 - **SNR:** sạch, 10, 5, 0, −5, −10 dB. Nhiễu trộn trên từng cửa sổ và cố định theo seed.
@@ -104,7 +104,7 @@ Gộp tốt hơn cả P3 riêng: +.048, KTC .031–.067. Xác suất bản ghi �
 |---|---|---|
 | Cấp 1: vòng bi đã biết, bản ghi mới (v4.2) | Chỉ số 1 .604 / .583 / .570; sạch .98–.99 | Hở .15–.18 so với vòng bi mới, nên lỗi nằm ở vòng bi mới |
 | MLP 56 đặc trưng (sạch) | Accuracy cấp 1 .96, cấp 2 .69 | Mốc so sánh; cùng một khoảng cách theo vòng bi |
-| B1: bỏ CBAM (v5) | +.002 / +.013 / −.008 | CBAM không có tác dụng đo được |
+| B1: bỏ CBAM (v5) | +.002 / +.013 / −.008 | CBAM không có tác dụng đo được. CBAM ở đây là CBAM chuẩn (chú ý kênh + không gian) có cổng γ; không có ràng buộc nào theo chu kỳ quay, nên mục tiêu ban đầu "CBAM tập trung vào chu kỳ 3 vòng quay" chưa được hiện thực |
 | B2: không dùng ImageNet (v5) | +.007 / −.002 / −.018 | Pretrain chỉ có ích cho ConvNeXt |
 | B3: bỏ cân bằng lớp (v5) | +.021 / +.034 / +.020, tăng ở 14/15 vòng | Thành nền của v6 (qua phiên bản mới chốt trước) |
 | B4: chỉ train CWRU, test 3 bộ khác | Chỉ số 1 .17–.18 | Một bộ dữ liệu không đủ để tổng quát |
@@ -123,7 +123,7 @@ Gộp tốt hơn cả P3 riêng: +.048, KTC .031–.067. Xác suất bản ghi �
   - kho nhiễu có vai trò train/val/test và assert theo vai trò;
   - Noise15 chỉ được mở sau khi train và val đã xong;
   - phát hiện nhiễu trùng nội dung bằng NCC 2 tầng.
-- Các file khóa nằm trong `code\result` trên máy chạy: `selection.json`, `selection_v42.json`, `selection_v5.json`, `selection_v6.json`, `selection_v8.json`, `bien_the_v8.json`, `P3_KHOA.json`, `noise_split.json`. Riêng HUST chưa có `HUST_DA_CHAM.lock`.
+- Các file khóa nằm trong `code\result` trên máy chạy: `selection.json`, `selection_v42.json`, `selection_v5.json`, `selection_v6.json`, `selection_v8.json`, `bien_the_v8.json`, `P3_KHOA.json`, `noise_split.json`. Sau khi chấm HUST (18/12/2026) có thêm `HUST_DA_CHAM.lock` và `P3_HUST_DA_CHAM.lock`; từ đó `score_hust.py` từ chối chấm lại.
 
 ## 7. Giới hạn cần ghi trung thực
 
@@ -145,7 +145,7 @@ Gộp tốt hơn cả P3 riêng: +.048, KTC .031–.067. Xác suất bản ghi �
 | Phiên bản | Ý tưởng | Kết quả test (giao thức 2, TB 3 mô hình) | Quyết định |
 |---|---|---|---|
 | v9a | Hiệu chỉnh theo nền máy khỏe trên v8 (biến thể H1 chọn theo val) | Chỉ số 1 .570 (v8 .593), bản ghi .708 (v8 .720) | Không nhận. Val tăng +.014 nhưng test giảm |
-| v9b | Kéo giãn về 900 v/ph trước CWT (B1 giữ dải tần, chọn theo val) | ResNet18: Chỉ số 1 .560 (v8 .603), bản ghi .711 (v8 .742) | Dừng sớm sau ResNet18: EffNet + ConvNeXt phải đạt ≥ .625 mới có thể nhận, không thể. Dừng **sau khi** xem test ResNet18 |
+| v9b | Kéo giãn về 900 v/ph trước CWT (B1 giữ dải tần, chọn theo val) | ResNet18: Chỉ số 1 .560 (v8 .603), bản ghi .711 (v8 .741) | Dừng sớm sau ResNet18: EffNet + ConvNeXt phải đạt ≥ .625 mới có thể nhận, không thể. Dừng **sau khi** xem test ResNet18 |
 
 Hệ cuối giữ nguyên **v8 + P3**.
 

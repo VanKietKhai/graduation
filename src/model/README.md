@@ -76,7 +76,7 @@ Chi tiết: [`docs/huong_dan/HUONG_DAN_HUST.md`](../../docs/huong_dan/HUONG_DAN_
 
 | File | Việc |
 |---|---|
-| `selftest_model.py` | 260 kiểm tra trên CPU với kho giả lập (gồm luồng HUST H1 → score_hust → H3). Chạy: `python selftest_model.py` |
+| `selftest_model.py` | 274 kiểm tra trên CPU với kho giả lập (gồm luồng HUST H1 → score_hust → H3). Chạy: `python selftest_model.py` |
 
 ## Kết quả mỗi lần chạy (`result/<backbone>_cbam1_pre1_bal0_hyb1_<phiên bản>_r<vòng>/`)
 
