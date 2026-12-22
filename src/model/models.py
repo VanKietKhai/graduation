@@ -14,6 +14,9 @@ v4.2 HYBRID (build_model(..., hybrid=True)): them nhanh 53 dac trung vat ly (dac
 CHINH cua so 1D da dua vao CWT: forward(img, x, rpm). Dac trung -> chuan hoa (feat_mu/feat_sd, tinh tu train, luu trong
 best.pt) -> Linear(53,128) -> GELU -> Dropout, ghep voi vector anh -> Linear(4). hybrid=False: giu nguyen v4.1.
 Chuan hoa ImageNet nam TRONG model, nen train / val / test / HUST / demo dung cung mot phep chuan hoa.
+cnn1d (ablation T4, 22/12/2026, sau HUST, chi bao cao): ResNet 1D (4 tang x 2 khoi, 64-128-256-512 kenh, lop dau
+rong 64 mau buoc 8 kieu WDCNN) tren cua so z-score [B,1,2048], khong ImageNet, khong CBAM; bat buoc hybrid
+(+ 53 dac trung, giong v8). Moi tham so deu moi -> hoc voi lr dau (new_parameters).
 """
 from __future__ import annotations
 
@@ -110,9 +113,57 @@ class HybridNet(BearingNet):
         return {"anh": float(w[:, :self.n_img].norm()), "dac_trung": float(w[:, self.n_img:].norm())}
 
 
+class _Block1d(nn.Module):
+    """Khoi ResNet co ban 1D: conv3-BN-ReLU-conv3-BN + nhanh tat (conv1 khi doi kenh/buoc)."""
+
+    def __init__(self, cin: int, cout: int, stride: int):
+        super().__init__()
+        self.c1 = nn.Conv1d(cin, cout, 3, stride, 1, bias=False)
+        self.b1 = nn.BatchNorm1d(cout)
+        self.c2 = nn.Conv1d(cout, cout, 3, 1, 1, bias=False)
+        self.b2 = nn.BatchNorm1d(cout)
+        self.relu = nn.ReLU(inplace=True)
+        self.short = (nn.Identity() if stride == 1 and cin == cout else
+                      nn.Sequential(nn.Conv1d(cin, cout, 1, stride, bias=False), nn.BatchNorm1d(cout)))
+
+    def forward(self, x):
+        return self.relu(self.b2(self.c2(self.relu(self.b1(self.c1(x))))) + self.short(x))
+
+
+def resnet1d_features(width=(64, 128, 256, 512)) -> nn.Sequential:
+    """2048 mau -> lop dau (k 64, buoc 8) 256 -> maxpool 128 -> 128 / 64 / 32 / 16 diem thoi gian."""
+    layers = [nn.Conv1d(1, width[0], 64, 8, 28, bias=False), nn.BatchNorm1d(width[0]), nn.ReLU(inplace=True),
+              nn.MaxPool1d(3, 2, 1)]
+    cin = width[0]
+    for k, c in enumerate(width):
+        layers += [_Block1d(cin, c, 1 if k == 0 else 2), _Block1d(c, c, 1)]
+        cin = c
+    return nn.Sequential(*layers)
+
+
+class Hybrid1DNet(HybridNet):
+    """CNN 1D + 53 dac trung (ablation T4). forward(x1d [B,1,2048], x [B,2048], rpm)."""
+
+    def __init__(self, dropout: float, feat_hidden: int = 128):
+        super().__init__(resnet1d_features(), nn.Identity(), 512, dropout, "cnn1d", feat_hidden, fault=False)
+        self.pool = nn.AdaptiveAvgPool1d(1)
+
+    def embed(self, img: torch.Tensor) -> torch.Tensor:
+        if img.dim() != 3:
+            raise ValueError("cnn1d can cua so [B,1,L] (cwt_core.make_tf('raw')), khong phai anh")
+        return torch.flatten(self.pool(self.features(img)), 1)
+
+    def new_parameters(self):
+        return list(self.parameters())             # khong co phan pretrained
+
+
 def build_model(backbone: str = "resnet18", cbam: bool = True, pretrained: bool = True, dropout: float = 0.2,
                 hybrid: bool = False, fault: bool = False) -> BearingNet:
     """fault=True (v7, chi voi hybrid): nhanh dac trung 67 = 53 + 14 tan so loi. fault=False: giu nguyen v4.2-v6."""
+    if backbone == "cnn1d":
+        if cbam or pretrained or fault or not hybrid:
+            raise ValueError("cnn1d: chi ho tro hybrid=True, cbam=False, pretrained=False, fault=False")
+        return Hybrid1DNet(dropout)
     if backbone not in BACKBONES:
         raise ValueError(f"backbone phai la mot trong {BACKBONES}, nhan duoc {backbone!r}")
     if fault and not hybrid:

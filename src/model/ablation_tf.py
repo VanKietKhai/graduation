@@ -56,7 +56,7 @@ def load_group(tf: str, rounds: dict[int, Path]) -> pd.DataFrame:
     parts, shas = [], set()
     for r, d in sorted(rounds.items()):
         c = json.loads((d / "config.json").read_text(encoding="utf-8"))
-        want = "morl" if tf == "cnn1d" else tf
+        want = "raw" if tf == "cnn1d" else tf
         if c.get("recipe") != "v8" or int(c.get("round", -9)) != r or c.get("seed") != 2026 or c.get("trial"):
             raise SystemExit(f"{d.name}: khong phai lan chay v8 chinh thuc vong {r} seed 2026 (recipe {c.get('recipe')}, seed {c.get('seed')})")
         if c.get("bieu_dien", "morl") != want:

@@ -232,6 +232,20 @@ def spec_augment(img, gen, p: float = SPEC_P, max_frac: float = SPEC_MAX_FRAC):
     return torch.where(mask, mean.expand_as(img), img)
 
 
+def time_mask_1d(x, gen, p: float = SPEC_P, max_frac: float = SPEC_MAX_FRAC):
+    """CNN 1D (ablation T4): phan thoi gian cua SpecAugment cho cua so [B,1,L] - voi xac suat p che 1 doan dai
+    0..max_frac*L bang trung binh cua chinh cua so. Khong co dai tan so (khong co anh). Chi dung khi train."""
+    import torch
+    B, _, L = x.shape
+    r = lambda *sh: torch.rand(*sh, generator=gen).to(x.device)
+    on = r(B) < p
+    tw = (r(B) * (max_frac * L + 1)).floor()
+    t0 = (r(B) * (L - tw + 1)).floor()
+    ll = torch.arange(L, device=x.device)[None, :]
+    mask = ((ll >= t0[:, None]) & (ll < (t0 + tw)[:, None]) & on[:, None])[:, None]
+    return torch.where(mask, x.mean(dim=-1, keepdim=True).expand_as(x), x)
+
+
 def snr_tag(s) -> str:
     return str(s)
 

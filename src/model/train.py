@@ -42,6 +42,9 @@ nhanh dac trung nhan rpm hieu dung = rpm * he so). --bang-tan full (B1) / cat (B
 --bieu-dien mexh|cmor|stft (ablation bieu dien, ke hoach 22/12/2026, SAU HUST, chi bao cao): giu y nguyen --recipe v8, chi thay
 buoc cua so -> he so thoi gian-tan so (cwt_core.make_tf). Ten nhom them _tf-<ten> (vd resnet18_cbam1_pre1_bal0_hyb1_v8_tf-mexh).
 Mac dinh morl = khong doi gi (ten nhom, anh trung tung bit).
+--backbone cnn1d (ablation T4): CNN 1D tren cua so z-score + 53 dac trung, bat buoc --recipe v8 --hybrid on --cbam off
+--pretrained off; tu dat bieu dien 'raw' (khong tao anh); SpecAugment thay bang che doan thoi gian (engine.time_mask_1d).
+Ten nhom cnn1d_cbam0_pre0_bal0_hyb1_v8.
 Code KHONG doc du lieu HUST trong luc train (chi role = cv). HUST cham rieng bang score_hust.py.
 
 Chon checkpoint: diem val moi epoch = macro-F1 tren val (nhieu trang) trung binh o --val-snr;
@@ -66,7 +69,7 @@ def get_args(argv=None):
     ap.add_argument("--store", required=True, help="thu muc store_v41")
     ap.add_argument("--pipeline", default=None, help="thu muc pipeline (mac dinh ../pipeline)")
     ap.add_argument("--out", default="runs")
-    ap.add_argument("--backbone", default="resnet18", choices=["resnet18", "efficientnet_b0", "convnext_tiny", "resnet50"])
+    ap.add_argument("--backbone", default="resnet18", choices=["resnet18", "efficientnet_b0", "convnext_tiny", "resnet50", "cnn1d"])
     ap.add_argument("--round", type=int, required=True, choices=range(-1, 5),
                     help="0-4: vong CV; -1: train toan bo cv cua --train-sets, khong val (moc doi chung 6.2)")
     ap.add_argument("--train-sets", default="all", help="all hoac danh sach con cua cwru,mfpt,pu,ottawa (vd: cwru)")
@@ -126,6 +129,10 @@ def get_args(argv=None):
             raise SystemExit("--p-env phai trong [0, 1]")
     elif a.p_env != 0.5 or a.noise_split:
         raise SystemExit("--p-env / --noise-split chi dung voi --recipe v8 / v9")
+    if a.backbone == "cnn1d":
+        if a.recipe != "v8" or a.hybrid != "on" or a.cbam != "off" or a.pretrained != "off" or a.bieu_dien != "morl":
+            raise SystemExit("--backbone cnn1d (ablation T4) can --recipe v8 --hybrid on --cbam off --pretrained off, khong kem --bieu-dien")
+        a.bieu_dien = "raw"                      # cua so 1D, khong tao anh
     if a.bieu_dien != "morl" and a.recipe != "v8":
         raise SystemExit("--bieu-dien khac morl chi dung voi --recipe v8 (ablation bieu dien tren cong thuc v8)")
     if a.recipe == "v9":
@@ -210,7 +217,7 @@ def group_base(a) -> str:
 def tf_suffix(a) -> str:
     """Ablation bieu dien: '' voi morl (mac dinh, giu ten nhom cu), '_tf-<ten>' voi mexh/cmor/stft."""
     t = getattr(a, "bieu_dien", "morl")
-    return "" if t == "morl" else f"_tf-{t}"
+    return "" if t in ("morl", "raw") else f"_tf-{t}"            # raw: ten backbone cnn1d da phan biet
 
 
 def run_name(a) -> str:
@@ -385,7 +392,8 @@ def main(argv=None) -> Path:
             with torch.no_grad():
                 img = windows_to_images(x, cwt, already_normalized=True)
                 if v5:
-                    img = engine.spec_augment(img, spec_gen)          # chi khi train; val/test khong che
+                    img = (engine.time_mask_1d(img, spec_gen) if img.dim() == 3        # cnn1d: che doan thoi gian
+                           else engine.spec_augment(img, spec_gen))   # chi khi train; val/test khong che
             with torch.autocast(dev.type, dtype=torch.float16, enabled=amp):
                 logits = engine.forward(model, img, x, rpm)
                 loss = crit(logits, y)

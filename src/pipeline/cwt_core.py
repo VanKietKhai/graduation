@@ -194,13 +194,15 @@ def windows_to_images(w, cwt: MorletCWT, already_normalized: bool = False):
     x = torch.as_tensor(np.asarray(w) if not isinstance(w, torch.Tensor) else w, dtype=cwt.dtype, device=_tf_device(cwt))
     if not already_normalized:
         x = (x - x.mean(dim=-1, keepdim=True)) / (x.std(dim=-1, unbiased=False, keepdim=True) + 1e-8)
+    if getattr(cwt, "raw", False):                 # CNN 1D (ablation T4): khong tao anh, tra cua so [B,1,2048]
+        return x[:, None, :]
     return coef_to_image(cwt(x))
 
 
 # ---------------------------------------------------------------- ablation bieu dien (sau HUST, chi bao cao)
 # Ke hoach 22/12/2026: chi thay buoc "cua so -> he so thoi gian-tan so"; log1p, cat p1-p99, jet, 224x224 giu nguyen
 # (coef_to_image). Mac dinh 'morl' = MorletCWT o tren, KHONG doi mot byte nao.
-TF_NAMES = ("morl", "mexh", "cmor", "stft")
+TF_NAMES = ("morl", "mexh", "cmor", "stft", "raw")      # raw = cua so 1D cho CNN 1D (khong tao anh)
 CMOR = "cmor1.5-1.0"                     # Morlet phuc: bang thong 1.5, tan so trung tam 1.0
 STFT_NFFT, STFT_HOP = 256, 16            # cua so Hann 256 mau (~21 ms), buoc 16 mau
 
@@ -309,6 +311,24 @@ class STFTTF:
         return Z.abs().index_select(1, self.rows)
 
 
+class RawTF:
+    """CNN 1D (ablation T4): khong bien doi thoi gian-tan so; windows_to_images tra cua so z-score [B, 1, 2048]."""
+    raw = True
+
+    def __init__(self, device="cpu", dtype=None):
+        import torch
+        self.dtype = dtype or torch.float32
+        self.device = torch.device(device)
+
+    def to(self, device):
+        import torch
+        self.device = torch.device(device)
+        return self
+
+    def __call__(self, x):
+        return x
+
+
 def make_tf(name: str = WAVELET, device="cpu", dtype=None):
     """Bien doi cua so -> he so thoi gian-tan so theo ten ('morl' mac dinh = MorletCWT y nguyen)."""
     if name == "morl":
@@ -319,4 +339,6 @@ def make_tf(name: str = WAVELET, device="cpu", dtype=None):
         return WaveletCWT(CMOR, device=device, dtype=dtype)
     if name == "stft":
         return STFTTF(device=device, dtype=dtype)
+    if name == "raw":
+        return RawTF(device=device, dtype=dtype)
     raise ValueError(f"bieu dien khong ho tro: {name} (chon {TF_NAMES})")

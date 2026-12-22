@@ -1586,6 +1586,39 @@ def t_tf(tmp: Path, store: Path, split: str) -> None:
     e2 = lech(p0, p2)
     check("doi bieu_dien trong config -> xac suat doi han (evaluate thuc su doc config)", e2 > 100 * max(e1, 1e-6), f"(lech {e2:.1e})")
 
+    # T4: CNN 1D tren cua so z-score + 53 dac trung
+    a1d = train.get_args(base + ["--backbone", "cnn1d", "--cbam", "off", "--pretrained", "off"])
+    check("cnn1d: ten nhom cnn1d_cbam0_pre0_bal0_hyb1_v8, bieu dien raw",
+          train.run_name(a1d) == "cnn1d_cbam0_pre0_bal0_hyb1_v8_r2" and a1d.bieu_dien == "raw", train.run_name(a1d))
+    bad = 0
+    for extra in (["--backbone", "cnn1d"], ["--backbone", "cnn1d", "--cbam", "off", "--pretrained", "off", "--bieu-dien", "stft"]):
+        try:
+            train.get_args(base + extra)
+        except SystemExit:
+            bad += 1
+    check("cnn1d con CBAM/ImageNet hoac kem --bieu-dien -> tu choi", bad == 2)
+    m1 = build_model("cnn1d", False, False, hybrid=True)
+    xx = torch.randn(3, C.WIN)
+    im = C.windows_to_images(xx, C.make_tf("raw"), already_normalized=True)
+    check("cnn1d: dau vao [B,1,2048] (khong tao anh), dau ra 4 lop, moi tham so la tham so moi",
+          tuple(im.shape) == (3, 1, C.WIN) and torch.equal(im[:, 0], xx) and tuple(m1(im, xx, torch.full((3,), 1500.0)).shape) == (3, 4)
+          and len(m1.new_parameters()) == len(list(m1.parameters())))
+    g = torch.Generator().manual_seed(0)
+    tm = engine.time_mask_1d(im, g, p=1.0)
+    check("che doan thoi gian 1D: chi doi 1 doan lien tuc moi cua so, toi da 10% do dai",
+          all(int((tm[b] != im[b]).sum()) <= 0.1 * C.WIN + 1 for b in range(3)))
+    o1 = train.main(common[:common.index("--backbone")] + ["--backbone", "cnn1d", "--cbam", "off"]
+                    + common[common.index("--backbone") + 2:])
+    c1d = json.loads((o1 / "config.json").read_text())
+    cp1 = tmp / "tf_eval" / o1.name
+    shutil.copytree(o1, cp1, ignore=shutil.ignore_patterns("preds_test_p2*", "metrics_test_p2*"))
+    E.main(["--store", str(store), "--run", str(cp1), "--workers", "0", "--batch", "64", "--noise", "noise15", "--noise-split", split])
+    q0 = pd.read_csv(o1 / "preds_test_p2.csv.gz", dtype={"snr": str})
+    q1 = pd.read_csv(cp1 / "preds_test_p2.csv.gz", dtype={"snr": str})
+    check("train cnn1d: ten _r0_thu, config bieu_dien raw; evaluate.py tai tao dung du doan",
+          o1.name == "cnn1d_cbam0_pre0_bal0_hyb1_v8_r0_thu" and c1d["bieu_dien"] == "raw"
+          and lech(q0, q1) < 1e-4, o1.name)
+
     # ablation_tf.py: du lieu gia lap 5 vong, uoc luong diem = cach tinh chinh thuc, KTC ghep cap
     rng = np.random.default_rng(3)
     rows = []
