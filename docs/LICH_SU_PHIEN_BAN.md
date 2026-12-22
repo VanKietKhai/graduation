@@ -49,4 +49,5 @@ Hệ cuối dùng để chấm HUST: **v8 (CNN chính) + P3 (bổ trợ)**.
 | 22/12 | `8371a07` | `tests/` (pytest: 25 kiểm tra nhanh + bọc 3 selftest) và CI GitHub Actions |
 | 22/12 | `7519a36` | Ablation biểu diễn: `make_tf` (mexh, cmor, STFT), `--bieu-dien`, `ablation_tf.py`, selftest |
 | 22/12 | `e06966e` | CNN 1D (`--backbone cnn1d`, ablation T4) |
-| 22/12 | (commit này) | Tài liệu: `HUONG_DAN_ABLATION_TF.md`, README (tests, registry, sửa câu "chia theo file" thành "theo vòng bi"), lịch sử phiên bản |
+| 22/12 | `2f8737b` | Tài liệu: `HUONG_DAN_ABLATION_TF.md`, README (tests, registry, sửa câu "chia theo file" thành "theo vòng bi"), lịch sử phiên bản |
+| 22/12 | `7bd54e8` | selftest_model: ngưỡng tái lập evaluate theo thiết bị (CPU 1e-4, GPU AMP 2e-2) |
