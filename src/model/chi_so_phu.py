@@ -1,20 +1,18 @@
-"""chi_so_phu.py - CHI SO PHU de bao cao (KHONG dung de chon mo hinh; chon mo hinh chi theo Chi so 1, muc 4.5).
+"""Chi so phu de bao cao (chon mo hinh chi theo Chi so 1).
 
-  python chi_so_phu.py --runs runs                        # moi nhom *_r0..r4 co trong thu muc
+  python chi_so_phu.py --runs runs
   python chi_so_phu.py --runs runs --groups resnet18_cbam1_pre1_bal1,efficientnet_b0_cbam1_pre1_bal1
 
-Cho moi nhom (moi vong roi trung binh cac vong), deu tinh tren fold test, trung binh 6 muc SNR:
-  - cap     : 1 = vong bi da biet, ban ghi moi (*_known); 2 = vong bi moi (v4.1).
-  - cs1     : macro-F1 theo cua so (= Chi so 1, de doi chieu).
-  - deu4bo  : trung binh DEU 4 bo (CWRU, MFPT, PU, Ottawa) cua macro-F1 trong tung bo (chi cac lop co mat trong bo do).
-              Lam ro vi PU chiem ~88% cua so test nen Chi so 1 gan nhu la diem PU.
-  - vote10  : gop 10 cua so lien tiep cung 1 file (cung muc SNR) thanh 1 quyet dinh = argmax trung binh softmax,
-              roi macro-F1 tren cac khoi. Khoi le cuoi file (< 10 cua so) bi bo, tru khi file co < 10 cua so
-              (khi do ca file la 1 khoi). 10 cua so (hop 1024) ~ 0.94 s tin hieu o 12 kHz.
-  - v3_gop  : "kieu v3" - gop khoi vote10 cua CA 5 vong va CA 6 muc SNR lai roi tinh 1 macro-F1 (pooled OOF),
-              dung cach du an cu tinh 0.797. v3_gop_3bo: chi CWRU+MFPT+PU (v3 bao 0.797 tren 55 vong bi goc, khong Ottawa).
-  --noise white: doc preds_test_white.csv.gz (evaluate.py --noise white) = BANG PHU dieu kien giong v3 (nhieu trang).
-Lan chay thu (epochs != 25 hoac samples != 20000) bi bo qua, giong summarize.py.
+Moi nhom, tinh tren fold test, TB 6 muc SNR, roi TB cac vong:
+  cap      1 = vong bi da biet (*_known), 2 = vong bi moi
+  cs1      macro-F1 theo cua so (= Chi so 1)
+  deu4bo   trung binh deu 4 bo cua macro-F1 trong tung bo (PU chiem ~88% cua so test)
+  vote10   gop 10 cua so lien tiep cung file (~0.94 s) thanh 1 quyet dinh (argmax TB softmax); khoi le cuoi file bi bo,
+           tru khi ca file < 10 cua so
+  v3_gop   gop khoi vote10 cua ca 5 vong va 6 muc SNR roi tinh 1 macro-F1, de so voi cach tinh cu (0.797);
+           v3_gop_3bo chi tinh CWRU + MFPT + PU
+  --noise white: doc preds_test_white.csv.gz.
+Lan chay thu (epochs != 25 hoac samples != 20000) bi bo qua.
 """
 from __future__ import annotations
 

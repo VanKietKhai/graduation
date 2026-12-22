@@ -1,4 +1,4 @@
-"""check_zero_power.py - tim cua so tin hieu va doan nhieu "im lang" (cong suat = 0) trong kho du lieu.
+"""Tim cua so tin hieu va doan nhieu "im lang" (cong suat = 0) trong kho du lieu.
 
   python check_zero_power.py --store ..\\pipeline\\store_v41
 """

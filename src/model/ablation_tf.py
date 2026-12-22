@@ -1,21 +1,17 @@
-"""ablation_tf.py - tong hop ablation bieu dien tin hieu (ke hoach 22/12/2026). CHI DOC, khong ghi file khoa nao.
+"""Tong hop ablation bieu dien tin hieu (chi doc).
 
-Cau hoi: giu nguyen cong thuc v8 (ResNet18, 5 vong, giao thuc 2 = nhieu test Noise15), chi doi buoc cua so -> anh:
-  T0 morl (= ResNet18 v8 da khoa, khong chay lai) | T1 mexh | T2 cmor1.5-1.0 (do lon) | T3 stft | T4 cnn1d (tuy chon)
-thi ket qua doi bao nhieu? Day la thi nghiem SAU HUST, CHI BAO CAO: khong thay he cuoi (v8 + P3), khong cham HUST.
+Giu nguyen cong thuc v8 (ResNet18, 5 vong, giao thuc 2), chi doi buoc cua so -> anh:
+  T0 morl (ResNet18 v8 da co) | T1 mexh | T2 cmor1.5-1.0 | T3 stft | T4 cnn1d
+Ket qua chi de bao cao, khong thay he cuoi va khong cham HUST.
 
-Luat bao cao (chot truoc khi chay):
-  - Chi so: Chi so 1 (macro-F1 cua so, TB 6 SNR, TB 5 vong), acc ban ghi deu bo (sach..0 dB), acc ban ghi gop chung,
-    macro-F1 0/-5/-10 dB, recall ball (TB 6 SNR).
-  - KTC 95% bootstrap GHEP CAP theo vong bi (rut co hoan lai trong tung tang (vong, bo), B = 2000, seed 2026) cho Tk - T0.
-  - |Delta| < .01 hoac KTC chua 0 -> "tuong duong"; nguoc lai ghi "tot hon" / "kem hon". Moi bien the deu duoc bao cao.
+Chi so: Chi so 1, acc ban ghi deu bo va gop chung (sach..0 dB), macro-F1 0/-5/-10 dB, recall ball.
+KTC 95% bootstrap ghep cap theo vong bi (tang = vong x bo, B = 2000, seed 2026) cho Tk - T0.
+|Delta| < .01 hoac KTC chua 0 thi ghi "tuong duong".
 
-Chay (trong code\\, base env):
-  python ablation_tf.py --runs result                     # -> result\\ablation_tf\\ablation_tf.md + .csv
+  python ablation_tf.py --runs result                    # -> result/ablation_tf/ablation_tf.md + .csv
   python ablation_tf.py --runs result --bien-the mexh,cmor,stft,cnn1d
 
-Kiem tra truoc khi tinh: du 5 vong cho moi nhom, cau hinh dung (recipe v8, seed 2026, cung ban chia nhieu, cung bieu dien
-nhu ten nhom), va moi nhom cham DUNG cung cac cua so test (cung uid, nhan) o tung vong va SNR.
+Truoc khi tinh, kiem tra du 5 vong moi nhom, config dung va moi nhom cham cung cac cua so test.
 """
 from __future__ import annotations
 
@@ -118,7 +114,7 @@ def _f1_recall(cm: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
 
 
 def metrics(W: np.ndarray, B: pd.DataFrame, C: np.ndarray, n: np.ndarray, a: np.ndarray) -> dict[str, np.ndarray]:
-    """W [nb, K] trong so vong bi -> moi chi so [nb] (TB vong). W = 1 -> uoc luong diem (= cach tinh chinh thuc)."""
+    """W [nb, K] trong so vong bi -> moi chi so [nb] (TB vong). W = 1 cho uoc luong diem."""
     low = [SNR_ALL.index(s) for s in LOW]
     c1, lo, ball, deu, gop = [], [], [], [], []
     for r in sorted(B["round"].unique()):

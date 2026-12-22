@@ -1,18 +1,15 @@
-"""ghep_ensemble.py - HUONG B (phan tich PHU, chi bao cao): ghep 3 CNN v8 + P3, trong so CO DINH chot truoc.
+"""Phan tich phu: ghep 3 CNN v8 + P3 voi trong so co dinh.
 
-  set AIP491_PIPELINE=C:\\FPT\\AIP491\\Bearing_Fault_Diagnosis_Project\\pipeline1
-  python ghep_ensemble.py --store %STORE% --runs result --p3 result\\p3_pilot --noise-split noise_v8\\noise_split.json
+  set AIP491_PIPELINE=<thu muc pipeline>
+  python ghep_ensemble.py --store <store_v41> --runs result --p3 result\\p3_pilot --noise-split noise_v8\\noise_split.json
 
-Quy tac (chot truoc khi tinh, khong do trong so, khong chon tap con mo hinh):
-  moi ban ghi (22 cua so): a_m = log_softmax(TB log p 22 cua so cua CNN m), m = 3 nhom bo dung tiep (selection_v9/v8);
-  CNN-ensemble = (a_R18 + a_EFF + a_CNX) / 3;  ensemble + P3 = CNN-ensemble + log p_P3 (1:1, nhu pilot).
-  So sanh voi TB 3 mo hinh ghep rieng (a_m + log p_P3). Khong co nguong nhan/loai; KHONG doi he cuoi, KHONG thay so HUST .730.
-1. Trong mien (giao thuc 2, Noise15): preds_test_p2.csv.gz cua 15 run; P3 fit lai tu cache pilot (tai lap >= 99,9 %),
-   dac trung test p2 dung lai cache cua p3_giao_thuc2 (--p3-p2, mac dinh result/p3_p2_v8) neu co.
-   Chi so: accuracy ban ghi deu bo, TB sach/10/5/0 dB, TB 5 vong; CI 95 % bootstrap theo vong bi (tang = vong x bo).
-2. HUST (PHAN TICH SAU KHI CHAM, can P3_HUST_DA_CHAM.lock): doc preds_hust_p2.csv.gz + p3_hust_logp.csv.gz (nen A) da luu.
-   KHONG cham HUST lai. CI bootstrap theo vong bi (tang = lop).
-Ghi <out>/ensemble_quy_tac.json, ensemble_ket_qua.md / .csv, ensemble_ci.csv. Chi doc cac file khac.
+Moi ban ghi (22 cua so): a_m = log_softmax(TB log p cua CNN m), m = 3 nhom trong selection_v9/v8.
+  CNN-ensemble = (a_R18 + a_EFF + a_CNX) / 3, ensemble + P3 = CNN-ensemble + log p_P3 (1:1).
+So voi TB 3 mo hinh ghep rieng (a_m + log p_P3). Khong co nguong nhan/loai, khong doi he cuoi.
+  1. Trong mien (giao thuc 2): preds_test_p2.csv.gz cua 15 run, P3 fit lai tu cache pilot,
+     dac trung test p2 lay tu cache cua p3_giao_thuc2 (--p3-p2) neu co. CI bootstrap theo vong bi.
+  2. HUST (can P3_HUST_DA_CHAM.lock): doc preds_hust_p2.csv.gz + p3_hust_logp.csv.gz, khong cham lai.
+Ghi <out>/ensemble_quy_tac.json, ensemble_ket_qua.md/.csv, ensemble_ci.csv.
 """
 from __future__ import annotations
 

@@ -1,18 +1,13 @@
-"""chi_so_cong_bang.py - 2 CHI SO "CONG BANG" THEO TUNG MUC SNR, tinh lai tu preds_test.csv.gz (KHONG train lai).
-
-Chi so BAO CAO, KHONG dung de chon mo hinh (chon mo hinh chi theo Chi so 1, muc 4.5; selection_v5.json da khoa).
+"""Chi so phu theo tung muc SNR tinh lai tu preds_test.csv.gz (chi de bao cao, khong dung chon mo hinh).
 
   python chi_so_cong_bang.py --runs result
   python chi_so_cong_bang.py --runs result --groups resnet18_cbam1_pre1_bal1_hyb1_v5,convnext_tiny_cbam1_pre1_bal1_hyb1_v5
 
-Mac dinh: 3 nhom v5 *_hyb1_v5 (moi nhom du 5 vong r0..r4). Cho moi nhom, moi muc SNR (sach, 10, 5, 0, -5, -10 dB),
-tinh tren tung vong roi lay trung binh +- SD qua 5 vong:
-  - cs1     : macro-F1 theo cua so (= Chi so 1 tai muc SNR do, de doi chieu voi metrics_test.json).
-  - deu4bo  : trung binh DEU 4 bo (CWRU, MFPT, Ottawa, PU) cua macro-F1 trong tung bo (chi cac lop co mat trong bo).
-              Tranh viec PU (~88% cua so test) quyet dinh diem chung.
-  - vote10  : 10 cua so lien tiep cung 1 file, cung muc SNR -> 1 quyet dinh = argmax trung binh softmax;
-              macro-F1 va accuracy tren cac khoi (cung quy tac khoi nhu chi_so_phu.py).
-Ghi: <runs>/chi_so_cong_bang.md va <runs>/chi_so_cong_bang.csv. Chi dung numpy + pandas (khong sklearn).
+Moi nhom, moi muc SNR, tinh tung vong roi TB +- SD qua 5 vong:
+  cs1     macro-F1 theo cua so (= Chi so 1 tai muc SNR do)
+  deu4bo  trung binh deu 4 bo cua macro-F1 trong tung bo, de PU (~88% cua so test) khong lan at
+  vote10  gop 10 cua so lien tiep cung file thanh 1 quyet dinh (argmax TB softmax)
+Ghi <runs>/chi_so_cong_bang.md va .csv.
 """
 from __future__ import annotations
 
@@ -27,8 +22,8 @@ from chi_so_phu import DS, mf1_present, standard, vote_blocks
 
 SNR_ORDER = ["clean", "10", "5", "0", "-5", "-10"]
 DEFAULT_GROUPS = [f"{b}_cbam1_pre1_bal1_hyb1_v5" for b in ("resnet18", "efficientnet_b0", "convnext_tiny")]
-V6_GROUPS = [f"{b}_cbam1_pre1_bal0_hyb1_v6" for b in ("resnet18", "efficientnet_b0", "convnext_tiny")]   # tu them neu co
-V7_GROUPS = [f"{b}_cbam1_pre1_bal0_hyb1_v7" for b in ("resnet18", "efficientnet_b0", "convnext_tiny")]   # tu them neu co
+V6_GROUPS = [f"{b}_cbam1_pre1_bal0_hyb1_v6" for b in ("resnet18", "efficientnet_b0", "convnext_tiny")]
+V7_GROUPS = [f"{b}_cbam1_pre1_bal0_hyb1_v7" for b in ("resnet18", "efficientnet_b0", "convnext_tiny")]
 
 
 def per_snr(d: pd.DataFrame) -> pd.DataFrame:

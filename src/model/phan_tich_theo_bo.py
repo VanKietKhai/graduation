@@ -1,4 +1,4 @@
-"""phan_tich_theo_bo.py - tach ket qua fold test theo tung bo du lieu va tung vong bi (phat hien duong tat).
+"""Tach ket qua fold test theo tung bo du lieu va tung vong bi (phat hien duong tat).
 
   python phan_tich_theo_bo.py --runs runs --group resnet18_cbam1_pre1_bal1
 

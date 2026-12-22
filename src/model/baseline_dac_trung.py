@@ -1,20 +1,15 @@
-"""baseline_dac_trung.py - KIEM TRA CHAN DOAN: mo hinh don gian tren dac trung thu cong, CUNG cach chia voi CNN.
+"""Baseline dac trung thu cong, cung cach chia voi CNN, de xem pipeline CNN co lam mat thong tin khong.
+Neu baseline ngang CNN thi do kho nam o du lieu; neu cao hon han thi pipeline CNN can sua. Chi cham khi khong nhieu.
 
-Muc dich: xem pipeline CNN (z-score tung cua so -> CWT -> anh) co lam MAT thong tin khong.
-  - Neu mo hinh don gian dat ngang CNN (vd PU ~0.6 khi sach) -> do kho nam o du lieu.
-  - Neu cao hon han CNN -> pipeline CNN dang bo mat thong tin, can sua truoc khi chay tiep.
-KHONG dung de chon mo hinh, KHONG cham HUST. Chi cham khong nhieu (clean) de tach rieng van de nhieu.
-
-Dac trung moi cua so (2048 mau, 12 kHz), tinh tren cua so THO (chua z-score):
-  bien do (8) : log RMS, log dinh, log do lech chuan, he so dinh, kurtosis, do lech, he so hinh dang, he so xung
+Dac trung moi cua so (2048 mau, 12 kHz, cua so tho):
+  bien do (8) : log RMS, log dinh, log std, he so dinh, kurtosis, do lech, he so hinh dang, he so xung
   pho (16)    : nang luong 16 dai log 50-5400 Hz, chuan hoa tong = 1
-  pho bao (32): pho cua duong bao (Hilbert) theo BAC (tan so / tan so truc, dung rpm): 32 dai 0.5-12 bac, chuan hoa
-Hai bien the: "co bien do" (du 56) va "khong bien do" (bo 3 dac trung log tuyet doi - giong CNN chi thay hinh dang).
-Hai bo phan loai: MLP nho (PyTorch, CPU) va kNN (k=5). Khong dung scikit-learn.
+  pho bao (32): pho duong bao Hilbert theo bac (can rpm), 32 dai 0.5-12 bac
+Hai bien the: du 56 dac trung va bo 3 dac trung bien do tuyet doi. Bo phan loai: MLP nho va kNN (k=5).
 
-  python baseline_dac_trung.py --store ..\\pipeline\\store_v41                    # cap 2 (vong bi moi), 5 vong
-  python baseline_dac_trung.py --store ..\\pipeline\\store_v41 --protocol known   # cap 1
-Ghi ket qua: <out>/baseline_<protocol>.json va in bang so sanh. Thoi gian: ~10-30 phut tren CPU.
+  python baseline_dac_trung.py --store ..\\pipeline\\store_v41                    # vong bi moi, 5 vong
+  python baseline_dac_trung.py --store ..\\pipeline\\store_v41 --protocol known   # vong bi da biet
+Ghi <out>/baseline_<protocol>.json.
 """
 from __future__ import annotations
 
@@ -101,7 +96,7 @@ def mlp_predict(Xtr, ytr, Xva, yva, Xte, seed=42, epochs=60):
         net.eval()
         with torch.no_grad():
             f1 = engine.macro_f1(yva, net(torch.tensor(Xva)).argmax(1).numpy()) if len(yva) else 0.0
-        if f1 > best:                                    # chon epoch theo VAL, khong nhin test
+        if f1 > best:                                    # chon epoch theo val
             best, best_state = f1, {k: v.clone() for k, v in net.state_dict().items()}
     net.load_state_dict(best_state)
     with torch.no_grad():

@@ -1,25 +1,19 @@
-"""hieu_chinh_khoe.py - v9a: HIEU CHINH THEO NEN MAY KHOE tren 15 mo hinh v8 da khoa (ke hoach v9, 17/12/2026).
+"""v9a: hieu chinh theo nen may khoe tren 15 mo hinh v8 da khoa (khong train lai backbone).
 
-Khong train lai backbone. Voi moi lan chay v8 (best.pt dung SHA trong selection_v8.json):
-  1. Lay vector ngay truoc lop cuoi (anh + nhanh dac trung) cho cua so train (kho nhieu TRAIN, kieu v9tr),
-     val (kho VAL, kieu v8val = dung cua so val luc train) va test (Noise15, kieu p2 = dung cua so da cham).
-  2. "May" = bo du lieu (cwru / mfpt / pu / ottawa). Moc khoe cua may = trung binh (va do lech) vector cua cac
-     cua so NORMAL cua may do (tron nhieu nhu val: kho val, SNR val, seed co dinh): luc chon bien the lay tu vong bi
-     TRAIN; luc cham test lay tu TRAIN + VAL.
-     KHONG BAO GIO lay tu vong bi test (assert theo nhom). May khong co vong bi normal ngoai fold test -> moc gop 4 may.
-  3. Bien the: H0 = khong hieu chinh (chi fit lai lop cuoi, doi chung), H1 = tru trung binh khoe cua may,
-     H2 = z-score theo trung binh + do lech khoe cua may. Lop cuoi moi = hoi quy logistic (L2, LBFGS) tren vector train.
-  4. Chon bien the bang VAL (macro-F1 TB cac muc SNR val, TB 15 lan chay); chenh < 0.005 = hoa, uu tien H1 > H2 > H0.
+  1. Lay vector truoc lop cuoi cho cua so train (kieu v9tr), val (v8val) va test (p2).
+  2. Moc khoe cua moi may (cwru / mfpt / pu / ottawa) = trung binh, do lech vector cac cua so normal cua may do,
+     tron nhieu nhu val. Luc chon bien the lay tu vong bi train, luc cham test lay tu train + val, khong bao gio
+     tu vong bi test. May khong co vong bi normal ngoai fold test thi dung moc gop.
+  3. Bien the: H0 khong hieu chinh (chi fit lai lop cuoi), H1 tru trung binh khoe, H2 z-score theo moc khoe.
+     Lop cuoi moi = hoi quy logistic L2 (LBFGS) tren vector train.
+  4. Chon bien the theo val; chenh < 0.005 la hoa, uu tien H1 > H2 > H0.
 
-Ba buoc, moi buoc ghi file khoa 1 lan:
   python hieu_chinh_khoe.py --store <store_v41> --runs result --noise-split noise_v8\\noise_split.json --chon [--preview]
-     -> <run>/v9a_lop_cuoi.npz (3 lop cuoi + moc khoe), result/bien_the_v9a.json (KHONG doc file test nao)
+     -> <run>/v9a_lop_cuoi.npz, bien_the_v9a.json (khong doc file test)
   python hieu_chinh_khoe.py --store <store_v41> --runs result --noise-split noise_v8\\noise_split.json --cham
-     -> <run>/preds_test_p2_v9a.csv.gz + metrics_test_p2_v9a.json (doi chieu: lop cuoi goc phai tai lap preds_test_p2 >= 99,9%)
+     -> <run>/preds_test_p2_v9a.csv.gz + metrics_test_p2_v9a.json
   python hieu_chinh_khoe.py --runs result --quyet-dinh [--preview]
-     -> result/selection_v9a.json + summary_v9a.md. Quy tac (chot truoc): TB 3 model acc ban ghi deu bo sach..0 dB
-        >= v8 + 0.02 VA Chi so 1 (giao thuc 2) >= v8 - 0.005.
-Chi numpy + pandas + torch (khong sklearn).
+     -> selection_v9a.json + summary_v9a.md. Nhan neu acc ban ghi >= v8 + 0.02 va Chi so 1 >= v8 - 0.005.
 """
 from __future__ import annotations
 
@@ -42,7 +36,7 @@ TEN = {"H0": "khong hieu chinh, chi fit lai lop cuoi", "H1": "tru trung binh kho
 HOA = 0.005
 N_TRAIN_WIN = 10000                      # so cua so train (sau got PU) moi vong, x 6 muc SNR
 TRAIN_SNRS = ["clean", 10, 5, 0, -5, -10]
-LAM = 1e-3                               # L2 cua lop cuoi (tren vector da chuan hoa), chot truoc
+LAM = 1e-3                               # L2 cua lop cuoi
 SEED = 2026
 NGUONG_NHAN, SAN_CS1 = 0.02, 0.005
 TAI_LAP_MIN = 0.999
@@ -115,7 +109,7 @@ def f1_mean_snr(y: np.ndarray, p: np.ndarray, s: np.ndarray) -> float:
 
 
 def chon(scores: dict) -> str:
-    """scores {bien the: diem val}. Lay cao nhat; bien the trong HOA cua diem cao nhat -> theo thu tu BIEN_THE."""
+    """scores {bien the: diem val}. Lay cao nhat, neu hoa thi theo thu tu BIEN_THE."""
     top = max(scores.values())
     return next(b for b in BIEN_THE if b in scores and top - scores[b] < HOA)
 
@@ -182,7 +176,7 @@ def _split(st, cfg):
     return sp, cap
 
 
-# ---------------------------------------------------------------- buoc 1: chon bien the theo VAL
+# ---------------------------------------------------------------- buoc 1: chon bien the theo val
 def buoc_chon(a, runs: Path, dirs: dict) -> None:
     import torch
     from chia_nhieu import ensure_pools, load_split
@@ -203,7 +197,7 @@ def buoc_chon(a, runs: Path, dirs: dict) -> None:
                 raise SystemExit(f"{d.name}: ban chia nhieu khac luc train")
             sp, cap = _split(st, cfg)
             from dataset import with_order
-            light = with_order(light0, cfg)                     # v9b (neu ap len lan chay v9): keo gian ve ref_rpm
+            light = with_order(light0, cfg)
             tr = sp["train"][cap[sp["train"]]]
             rng = np.random.default_rng([SEED, r])
             tr = np.sort(rng.choice(tr, min(N_TRAIN_WIN, len(tr)), replace=False))
@@ -213,7 +207,7 @@ def buoc_chon(a, runs: Path, dirs: dict) -> None:
             vs = engine.parse_snrs(cfg.get("val_snr", "10,0,-10"))
             Etr, _, Ytr, Rtr, _ = embed(model, light, tr, TRAIN_SNRS, "v9tr", pools["train"], dev, a.batch, a.workers, cfg["seed"])
             Ev, Pv, Yv, Rv, Sv = embed(model, light, va, vs, "v8val", pools["val"], dev, a.batch, a.workers, cfg["seed"])
-            # moc khoe (ke hoach v9): cua so NORMAL cua vong bi train, tron nhieu NHU VAL (kho val, SNR val, seed co dinh)
+            # moc khoe: cua so normal cua vong bi train, tron nhieu nhu val
             nm_tr = tr[lab_all[tr] == "normal"]
             Eref, _, _, Rref, _ = embed(model, light, nm_tr, vs, "v8val", pools["val"], dev, a.batch, a.workers, cfg["seed"])
             st_tr = ref_stats(Eref, ds_all[Rref], np.ones(len(Rref), bool))
@@ -278,7 +272,7 @@ def buoc_cham(a, runs: Path, dirs: dict) -> None:
                 raise SystemExit(f"{d / HEADS} chua co: chay --chon truoc")
     dev = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     st = Store(a.store)
-    pool = NoisePool.from_bank(st.bank, nsp, "test")                    # Noise15: chi mo o buoc cham
+    pool = NoisePool.from_bank(st.bank, nsp, "test")
     light0 = engine.light_store(st)
     m = st.m
     from dataset import with_order

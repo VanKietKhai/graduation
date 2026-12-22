@@ -1,18 +1,15 @@
-"""p3_giao_thuc2.py - P3 theo GIAO THUC 2 (v8: nhieu test chi tu bo Noise15). CHI BAO CAO, khong co quy tac nhan/loai moi.
+"""P3 theo giao thuc 2 (nhieu test chi tu Noise15), de bao cao.
 
-  set AIP491_PIPELINE=C:\\FPT\\AIP491\\Bearing_Fault_Diagnosis_Project\\pipeline1
+  set AIP491_PIPELINE=<thu muc pipeline>
   python p3_giao_thuc2.py --store <store_v41> --runs result --p3 result\\p3_pilot --noise-split noise_v8\\noise_split.json --out result\\p3_p2
-  python p3_giao_thuc2.py ... --groups <3 nhom v8> --out result\\p3_p2_v8      # sau khi co v8: gop CUNG mo hinh P3 voi v8
+  python p3_giao_thuc2.py ... --groups <3 nhom v8> --out result\\p3_p2_v8
 
-KHONG sua p3_pilot.py / p3_dac_trung.py (P3_KHOA.json giu nguyen). Thu tu:
-  0. Kiem tra khoa P3 (p3_khoa_ci.lock_or_verify). Chua co khoa -> dung (khong tu ghi khoa).
-  1. Moi vong: doc dac trung train/val tu cache cua pilot (cung tham so da chot), fit lai DUNG bien the da chot
-     (pre_registration_p3.json). Hieu chinh nen khoe, chuan hoa: y nguyen pilot.
-  2. Tai lap: du doan P3 tren test GIAO THUC 1 (cache pilot) phai trung du doan da khoa trong p3_ban_ghi_test.csv.gz
-     (>= 99,9% ban ghi) -> khong thi dung.
-  3. Dac trung test GIAO THUC 2: tao lai DUNG cua so nhieu Noise15 ma CNN thay (noise.eval_window_v8(..., 'p2', kho test, 42)).
-  4. Gop voi preds_test_p2.csv.gz cua tung nhom (log_softmax(TB log p cua 22 cua so) + log p_P3, 1:1 nhu pilot).
-Ghi <out>/p3_p2_ket_qua.md/.csv, p3_p2_ban_ghi_test.csv.gz, cache/ (dac trung test p2).
+  0. Kiem tra P3_KHOA.json (chua co khoa thi dung).
+  1. Moi vong fit lai bien the P3 da chot tu cache dac trung cua pilot.
+  2. Du doan tren test giao thuc 1 phai trung >= 99,9% ban ghi da khoa.
+  3. Tao dac trung test giao thuc 2 tu dung cua so nhieu Noise15 ma CNN thay.
+  4. Gop voi preds_test_p2.csv.gz: log_softmax(TB log p 22 cua so) + log p_P3, ty le 1:1.
+Ghi <out>/p3_p2_ket_qua.md/.csv, p3_p2_ban_ghi_test.csv.gz, cache/.
 """
 from __future__ import annotations
 
@@ -87,7 +84,7 @@ def main(argv=None) -> pd.DataFrame:
     p3, runs, out = Path(a.p3), Path(a.runs), Path(a.out)
     if not (p3 / KHOA).is_file():
         raise SystemExit(f"chua co {p3 / KHOA}: khoa pilot P3 (p3_khoa_ci.py) truoc")
-    lock_or_verify(p3, runs)                                            # buoc 0
+    lock_or_verify(p3, runs)
     reg = json.loads((p3 / "pre_registration_p3.json").read_text(encoding="utf-8"))
     prm, csha = reg["params"], reg["params_sha"][:10]
     PP.P_SNR = list(SNR_LEVELS)

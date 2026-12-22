@@ -1,25 +1,18 @@
-"""trich_so_bao_ve.py - GOM CAC SO CON THIEU cho ban tong hop bao ve (CHI DOC, khong train, khong cham lai, khong ghi vao thu muc run).
+"""Gom cac so lieu con thieu cho bao ve tu ket qua da khoa. Chi doc, khong train, khong cham lai.
 
-  set AIP491_PIPELINE=C:\\FPT\\AIP491\\Bearing_Fault_Diagnosis_Project\\pipeline1
-  cd C:\\FPT\\AIP491\\Bearing_Fault_Diagnosis_Project\\code
+  set AIP491_PIPELINE=<thu muc pipeline>
   python trich_so_bao_ve.py --runs result
 
-Doc cac file da co trong --runs (ket qua da khoa) va ghi MOT thu muc moi <runs>/so_bao_ve/ :
-  so_bao_ve.md   bang tong hop (gui file nay la du)
-  *.csv          so lieu chi tiet tung bang
-Cac muc (thieu file nao thi ghi [THIEU FILE ...] va lam tiep muc khac):
-  A. File khoa: selection_v8.json, bien_the_v8.json, P3_KHOA.json, noise_split.json, HUST_DA_CHAM.lock (noi dung + SHA256).
-  B. Moi lan chay v8 (3 mo hinh x 5 vong): so cua so / vong bi train-val-test theo lop, so tham so, GPU, torch,
-     epoch chon, thoi gian train + val moi epoch (history.csv).
-  C. CNN v8 theo CUA SO (preds_test_p2.csv.gz, gop 5 vong): precision / recall / F1 tung lop, macro-F1, weighted-F1,
-     ma tran nham, theo tung SNR.
-  D. CNN v8 theo BAN GHI 22 cua so (cung dinh nghia chi_so_ban_ghi.py): per-class, weighted-F1, ma tran nham.
-  E. v8 + P3 theo BAN GHI (result/p3_p2_v8): theo SNR, theo bo, theo vong, per-class, weighted-F1, ma tran nham.
-  F. HUST (result/p3_hust/p3_hust_ket_qua.csv + result/hust/<nhom>/preds_hust_p2.csv.gz): recall tung lop, ma tran nham.
-  G. Bien the P3 da chot tung vong (result/p3_pilot/pre_registration_p3.json, p3_vong.json).
-  H. Gamma cua GatedCBAM va do lon trong so lop cuoi theo nhanh (anh / 53 dac trung) trong 15 best.pt.
-  I. Do tre suy luan tren CPU may nay (float32): 1 ban ghi = 22 cua so (CWT + 53 dac trung + CNN), 3 mo hinh.
-Chi numpy + pandas + torch (khong sklearn).
+Ghi <runs>/so_bao_ve/so_bao_ve.md va cac file .csv chi tiet. Thieu file cua muc nao thi ghi [THIEU FILE ...] va lam tiep:
+  A. File khoa (selection_v8, bien_the_v8, P3_KHOA, noise_split, HUST_DA_CHAM.lock): noi dung + SHA256.
+  B. Lan chay v8: so cua so / vong bi theo lop, so tham so, GPU, epoch chon, thoi gian train.
+  C. CNN v8 theo cua so: precision / recall / F1 tung lop, macro/weighted-F1, ma tran nham theo SNR.
+  D. CNN v8 theo ban ghi 22 cua so.
+  E. v8 + P3 theo ban ghi: theo SNR, bo du lieu, vong.
+  F. HUST: recall tung lop, ma tran nham.
+  G. Bien the P3 da chot tung vong.
+  H. Gamma cua GatedCBAM va do lon trong so lop cuoi theo nhanh.
+  I. Do tre suy luan tren CPU (1 ban ghi = 22 cua so).
 """
 from __future__ import annotations
 

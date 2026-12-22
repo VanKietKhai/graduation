@@ -1,12 +1,11 @@
-"""hinh_hoc_vong_bi.py - v7: hinh hoc vong bi va tan so loi (don vi BAC truc = boi so tan so quay).
+"""Hinh hoc vong bi va tan so loi theo bac (boi so tan so quay).
 
   BPFO = n/2 (1 - d/D cos a)      BPFI = n/2 (1 + d/D cos a)
   BSF  = D/(2d) (1 - (d/D cos a)^2)   FTF = 1/2 (1 - d/D cos a)
 n = so bi, d = duong kinh bi, D = duong kinh vong chia (pitch), a = goc tiep xuc.
 
-Hinh hoc la thong so cua MAY (biet truoc khi trien khai), khong dung nhan -> khong ro ri.
-Dong du lieu khong co hinh hoc -> tan so loi = NaN; engine.rpm_table(fault=True) TU CHOI chay neu dong can dung bi NaN
-(khong tu dien gia tri doan).
+Hinh hoc la thong so cua may, biet truoc, khong lien quan nhan. Dong khong co hinh hoc cho NaN va
+engine.rpm_table(fault=True) se tu choi chay.
 """
 from __future__ import annotations
 
@@ -20,8 +19,8 @@ GEOMETRY = {
     "mfpt": (8, 0.235, 1.245, 0.0, "MFPT, vong bi NICE (inch)"),
     "pu_6203": (8, 6.75, 28.55, 0.0, "Paderborn 6203 (mm)"),
     "ottawa_6203": (8, 6.77, 28.50, 0.0, "Ottawa NSK 6203ZZ / FAFNIR 203KD, Sehri et al. 2023 Bang 2 (mm); goc khong ghi -> 0"),
-    # HUST: bai bao (Thuan & Hong 2023, Bang 1) chi cho duong kinh trong/ngoai, d bi, so bi; KHONG cho D.
-    # D lay xap xi = (trong + ngoai)/2 (xap xi chuan cho vong bi cau ranh sau). Ghi ro trong bao cao.
+    # HUST: bai bao (Thuan & Hong 2023, Bang 1) chi cho duong kinh trong/ngoai, d bi, so bi, khong cho D.
+    # Lay D ~ (trong + ngoai)/2, xap xi thuong dung cho vong bi cau ranh sau.
     "hust_6204": (8, 7.6, (20 + 47) / 2, 0.0, "HUST 6204, D xap xi (20+47)/2 (mm)"),
     "hust_6205": (9, 7.8, (25 + 52) / 2, 0.0, "HUST 6205, D xap xi (25+52)/2 (mm)"),
     "hust_6206": (9, 9.0, (30 + 62) / 2, 0.0, "HUST 6206, D xap xi (30+62)/2 (mm)"),

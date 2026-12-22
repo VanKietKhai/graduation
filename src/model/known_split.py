@@ -1,15 +1,10 @@
-"""known_split.py - CAP 1 "vong bi da biet, ban ghi moi" (ke hoach cap 1, 08/12/2026).
+"""Chia "vong bi da biet, ban ghi moi": moi vong bi co mat o ca train, val va test.
 
-Moi vong bi (moi lop) co mat o CA train, val va test. Chia moi bo thanh 5 PHAN, vong r: test = phan r,
-val = phan r+1, train = 3 phan con lai (giong cau truc vong cua v4.1).
-
-  PU     : theo LAN DO. Moi (vong bi, dieu kien) co ~20 lan do; xao tron (seed 42) roi gan phan = thu tu % 5.
-           Test/val la nhung lan ghi khac han train.
-  CWRU, MFPT, Ottawa: theo THOI GIAN trong tung file: file cat thanh 5 khoi lien tiep theo win_idx.
-           Bo GAP cua so dau moi khoi (tru khoi 0). GAP = 2 vi: cua so chong 50% (bo 1 la du cho val/test),
-           nhung khi co gian toc do (>1) train noi them nua sau cua cua so ke tiep (dataset.TrainSet._segment)
-           -> can bo 2 de doan noi them cung khong cham cua so cua phan sau.
-HUST (role != cv) khong bao gio vao cap 1.
+Moi bo chia thanh 5 phan; vong r: test = phan r, val = phan r+1, train = 3 phan con lai.
+  PU                 theo lan do: moi (vong bi, dieu kien) ~20 lan do, xao tron (seed 42) roi gan phan = thu tu % 5.
+  CWRU, MFPT, Ottawa theo thoi gian: moi file cat thanh 5 khoi lien tiep theo win_idx, bo GAP cua so dau moi khoi
+                     (tru khoi 0). GAP = 2 vi khi co gian toc do, train noi them nua sau cua cua so ke tiep.
+HUST khong dung o day.
 """
 from __future__ import annotations
 

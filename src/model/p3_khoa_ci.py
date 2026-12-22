@@ -1,19 +1,18 @@
-"""p3_khoa_ci.py - (a) KHOA ket qua pilot P3 bang SHA256 va (b) KHOANG TIN CAY bootstrap theo VONG BI (duyet 2026-12-14).
+"""Khoa ket qua pilot P3 bang SHA256 va tinh khoang tin cay bootstrap theo vong bi.
 
-  set AIP491_PIPELINE=C:\\FPT\\AIP491\\Bearing_Fault_Diagnosis_Project\\pipeline1
+  set AIP491_PIPELINE=<thu muc pipeline>
   python p3_khoa_ci.py --p3 result\\p3_pilot --runs result --store <store_v41>
 
-(a) Lan dau: ghi <p3>/P3_KHOA.json = SHA256 cua 5 file ket qua pilot, 15 file preds_test.csv.gz v6 da dung va 2 file code P3.
-    Cac lan sau: KIEM TRA lai tung SHA; file nao bi doi -> dung (khong bao gio ghi de file khoa).
-(b) Bootstrap ghep cap theo vong bi (khong train lai, chi doc p3_ban_ghi_test.csv.gz):
-    - don vi lay mau = VONG BI (group trong manifest), vi loi chu yeu theo tung vong bi, cac ban ghi cung vong bi khong doc lap;
-    - phan tang theo (vong, bo du lieu): moi lan lap rut co hoan lai dung so vong bi cua tang do -> giu cau truc fold
-      va giu cac bo co mat trong tung vong (chi so chinh van la TB deu bo);
-    - GHEP CAP: cung 1 tap vong bi rut ra dung cho v6, P3, gop va cho ca 3 mo hinh;
-    - chi so = chi so chinh (accuracy ban ghi, deu bo, TB sach/10/5/0 dB, TB 5 vong) va accuracy gop chung;
-    - B = 2000 lan, seed 2026, khoang phan vi 95 %. Kiem tra: diem uoc luong (trong so = 1) PHAI trung p3_ket_qua.csv.
-    Chi do bien thien do MAU VONG BI TEST (mo hinh co dinh), khong do bien thien do train lai / seed khac.
-Ghi: <p3>/P3_KHOA.json, <p3>/p3_ci.md, <p3>/p3_ci.csv. Chi numpy + pandas.
+Khoa: lan dau ghi P3_KHOA.json (SHA256 cua 5 file ket qua pilot, 15 preds_test.csv.gz v6 va 2 file code P3);
+cac lan sau kiem tra lai tung SHA, sai thi dung.
+
+Bootstrap ghep cap (chi doc p3_ban_ghi_test.csv.gz):
+  - don vi lay mau la vong bi, vi cac ban ghi cung vong bi khong doc lap;
+  - phan tang theo (vong, bo du lieu), rut co hoan lai dung so vong bi cua tang;
+  - cung tap vong bi dung cho v6, P3, gop va ca 3 mo hinh;
+  - B = 2000, seed 2026, khoang phan vi 95%. Diem uoc luong (trong so 1) phai trung p3_ket_qua.csv.
+  Chi do bien thien do mau vong bi test, khong do bien thien do train lai.
+Ghi P3_KHOA.json, p3_ci.md, p3_ci.csv.
 """
 from __future__ import annotations
 
@@ -119,7 +118,7 @@ def prepare(rec: pd.DataFrame, snrs=BG.SNR_CHINH):
 
 
 def draw_weights(B: pd.DataFrame, nboot: int, seed: int) -> np.ndarray:
-    """[nboot, K] so lan moi vong bi duoc rut; rut co hoan lai TRONG tung tang (vong, bo), giu kich thuoc tang."""
+    """[nboot, K] so lan moi vong bi duoc rut, co hoan lai trong tung tang (vong, bo)."""
     rng = np.random.default_rng(seed)
     W = np.zeros((nboot, len(B)))
     for _, ix in B.groupby(["round", "dataset"]).indices.items():
@@ -128,7 +127,7 @@ def draw_weights(B: pd.DataFrame, nboot: int, seed: int) -> np.ndarray:
 
 
 def metrics(W: np.ndarray, B: pd.DataFrame, n: np.ndarray, corr: dict, groups) -> dict:
-    """W [nb, K] -> {(g, c, 'deu'|'gop'): [nb]}: chi so chinh (deu bo) va gop chung, TB SNR roi TB vong."""
+    """W [nb, K] -> {(g, c, 'deu'|'gop'): [nb]}: TB deu bo va gop chung, TB SNR roi TB vong."""
     out = {}
     rounds = sorted(B["round"].unique())
     for g in groups:

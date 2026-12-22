@@ -1,22 +1,18 @@
-"""p3_hust.py - P3 tren HUST + gop voi CNN, CHAM DUNG 1 LAN (ke hoach HUST 2026-12-17, "Dong y trien khai").
+"""P3 tren HUST va gop voi CNN. HUST chi cham 1 lan.
 
-  set AIP491_PIPELINE=C:\\FPT\\AIP491\\Bearing_Fault_Diagnosis_Project\\pipeline1
+  set AIP491_PIPELINE=<thu muc pipeline>
   H1  python p3_hust.py --store <store_v41> --runs result --p3 result\\p3_pilot --noise-split noise_v8\\noise_split.json --chuan-bi
-  H2  python score_hust.py ... (lenh day du do H1 in ra; MOT lenh, ghi HUST_DA_CHAM.lock)
+  H2  python score_hust.py ...      (lenh day du do H1 in ra)
   H3  python p3_hust.py --runs result --cham
 
-H1 --chuan-bi (CPU, chay lai duoc cho toi khi HUST bi cham):
-  - tu choi neu <runs>/HUST_DA_CHAM.lock da co; kiem tra khoa P3 (P3_KHOA.json).
-  - moi vong: fit lai DUNG bien the P3 da chot tu cache pilot, du doan giao thuc 1 phai trung >= 99,9 % ban da khoa
-    (giong p3_giao_thuc2.py) -> khong thi dung, HUST chua bi dung toi.
-  - dac trung HUST test giao thuc 2 (cung cua so Noise15 ma CNN thay: kieu 'p2', seed 42), 6 muc SNR.
-  - nen khoe A (chinh) = ban ghi normal SACH cua hust_adapt (6204/6205, khong thuoc test); B = nen gop train+val cua vong.
-  - P3 moi ban ghi = TB xac suat 5 mo hinh theo vong (A va B). KHONG tinh chi so nao.
-  - ghi <out>/p3_hust_logp.csv.gz + pre_registration_p3_hust.json (nhom se cham, chi so chinh, SHA file log p) va in lenh H2.
-H3 --cham (CPU, chay 1 lan): can HUST_DA_CHAM.lock da xong, chot truoc co TRUOC lock, SHA log p khop, cung ban chia nhieu.
-  Gop log_softmax(TB log p 22 cua so CNN) + log p_P3 (1:1 nhu pilot). Chi so chinh: accuracy ban ghi, TB sach/10/5/0 dB,
-  v8 + P3 (A), tung mo hinh va TB 3. CHI BAO CAO (khong co nguong). Ghi p3_hust_ket_qua.md/.csv + P3_HUST_DA_CHAM.lock.
-KHONG sua score_hust.py / p3_pilot.py / p3_dac_trung.py / best.pt / selection_*.json.
+--chuan-bi (chay lai duoc cho toi khi HUST bi cham):
+  - tu choi neu da co HUST_DA_CHAM.lock; kiem tra P3_KHOA.json.
+  - moi vong fit lai bien the P3 da chot, du doan giao thuc 1 phai trung >= 99,9% ban da khoa.
+  - dac trung HUST giao thuc 2 (cung cua so Noise15 voi CNN), 6 muc SNR.
+  - nen khoe A = ban ghi normal sach cua hust_adapt (6204/6205); B = nen gop train+val cua vong.
+  - ghi p3_hust_logp.csv.gz + pre_registration_p3_hust.json, khong tinh chi so nao.
+--cham (chay 1 lan sau H2): gop log_softmax(TB log p 22 cua so CNN) + log p_P3 theo ty le 1:1.
+  Chi so: accuracy ban ghi, TB sach/10/5/0 dB. Ghi p3_hust_ket_qua.md/.csv + P3_HUST_DA_CHAM.lock.
 """
 from __future__ import annotations
 
@@ -62,8 +58,7 @@ def _json(p: Path) -> dict | None:
 
 # ---------------------------------------------------------------- nhom se cham
 def default_groups(runs: Path) -> tuple[list[str], list[str]]:
-    """(chinh, doi_chung): chinh = bo dung tiep (selection_v9 neu co, khong thi selection_v8); doi chung = 3 nhom v6
-    (selection_v6) + ResNet18 v9b bien the da chot neu v9b dung som."""
+    """(chinh, doi_chung): chinh = bo trong selection_v9 (hoac v8); doi chung = 3 nhom v6 + ResNet18 v9b neu co."""
     s9, s8, s6 = _json(runs / "selection_v9.json"), _json(runs / "selection_v8.json"), _json(runs / "selection_v6.json")
     if s8 is None:
         raise SystemExit("chua co selection_v8.json: HUST cham sau khi khoa v8")
@@ -172,7 +167,7 @@ def chuan_bi(a) -> dict:
     if np.isnan(orders_for_rows(te_meta.dataset.values, te_meta.group.values)).any():
         raise SystemExit("thieu hinh hoc vong bi HUST (hinh_hoc_vong_bi.py)")
     mdls, tai_lap = {}, {}
-    for r in rounds:                                                   # buoc 1: tai lap P3 TRUOC khi tinh gi tren HUST
+    for r in rounds:                                                   # tai lap P3 truoc khi dung HUST
         mdl, cal, tl = refit_round(st, m, r, reg, p3, cap, old)
         mdls[r], tai_lap[r] = (mdl, cal), tl
     cdir = out / "cache" / f"hust_{reg['params_sha'][:10]}_{nsp['sha256'][:10]}"
@@ -193,7 +188,7 @@ def chuan_bi(a) -> dict:
         mu, sd = base_A(Fa, cal)
         mdl.cal = dict(cal, hust=(mu, sd))
         PA += np.exp(mdl.logp(Te)) / len(mdls)
-        mdl.cal = cal                                                  # B: khong co khoa 'hust' -> nen gop (nhanh du phong pilot)
+        mdl.cal = cal                                                  # B: dung nen gop
         PB += np.exp(mdl.logp(Te)) / len(mdls)
     D = Te[KEY + ["dataset", "group", "label_id", "rpm"]].copy()
     D[LA], D[LB] = np.log(np.clip(PA, 1e-12, None)), np.log(np.clip(PB, 1e-12, None))
@@ -224,8 +219,7 @@ def _f1(y, p) -> float:
 
 
 def boot_ci(B: pd.DataFrame, stats: dict, nboot: int = NBOOT, seed: int = BOOT_SEED) -> pd.DataFrame:
-    """B: 1 dong/ban ghi (chi muc chinh) co vong_bi, label_id va cot dung/sai. stats: ten -> ham(dict cot -> acc) tren tong theo vong bi.
-    Rut vong bi co hoan lai trong tung lop (giu so vong bi moi lop)."""
+    """Bootstrap theo vong bi: rut co hoan lai trong tung lop. B: 1 dong/ban ghi; stats: ten -> ham tinh acc."""
     cols = sorted({c for f in stats.values() for c in f[1]})
     agg = B.groupby("vong_bi").agg(lop=("label_id", "first"), n=("label_id", "size"), **{c: (c, "sum") for c in cols})
     rng = np.random.default_rng(seed)
@@ -256,7 +250,7 @@ def cham(a) -> dict:
         raise SystemExit(f"{runs / HUST_LOCK} chua co hoac chua xong: chay H2 (score_hust.py) truoc")
     if (out / LOCK3).exists():
         raise SystemExit(f"{out / LOCK3} da co: P3 HUST da cham, khong cham lai")
-    if not lk["started"] >= rg["thoi_diem"]:                  # H1 tu choi chay khi lock da co -> chot truoc luon truoc lock
+    if not lk["started"] >= rg["thoi_diem"]:
         raise SystemExit(f"chot truoc P3 ({rg['thoi_diem']}) KHONG co truoc luc cham HUST ({lk['started']}) -> khong hop le")
     if sha(out / LOGP) != rg["logp_sha256"]:
         raise SystemExit(f"{out / LOGP} da doi sau khi chot")

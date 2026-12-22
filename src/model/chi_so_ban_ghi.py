@@ -1,30 +1,22 @@
-"""chi_so_ban_ghi.py - CHI SO THEO BAN GHI cho moc 75% (dinh nghia chot voi nguoi dung 2026-12-14).
-
-Tinh lai tu preds_test.csv.gz da co (KHONG train lai, KHONG sua file nao trong thu muc run).
+"""Chi so theo ban ghi (~2 s) tinh lai tu preds_test.csv.gz, khong train lai.
 
   python chi_so_ban_ghi.py --runs result
   python chi_so_ban_ghi.py --runs result --groups resnet18_cbam1_pre1_bal0_hyb1_v6,convnext_tiny_cbam1_pre1_bal0_hyb1_v6
-  python chi_so_ban_ghi.py --runs result --noise white     # bang phu: doc preds_test_white.csv.gz (evaluate.py --noise white)
-  python chi_so_ban_ghi.py --runs result --noise noise15   # v8, GIAO THUC 2: doc preds_test_p2.csv.gz -> chi_so_ban_ghi_p2.md/.csv
+  python chi_so_ban_ghi.py --runs result --noise white     # doc preds_test_white.csv.gz
+  python chi_so_ban_ghi.py --runs result --noise noise15   # giao thuc 2: preds_test_p2.csv.gz -> chi_so_ban_ghi_p2.md/.csv
 
-Mac dinh: 3 nhom v5 + 3 nhom v6 + 3 nhom v7 (nhom nao co lan chay trong --runs thi tinh).
+Mac dinh tinh cac nhom v5, v6, v7 co trong --runs.
 
-Dinh nghia (ghi y nguyen vao bao cao):
-  - Ban ghi = 22 cua so lien tiep cua cung 1 file, cung muc SNR. Cua so 2048 mau, buoc 1024, 12 kHz
-    -> 2048 + 21*1024 = 23 552 mau ~ 1,96 s. Ban ghi thu j gom cac cua so co chi so k = 22j .. 22j+21;
-    chi giu ban ghi DU 22 cua so; phan le cuoi file bi bo.
-  - Quyet dinh cua 1 ban ghi = argmax TONG log-xac suat cua 22 cua so (xac suat cat duoi o 1e-6).
-  - Nhieu van tron theo tung cua so nhu luc cham (noise.fixed_rng theo uid), khong phai 1 doan nhieu lien tuc.
-  - CHI SO CHINH (moc 75%): accuracy theo ban ghi, TRUNG BINH DEU cac bo co mat trong fold test
-    (CWRU, MFPT, PU, Ottawa; fold 2 khong co MFPT nen vong 2 la 3 bo), trung binh 4 muc sach / 10 / 5 / 0 dB
+Dinh nghia:
+  - Ban ghi = 22 cua so lien tiep cung file, cung muc SNR (2048 + 21*1024 = 23 552 mau ~ 1,96 s).
+    Ban ghi j gom cua so k = 22j .. 22j+21, phan le cuoi file bi bo.
+  - Quyet dinh = argmax tong log-xac suat cua 22 cua so (xac suat cat duoi o 1e-6).
+  - Nhieu van tron theo tung cua so nhu luc cham.
+  - Chi so chinh: accuracy ban ghi, trung binh deu cac bo co mat trong fold test, trung binh 4 muc sach/10/5/0 dB
     trong tung vong, roi TB +- SD qua 5 vong. Dat moc neu TB >= 0.75.
-  - Luon bao cao kem: accuracy gop moi ban ghi (PU ~88% so ban ghi), macro-F1 (deu bo va gop), muc -5 / -10 dB
-    (bai kiem tra suc chiu dung), cung chi so tinh theo cua so (khong gop) de doi chieu, va do nhay khi gop bang
-    TB softmax thay vi tong log.
-  - Luu y khi bao cao: cach "deu bo" duoc chon SAU KHI da xem so ban ghi cua v5 (cach nay da duoc de xuat lam
-    chi so phu tu 2026-12-07).
-Chi so BAO CAO cho moc 75%: khong doi cac selection_*.json da khoa; quy tac nhan phien ban moi (neu co) dang ky rieng.
-Ghi: <runs>/chi_so_ban_ghi.md va <runs>/chi_so_ban_ghi.csv. Chi dung numpy + pandas (khong sklearn).
+  - Kem theo: accuracy gop chung, macro-F1, muc -5/-10 dB, chi so theo cua so va gop bang TB softmax.
+  - Cach lay trung binh deu bo duoc chot sau khi da xem so ban ghi cua v5.
+Ghi <runs>/chi_so_ban_ghi.md va .csv.
 """
 from __future__ import annotations
 
