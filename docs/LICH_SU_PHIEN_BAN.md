@@ -19,6 +19,9 @@ Chỉ số: **Chỉ số 1** = macro-F1 cửa sổ, TB 6 SNR; **bản ghi** = ac
 | Demo | Giao diện Gradio dùng đúng hệ cuối v8 + P3: mẫu có sẵn (chống rò rỉ theo vòng), tải tệp từ giàn khác, thanh nhiễu; Windows + Mac | `src/demo/*` | `src/demo/README.md` | Không đổi kết quả; tự kiểm tra khớp kết quả đã khóa khi đóng gói |
 | Demo UI 2 | Dashboard tối / sáng (header, thanh bên, lưới thẻ), skeleton khi chạy, hiệu ứng nút; dạng sóng 1D, dải 22 cửa sổ + bỏ phiếu đa số (chỉ hiển thị), Grad-CAM nhánh ảnh CWT | `src/demo/giao_dien/*`, `giai_thich.py`, `app.py` | `src/demo/README.md` (mục Giao diện) | `suy_luan.py` không đổi nên kết quả vẫn khớp; selftest demo thêm 14 kiểm tra |
 
+| Ablation TF (sau HUST) | Chỉ đổi biểu diễn: CWT mexh / cmor / STFT so với CWT morl (ResNet18, công thức v8); thêm CNN 1D trên cửa sổ thô; chỉ báo cáo | `pipeline/cwt_core.py` (`make_tf`), `train.py`/`evaluate.py` (`--bieu-dien`, `--backbone cnn1d`), `models.py`, `ablation_tf.py` | `HUONG_DAN_ABLATION_TF.md` | Chưa chạy (Kaggle `K19_TF_*`) |
+| Kiểm thử + registry | `tests/` (pytest bộ nhanh + bọc selftest), CI GitHub Actions, `docs/EXPERIMENT_REGISTRY.csv` điền từ báo cáo | `tests/*`, `.github/workflows/tests.yml` | `tests/README.md` | Không đổi kết quả |
+
 Hệ cuối dùng để chấm HUST: **v8 (CNN chính) + P3 (bổ trợ)**.
 
 ## Nhật ký commit (nhánh `aip491-code-v9`)
@@ -40,4 +43,10 @@ Hệ cuối dùng để chấm HUST: **v8 (CNN chính) + P3 (bổ trợ)**.
 | 18/12 | `62362dc` | Demo: giao diện dashboard mới (`giao_dien/`), `app.py` chỉ còn phần khởi động |
 | 18/12 | `9c1bb71` | Demo: selftest thêm 14 kiểm tra cho Grad-CAM và giao diện mới |
 | 18/12 | `18d9663` | Tài liệu: hướng dẫn giao diện demo mới |
-| 20/12 | (commit này) | Hướng dẫn tổng `docs/HUONG_DAN_TONG.md`; README trỏ tới; demo README thêm cách đặt `AIP491_PIPELINE` và chạy `python app.py` |
+| 20/12 | `844588c`, `6ee9323` | Hướng dẫn tổng `docs/HUONG_DAN_TONG.md`; README trỏ tới; demo README thêm cách đặt `AIP491_PIPELINE` và chạy `python app.py` |
+| 22/12 | `ad64260` | `trich_so_bao_ve.py`: gom số còn thiếu cho bảo vệ (chỉ đọc kết quả đã khóa) |
+| 22/12 | `0901179` | `docs/EXPERIMENT_REGISTRY.csv`: 64 dòng, mỗi nhóm run một dòng, kèm nguồn số |
+| 22/12 | `8371a07` | `tests/` (pytest: 25 kiểm tra nhanh + bọc 3 selftest) và CI GitHub Actions |
+| 22/12 | `7519a36` | Ablation biểu diễn: `make_tf` (mexh, cmor, STFT), `--bieu-dien`, `ablation_tf.py`, selftest |
+| 22/12 | `e06966e` | CNN 1D (`--backbone cnn1d`, ablation T4) |
+| 22/12 | (commit này) | Tài liệu: `HUONG_DAN_ABLATION_TF.md`, README (tests, registry, sửa câu "chia theo file" thành "theo vòng bi"), lịch sử phiên bản |

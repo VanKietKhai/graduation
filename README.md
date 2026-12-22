@@ -10,7 +10,8 @@
 - Lịch sử phiên bản (mỗi bản đổi file nào, kết quả ra sao): [docs/LICH_SU_PHIEN_BAN.md](docs/LICH_SU_PHIEN_BAN.md).
 - Dữ liệu: CWRU, MFPT, PU (Paderborn), Ottawa (train/val/test theo vòng bi, 5 vòng); HUST là tập ngoài, chấm một lần.
 - Bài toán chính: 4 lớp - Normal, Outer, Inner, Ball. Mô hình: CWT + 53 đặc trưng vật lý (hybrid), ResNet18 / EfficientNet-B0 / ConvNeXt-Tiny.
-- Hướng dẫn chạy từng phiên bản: [docs/huong_dan/](docs/huong_dan/) (mới nhất: `HUONG_DAN_HUST.md`).
+- Hướng dẫn chạy từng phiên bản: [docs/huong_dan/](docs/huong_dan/) (mới nhất: `HUONG_DAN_ABLATION_TF.md`, ablation biểu diễn sau HUST).
+- Sổ đăng ký thí nghiệm (mỗi nhóm run một dòng, kèm nguồn số): [docs/EXPERIMENT_REGISTRY.csv](docs/EXPERIMENT_REGISTRY.csv).
 - Báo cáo kết quả tổng hợp v4.1 → v9 và HUST: [docs/BAO_CAO_KET_QUA.md](docs/BAO_CAO_KET_QUA.md).
 - Demo (Gradio, chạy trên Windows và MacBook): [src/demo/README.md](src/demo/README.md).
 
@@ -18,7 +19,7 @@
 
 `NPZ rung thô -> manifest và split theo file -> chuẩn hóa/windowing -> CWT scalogram -> transfer learning -> đánh giá -> demo`
 
-Nguyên tắc quan trọng nhất: chia train/validation/test theo **file gốc trước khi tạo sliding windows**. Không được đưa các windows từ cùng một file vào nhiều split.
+Nguyên tắc quan trọng nhất: chia train/validation/test theo **vòng bi** (69 vòng bi, 5 vòng; `src/pipeline/files_folds.csv`) trước khi tạo sliding windows. Mọi file và cửa sổ của cùng một vòng bi chỉ nằm ở một tập.
 
 ## Cấu trúc
 
@@ -32,7 +33,7 @@ src/model/       Mô hình, train/evaluate, chọn phiên bản (summarize.py), 
                  HUST (p3_hust.py + score_hust.py), selftest_model.py - bảng file theo vai trò: src/model/README.md
 configs/         Cấu hình thí nghiệm ban đầu (tuần 1)
 docs/            Backlog, outline báo cáo, kế hoạch demo, literature matrix, hướng dẫn chạy, kết quả kiểm kê dữ liệu
-tests/           (dành cho kiểm thử pytest; selftest hiện nằm trong src/pipeline và src/model)
+tests/           Kiểm thử pytest: bộ nhanh (test_nhanh.py) + bọc 3 bộ selftest (tests/README.md); CI ở .github/workflows
 ```
 
 Không đưa lên git: dữ liệu gốc, kho cửa sổ `store_v41/`, kho nhiễu, thư mục kết quả `result/`, trọng số `*.pt`, file zip (xem `.gitignore`).
@@ -40,8 +41,9 @@ Không đưa lên git: dữ liệu gốc, kho cửa sổ `store_v41/`, kho nhi�
 ## Kiểm thử nhanh (CPU, dữ liệu giả lập)
 
 ```bash
-cd src/pipeline && python selftest.py          # SELFTEST PASS (90 kiem tra), ~1 phut
-cd ../model && python selftest_model.py         # SELFTEST MODEL PASS (257 kiem tra), ~30-50 phut
+pytest tests -m "not cham"                      # kiem tra nhanh (25), < 1 phut - xem tests/README.md
+cd src/pipeline && python selftest.py          # SELFTEST PASS (102 kiem tra), ~1 phut
+cd ../model && python selftest_model.py         # SELFTEST MODEL PASS (khoang 270 kiem tra), ~30-50 phut
 cd ../demo && python selftest_demo.py           # SELFTEST DEMO PASS, ~15 phut
 ```
 
