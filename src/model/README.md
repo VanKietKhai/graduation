@@ -41,6 +41,7 @@ Hướng dẫn chạy từng bước: [`docs/huong_dan/`](../../docs/huong_dan/)
 | `baseline_dac_trung.py` | Mốc so sánh đơn giản (MLP/kNN trên đặc trưng) |
 | `known_split.py` | Chia "cấp 1" (vòng bi đã biết, bản ghi mới) |
 | `check_zero_power.py` | Kiểm tra cửa sổ/đoạn nhiễu im lặng |
+| `trich_so_bao_ve.py` | Gom số bổ sung cho bảo vệ (chỉ đọc `result\`): per-class P/R/F1, weighted-F1, ma trận nhầm (cửa sổ, bản ghi, v8+P3, HUST), số cửa sổ từng vòng, gamma CBAM, độ trễ CPU → `result\so_bao_ve\so_bao_ve.md` |
 
 ## 5. Nhánh P3 (phổ đường bao theo bậc lỗi, bổ trợ cho CNN)
 
