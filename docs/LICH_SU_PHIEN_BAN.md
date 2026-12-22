@@ -51,3 +51,4 @@ Hệ cuối dùng để chấm HUST: **v8 (CNN chính) + P3 (bổ trợ)**.
 | 22/12 | `e06966e` | CNN 1D (`--backbone cnn1d`, ablation T4) |
 | 22/12 | `2f8737b` | Tài liệu: `HUONG_DAN_ABLATION_TF.md`, README (tests, registry, sửa câu "chia theo file" thành "theo vòng bi"), lịch sử phiên bản |
 | 22/12 | `7bd54e8` | selftest_model: ngưỡng tái lập evaluate theo thiết bị (CPU 1e-4, GPU AMP 2e-2) |
+| 22/12 | `190dae3` | Sửa 9 chỗ mâu thuẫn giữa tài liệu và code (BAO_CAO, README, pipeline README, configs/base.yaml, LITERATURE_MATRIX) |
