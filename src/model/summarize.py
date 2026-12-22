@@ -1,49 +1,21 @@
-"""summarize.py - gop cac lan chay, ap dung QUY TAC CHON MO HINH GHI TRUOC (ke hoach v4.1 muc 4.5), ghi selection.json.
+"""Gop ket qua cac lan chay va chon mo hinh theo quy tac da dinh truoc. Moi file selection_*.json chi ghi 1 lan.
 
-  python summarize.py --runs runs                 # can du 5 vong cho moi backbone, ghi selection.json + summary.md
-  python summarize.py --runs runs --preview       # xem bang khi chua du 5 vong; KHONG ghi selection.json
+  python summarize.py --runs runs              # v4.1: can du 5 vong moi backbone -> selection.json
+  python summarize.py --runs runs --preview    # chi xem bang, khong ghi file
 
-Quy tac (chot truoc khi train):
-  1. Chi so chinh: macro-F1 tren fold test, trung binh deu 6 muc SNR, roi trung binh 5 vong.
-  2. Pha hoa chi khi chenh nhau duoi 0.01 so voi mo hinh dung dau. Xet lan luot:
-     (a) macro-F1 trung binh o 0/-5/-10 dB, (b) recall lop ball, (c) it tham so hon.
-     O (a) va (b) dung cung nguong 0.01: chenh duoi 0.01 thi coi la hoa va xet tieu chi ke tiep.
-Chi tinh cac lan chay chinh: co CBAM, pretrained, can bang (ten nhom *_cbam1_pre1_bal1).
+Quy tac chon (v4.1):
+  1. Chi so 1 = macro-F1 fold test, trung binh 6 muc SNR, roi trung binh 5 vong.
+  2. Chenh duoi 0.01 so voi mo hinh dung dau thi coi la hoa, xet tiep lan luot:
+     (a) macro-F1 o 0/-5/-10 dB, (b) recall lop ball, (c) it tham so hon.
 
-v4.2 (ke hoach v4.2, ghi truoc khi chay):  python summarize.py --runs runs --v42 [--preview]
-  Can selection.json (v4.1) da khoa. Doc 3 nhom *_cbam1_pre1_bal1_hyb1 (du 5 vong).
-  1. Hybrid co giup khong: tung backbone, Chi so 1 hybrid - Chi so 1 ban chi CWT (cung 5 fold); "giup" khi >= +0.01.
-  2. Thang v4.2: cung quy tac 4.5 tren 3 nhom hybrid.
-  3. Mo hinh CUOI (cham HUST, gian 608): thang v4.2 neu hon thang v4.1 it nhat 0.01, neu khong giu thang v4.1.
-  Ghi selection_v42.json + summary_v42.md (1 lan, khong ghi de). selection.json KHONG bi dong vao.
-
-v5 (ke hoach v5, ghi truoc khi chay):  python summarize.py --runs runs --v5 [--preview]
-  Can selection_v42.json da khoa. Doc 3 nhom v4.2 *_hyb1 va 3 nhom v5 *_hyb1_v5 (du 5 vong).
-  1. NHAN v5 cho CA 3 model neu TB Chi so 1 cua 3 nhom v5 >= TB cua 3 nhom v4.2 + 0.01 (moc v4.2 0.4201 -> nguong 0.4301).
-     Khong tron (model nay v5, model kia v4.2).
-  2. Bo dang dung (v5 neu nhan, neu khong v4.2): ghi ca 3 nhom (final_groups). Nhom 'final_group' (bat buoc co khi cham
-     HUST) = thang theo quy tac 4.5 trong bo dang dung.
-  Ghi selection_v5.json + summary_v5.md (1 lan, khong ghi de). selection.json, selection_v42.json KHONG bi dong vao.
-v6 (ke hoach v6, ghi truoc):  python summarize.py --runs runs --v6 [--preview]
-  Can selection_v5.json da khoa. Moc = 3 nhom "bo dung tiep" trong selection_v5.json (final_groups). v6 = 3 nhom
-  <backbone>_cbam1_pre1_bal0_hyb1_v6 (du 5 vong). NHAN v6 cho CA 3 model neu TB Chi so 1 v6 >= TB moc + 0.01
-  (moc v5 0.5356 -> nguong 0.5456); khong dat thi giu bo cu. Bang phu (CHI bao cao): quy tac chon checkpoint cu trong
-  cung lan chay (metrics_test_quytaccu.json) va doi chung B3 *_bal0_hyb1_v5 neu co. Ghi selection_v6.json + summary_v6.md 1 lan.
-v7 (ke hoach v7, ghi truoc):  python summarize.py --runs runs --v7 [--preview]
-  Can selection_v6.json da khoa. Moc = 3 nhom "bo dung tiep" trong selection_v6.json. v7 = 3 nhom
-  <backbone>_cbam1_pre1_bal0_hyb1_v7 (= v6 + 14 dac trung tan so loi). NHAN v7 cho CA 3 model neu TB Chi so 1 v7 >= TB moc
-  + 0.01 (moc v6 0.5586 -> nguong 0.5686); khong dat thi giu bo cu va bao cao ket qua am. Chi so phu (CHI bao cao):
-  ty le inner -> outer, recall ball o -10 dB (gop 5 vong), quy tac checkpoint cu. Ghi selection_v7.json + summary_v7.md 1 lan.
-v8 (ke hoach nhieu da dang, ghi truoc 2026-12-14). MOI so sanh v8 dung GIAO THUC 2 (test chi nhieu Noise15, file *_p2).
-  Buoc 1 - chon bien the CHI THEO VAL:  python summarize.py --runs runs --v8-bien-the [--preview]
-    3 nhom ResNet18: A1 *_v8_env0 (chi nhieu mau), A2 *_v8 (50% nhieu that), A3 *_v8_env100 (chi nhieu that), du 5 vong.
-    Diem = macro-F1 val (trong so EMA) tai epoch duoc chon (quy tac v6), TB 3 muc SNR val, TB 5 vong. KHONG doc file test.
-    Thang = diem cao nhat; chenh < 0.005 coi la hoa, uu tien A2 > A1 > A3. Ghi bien_the_v8.json 1 lan.
-  Buoc 2 - quyet dinh v8:  python summarize.py --runs runs --v8 [--preview]
-    Can bien_the_v8.json + lock moi nhat (selection_v7.json neu co, khong thi selection_v6.json). A0 = 3 nhom bo dang dung
-    cham lai bang giao thuc 2 (evaluate.py --noise noise15). v8 = 3 nhom cua bien the thang. NHAN v8 cho CA 3 model neu
-    TB Chi so 1 (p2) v8 >= TB A0 + 0.01 VA accuracy ban ghi deu bo (sach..0 dB, p2) v8 >= A0 - 0.005; khong thi giu bo cu.
-    Bao cao them: ty le sup ve normal o -5/-10 dB, khoang ho mien nhieu (p2v - p2), epoch tot nhat. Ghi selection_v8.json 1 lan.
+Cac ban sau (them --preview de chi xem):
+  --v42          hybrid CWT + dac trung; thay mo hinh cu neu hon it nhat 0.01   -> selection_v42.json
+  --v5           nhan v5 cho ca 3 model neu TB Chi so 1 >= moc + 0.01            -> selection_v5.json
+  --v6, --v7     tuong tu, moc la bo dang dung cua lan khoa truoc               -> selection_v6/v7.json
+  --v8-bien-the  chon bien the nhieu A1/A2/A3 chi theo val (hoa < 0.005)         -> bien_the_v8.json
+  --v8           giao thuc 2: nhan neu Chi so 1 >= A0 + 0.01 va acc ban ghi >= A0 - 0.005 -> selection_v8.json
+  --v9b-bien-the chon B1/B2 theo val                                             -> bien_the_v9b.json
+  --v9           quyet dinh v9b nhu v8; --dung-som khi khong the dat moc         -> selection_v9.json
 """
 from __future__ import annotations
 
@@ -126,7 +98,7 @@ def select(rows: list[dict], tol: float = TOL) -> tuple[dict, list[str]]:
 
 
 def _rate(preds: pd.DataFrame, true: int, pred: int) -> float | None:
-    """Ty le cua so lop that `true` bi du doan la `pred` (gop moi vong / SNR trong preds). Chi de bao cao."""
+    """Ty le cua so lop `true` bi du doan thanh `pred`."""
     g = preds[preds["label_id"] == true]
     return float((g["pred"] == pred).mean()) if len(g) else None
 
@@ -304,7 +276,7 @@ def main_v5(runs: Path, groups: dict, rows: list[dict], a) -> None:
 
 
 def _quytaccu(rounds: dict[int, Path]) -> float | None:
-    """TB Chi so 1 theo quy tac chon checkpoint cu (file *_quytaccu trong lan chay v6). Chi de bao cao."""
+    """TB Chi so 1 theo quy tac checkpoint cu (*_quytaccu)."""
     vals = []
     for d in rounds.values():
         f = d / "metrics_test_quytaccu.json"
@@ -320,7 +292,7 @@ def main_v6(runs: Path, groups: dict, rows: list[dict], a) -> None:
         raise SystemExit("can selection_v5.json da khoa truoc khi quyet dinh v6")
     s5 = json.loads(p5.read_text(encoding="utf-8"))
     bbs = a.backbones.split(",")
-    base = list(s5["final_groups"])                       # bo dang dung (v5 neu da nhan)
+    base = list(s5["final_groups"])
     by_bb = {g.split("_cbam")[0]: g for g in base}
     g6 = [f"{b}_cbam1_pre1_bal0_hyb1_v6" for b in bbs]
     by = {r["group"]: r for r in rows}
@@ -384,7 +356,7 @@ def main_v7(runs: Path, groups: dict, rows: list[dict], a) -> None:
         raise SystemExit("can selection_v6.json da khoa truoc khi quyet dinh v7")
     s6 = json.loads(p6.read_text(encoding="utf-8"))
     bbs = a.backbones.split(",")
-    by_bb = {g.split("_cbam")[0]: g for g in s6["final_groups"]}      # bo dang dung (v6 neu da nhan)
+    by_bb = {g.split("_cbam")[0]: g for g in s6["final_groups"]}
     g7 = [f"{b}_cbam1_pre1_bal0_hyb1_v7" for b in bbs]
     by = {r["group"]: r for r in rows}
     missing = [g for g in [by_bb.get(b, f"{b}?") for b in bbs] + g7 if g not in groups or sorted(groups[g]) != [0, 1, 2, 3, 4]]
@@ -441,7 +413,7 @@ def main_v7(runs: Path, groups: dict, rows: list[dict], a) -> None:
 
 # ---------------------------------------------------------------- v8 (giao thuc 2)
 V8_BIEN_THE = (("", "A2: 50% nhieu that + 50% nhieu mau v8"), ("_env0", "A1: chi nhieu mau v8"),
-               ("_env100", "A3: chi nhieu that"))          # thu tu = uu tien khi hoa
+               ("_env100", "A3: chi nhieu that"))          # thu tu uu tien khi hoa
 V8_HOA = 0.005
 
 
@@ -476,7 +448,7 @@ def main_v8_bien_the(runs: Path, a) -> None:
     res, missing = {}, []
     for sfx, name in V8_BIEN_THE:
         g = _v8_group("resnet18", sfx)
-        ds = _standard_dirs(runs, g, ("history.csv", "metrics_test_p2.json"))    # chi kiem tra lan chay da xong, KHONG doc so test
+        ds = _standard_dirs(runs, g, ("history.csv", "metrics_test_p2.json"))    # chi kiem tra da chay xong
         if sorted(ds) != [0, 1, 2, 3, 4]:
             missing.append(f"{g} ({len(ds)}/5 vong)")
         if not ds:
@@ -519,7 +491,7 @@ def _ban_ghi_p2(ds: dict[int, Path]) -> float:
 
 
 def _v8_extra(ds: dict[int, Path]) -> dict:
-    """Chi so phu (CHI bao cao): sup ve normal o -5/-10 dB, khoang ho p2v - p2, epoch tot nhat, train acc tai epoch do."""
+    """Chi so phu de bao cao: ty le sup ve normal o -5/-10 dB, khoang ho p2v - p2, epoch tot nhat, train acc."""
     P = pd.concat([pd.read_csv(d / "preds_test_p2.csv.gz", dtype={"snr": str}) for d in ds.values()], ignore_index=True)
     out = {}
     for s in ("-5", "-10"):
@@ -619,8 +591,8 @@ def main_v8(runs: Path, a) -> None:
     print("\n" + "\n".join(trail) + f"\n=> {'NHAN v8' if adopt else 'GIU bo cu'} | bo dung tiep: {use} (da ghi selection_v8.json)")
 
 
-# ---------------------------------------------------------------- v9b (ke hoach v9, chot truoc 2026-12-17)
-V9_BIEN_THE = (("cat", "B2: keo ve 900 v/ph + loc 2,47 kHz"), ("full", "B1: keo ve 900 v/ph, giu dai tan"))   # thu tu uu tien khi hoa
+# ---------------------------------------------------------------- v9b
+V9_BIEN_THE = (("cat", "B2: keo ve 900 v/ph + loc 2,47 kHz"), ("full", "B1: keo ve 900 v/ph, giu dai tan"))
 V9_HOA = 0.005
 
 
@@ -637,8 +609,8 @@ def _val_score(ds: dict[int, Path]) -> tuple[float, dict]:
 
 
 def main_v9b_bien_the(runs: Path, a) -> None:
-    """Chon B1/B2 bang VAL (macro-F1 EMA tai epoch chon, TB 5 vong, ResNet18); hoa < .005 -> B2. Di tiep EFF/CNX chi khi
-    diem val bien the thang >= diem val ResNet18 v8 (tinh lai tu history.csv, cung quy tac). KHONG doc file test."""
+    """Chon B1/B2 theo val (ResNet18, hoa < .005 thi lay B2). Chi chay tiep EFF/CNX khi diem val
+    cua bien the thang >= diem val ResNet18 v8. Khong doc file test."""
     out_f = runs / "bien_the_v9b.json"
     p8 = runs / "selection_v8.json"
     if not p8.is_file():
@@ -652,7 +624,7 @@ def main_v9b_bien_the(runs: Path, a) -> None:
     res, missing = {}, []
     for band, name in V9_BIEN_THE:
         g = _v9_group("resnet18", band)
-        ds = _standard_dirs(runs, g, ("history.csv", "metrics_test_p2.json"))     # chi kiem tra da xong, KHONG doc so test
+        ds = _standard_dirs(runs, g, ("history.csv", "metrics_test_p2.json"))
         if sorted(ds) != [0, 1, 2, 3, 4]:
             missing.append(f"{g} ({len(ds)}/5 vong)")
         if not ds:
@@ -755,14 +727,12 @@ def main_v9(runs: Path, a) -> None:
     print("\n" + "\n".join(trail) + f"\n=> {'NHAN v9b' if adopt else 'GIU v8'} | bo dung tiep: {use} (da ghi selection_v9.json)")
 
 
-V9_DUNG_SOM_BIEN = 0.02          # "khong the dat": TB can co cua cac model chua chay >= TB v8 cua chung + 0.02 (= 2 x TOL)
+V9_DUNG_SOM_BIEN = 0.02          # 2 x TOL
 
 
 def _v9_dung_som(runs: Path, a, s8, sv, gb, g9, ctrl, dirs, rows, lines, shas) -> None:
-    """Dung som v9b (ke hoach HUST, nguoi dung chon 2026-12-17): chi ResNet18 v9b da chay du 5 vong, cac model con lai CHUA chay
-    lan nao, va moc Chi so 1 (TB v8 + .01) khong the dat: TB can co cua cac model con lai >= TB v8 cua chung + 0.02.
-    Ghi selection_v9.json 1 lan voi adopt_v9b = False, bo dung tiep = 3 nhom v8 (giu mo hinh tieu bieu cua selection_v8.json).
-    Dung som chi co the lam v9b thiet (khong lam dep ket qua); bao cao ghi ro: dung SAU khi xem test ResNet18 v9b."""
+    """Dung v9b som khi moi chay ResNet18 va moc TB v8 + .01 khong the dat duoc nua
+    (cac model chua chay phai hon v8 cua chung it nhat 0.02). Ghi selection_v9.json voi adopt_v9b = False."""
     if a.preview:
         raise SystemExit("--dung-som khong dung cung --preview")
     if (runs / "selection_v9.json").exists():

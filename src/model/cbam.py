@@ -1,4 +1,4 @@
-"""cbam.py - khoi CBAM (Woo et al., ECCV 2018): chu y theo kenh roi chu y theo khong gian.
+"""Khoi CBAM (Woo et al., ECCV 2018): chu y theo kenh roi chu y theo khong gian.
 
 GatedCBAM: y = x + gamma * (CBAM(x) - x), gamma hoc duoc, khoi tao 0.
   -> Luc bat dau mo hinh giong het ban pretrained (CBAM khong lam hong trong so ImageNet);

@@ -1,23 +1,14 @@
-"""score_hust.py - CHAM HUST DUNG 1 LAN (ke hoach v4.1 muc 6.1, Chi so 2). Chi chay sau khi summarize.py da khoa selection.json.
+"""Cham HUST dung 1 lan, sau khi da khoa file chon mo hinh.
 
-  python score_hust.py --store <store_v41> --runs runs --i-confirm-final-hust
-  python score_hust.py ... --groups resnet18_cbam1_pre1_bal1,resnet18_cbam0_pre1_bal1   # them nhom doi chung trong CUNG lan cham
+  python score_hust.py --store <store_v41> --runs runs --i-confirm-final-hust --groups <nhom1,nhom2,...>
+  python score_hust.py ... --test-noise noise15 --noise-split noise_v8/noise_split.json   # bat buoc khi co lan chay v8
 
-- Tap: hust_test (6206, 6207, 6208), nhieu moi truong, 6 muc SNR, seed co dinh.
-- Moi nhom: trung binh softmax cua 5 mo hinh theo vong. Nhom moc 6.2 (vd *_dscwru): 1 mo hinh <nhom>_rall.
-- Kiem tra best.pt trung SHA256 ghi trong file chon mo hinh (khong doi trong so sau khi chon): nhom cuoi va MOI nhom
-  duoc liet ke co trong danh sach ung vien.
-- Thu tu uu tien file chon: selection_v6.json > selection_v5.json > selection_v42.json > selection.json.
-  Co lan chay v6 (*_v6_r*) ma chua co selection_v6.json thi tu choi.
-  Co lan chay v5 (*_v5_r*) ma chua co selection_v5.json thi tu choi. Cham ca 3 model:
-  --groups <3 nhom trong final_groups cua selection_v5.json> (them nhom doi chung neu can), MOT lenh duy nhat.
-- v9b (ke hoach v9): co lan chay *_v9_* ma chua co selection_v9.json (hoac bien_the_v9b.json voi di_tiep = false) thi tu choi;
-  nhom v9b duoc keo gian ve ref_rpm theo config (dataset.with_order), rpm HUST tu manifest.
-- v8 (ke hoach nhieu da dang): co lan chay v8 (*_v8_r*, *_v8_env*_r*) ma chua co selection_v8.json thi tu choi.
-  HUST cham bang GIAO THUC 2: --test-noise noise15 --noise-split noise_v8/noise_split.json (nhieu chi tu bo Noise15).
-  Ket qua ghi preds_hust_p2.csv.gz / metrics_hust_p2.json. Co lan chay v8 thi BAT BUOC --test-noise noise15.
-- Ghi runs/HUST_DA_CHAM.lock ngay truoc khi cham; neu file nay da co thi tu choi chay.
-  Vi vay hay liet ke MOI nhom can cham (mo hinh chinh + doi chung) trong cung mot lenh.
+- Tap hust_test (6206, 6207, 6208), 6 muc SNR, seed co dinh.
+- Moi nhom: trung binh softmax cua 5 mo hinh theo vong (nhom _rall: 1 mo hinh).
+- best.pt phai trung SHA256 ghi trong file chon mo hinh. Dung file chon moi nhat
+  (selection_v9 > v8 > v7 > v6 > v5 > v42 > selection.json); co lan chay cua ban moi ma chua khoa thi tu choi.
+- Ghi HUST_DA_CHAM.lock ngay truoc khi cham, da co thi tu choi, nen phai liet ke moi nhom can cham
+  (ke ca doi chung) trong cung mot lenh.
 """
 from __future__ import annotations
 
@@ -60,27 +51,27 @@ def main(argv=None) -> None:
     sel = json.loads(selp.read_text(encoding="utf-8"))
     final, cands = sel["winner_group"], sel["candidates"]
     p42 = runs / "selection_v42.json"
-    if p42.is_file():                                     # v4.2: mo hinh cuoi = theo quy tac 3 cua ke hoach v4.2
+    if p42.is_file():
         s42 = json.loads(p42.read_text(encoding="utf-8"))
         final, cands = s42["final_group"], s42["candidates"] + sel["candidates"]
     elif any(runs.glob("*_hyb1_r[0-4]")):
         raise SystemExit("co lan chay hybrid (v4.2) nhung chua co selection_v42.json: chay summarize.py --v42 truoc khi cham HUST")
     p5 = runs / "selection_v5.json"
-    if p5.is_file():                                      # v5: bo dung tiep (v5 hoac v4.2) theo ke hoach v5
+    if p5.is_file():
         s5 = json.loads(p5.read_text(encoding="utf-8"))
         final, cands = s5["final_group"], s5["candidates"] + cands
         print(f"selection_v5.json: {'NHAN v5' if s5['adopt_v5'] else 'GIU v4.2'} | bo dung tiep {s5['final_groups']}")
     elif any(runs.glob("*_v5_r[0-4]")):
         raise SystemExit("co lan chay v5 nhung chua co selection_v5.json: chay summarize.py --v5 truoc khi cham HUST")
     p6 = runs / "selection_v6.json"
-    if p6.is_file():                                      # v6: bo dung tiep (v6 hoac bo cu) theo ke hoach v6
+    if p6.is_file():
         s6 = json.loads(p6.read_text(encoding="utf-8"))
         final, cands = s6["final_group"], s6["candidates"] + cands
         print(f"selection_v6.json: {'NHAN v6' if s6['adopt_v6'] else 'GIU bo cu'} | bo dung tiep {s6['final_groups']}")
     elif any(runs.glob("*_v6_r[0-4]")):
         raise SystemExit("co lan chay v6 nhung chua co selection_v6.json: chay summarize.py --v6 truoc khi cham HUST")
     p7 = runs / "selection_v7.json"
-    if p7.is_file():                                      # v7: bo dung tiep (v7 hoac bo cu) theo ke hoach v7
+    if p7.is_file():
         s7 = json.loads(p7.read_text(encoding="utf-8"))
         final, cands = s7["final_group"], s7["candidates"] + cands
         print(f"selection_v7.json: {'NHAN v7' if s7['adopt_v7'] else 'GIU bo cu'} | bo dung tiep {s7['final_groups']}")
@@ -88,7 +79,7 @@ def main(argv=None) -> None:
         raise SystemExit("co lan chay v7 nhung chua co selection_v7.json: chay summarize.py --v7 truoc khi cham HUST")
     p8 = runs / "selection_v8.json"
     has_v8 = any(runs.glob("*_v8_r[0-4]")) or any(runs.glob("*_v8_env*_r[0-4]"))
-    if p8.is_file():                                      # v8: bo dung tiep (v8 hoac bo cu) theo ke hoach v8, giao thuc 2
+    if p8.is_file():
         s8 = json.loads(p8.read_text(encoding="utf-8"))
         final, cands = s8["final_group"], s8["candidates"] + cands
         print(f"selection_v8.json: {'NHAN v8' if s8['adopt_v8'] else 'GIU bo cu'} | bo dung tiep {s8['final_groups']}")
@@ -96,7 +87,7 @@ def main(argv=None) -> None:
         raise SystemExit("co lan chay v8 nhung chua co selection_v8.json: chay summarize.py --v8 truoc khi cham HUST")
     p9 = runs / "selection_v9.json"
     has_v9 = any(runs.glob("*_v9_*_r[0-4]"))
-    if p9.is_file():                                      # v9b: bo dung tiep (v9b hoac v8) theo ke hoach v9, giao thuc 2
+    if p9.is_file():
         s9 = json.loads(p9.read_text(encoding="utf-8"))
         final, cands = s9["final_group"], s9["candidates"] + cands
         print(f"selection_v9.json: {'NHAN v9b' if s9['adopt_v9b'] else 'GIU v8'} | bo dung tiep {s9['final_groups']}")
@@ -118,7 +109,7 @@ def main(argv=None) -> None:
         by_group.setdefault(c["group"], c)
     for g in groups:
         if g not in by_group:
-            continue                                          # nhom doi chung (khong co trong file chon): khong co SHA de so
+            continue                                          # nhom doi chung, khong co SHA de so
         for r, d in by_group[g]["run_dirs"].items():
             p = runs / Path(d).name / "best.pt"
             if hashlib.sha256(p.read_bytes()).hexdigest() != by_group[g]["best_pt_sha256"][r]:
@@ -128,7 +119,7 @@ def main(argv=None) -> None:
         if g.endswith("_known"):
             raise SystemExit(f"nhom {g}: cap 1 (vong bi da biet) khong cham HUST")
         ds = sorted(runs.glob(f"{g}_r[0-4]"))
-        if not ds and (runs / f"{g}_rall").is_dir():          # moc 6.2 (train don bo): 1 mo hinh duy nhat
+        if not ds and (runs / f"{g}_rall").is_dir():
             ds = [runs / f"{g}_rall"]
         if any(json.loads((d / "config.json").read_text(encoding="utf-8")).get("samples") != 20000 for d in ds):
             raise SystemExit(f"nhom {g}: co lan chay thu (samples != 20000), khong cham HUST")
@@ -148,7 +139,7 @@ def main(argv=None) -> None:
     idx = round_split(st.m, 0)["hust_test"]
     assert set(st.m["role"].values[idx]) == {"hust_test"}
     kind, pool, st_eval, tag, nsha = "env", None, st, "", None
-    if a.test_noise == "noise15":                         # kiem tra ban chia + SHA kho Noise15 TRUOC khi ghi khoa
+    if a.test_noise == "noise15":                         # kiem tra ban chia truoc khi ghi khoa
         from chia_nhieu import load_split
         from noise import NoisePool
         nsp = load_split(a.noise_split)
@@ -159,7 +150,7 @@ def main(argv=None) -> None:
                 if c.get("recipe") in ("v8", "v9") and c.get("noise_split_sha256") != nsha:
                     raise SystemExit(f"{d.name}: train voi ban chia nhieu khac {nsha[:12]}")
         print(f"HUST giao thuc 2: nhieu tu {len(pool.names)} file Noise15, ban chia {nsha[:16]}...")
-    for g, ds in found.items():                           # ablation bieu dien (sau HUST) khong bao gio duoc cham HUST
+    for g, ds in found.items():                           # khong cham HUST cho ablation bieu dien
         for d in ds:
             c = json.loads((d / "config.json").read_text(encoding="utf-8"))
             if c.get("bieu_dien", "morl") != "morl":
@@ -184,8 +175,8 @@ def main(argv=None) -> None:
         if len(od) != 1:
             raise SystemExit(f"nhom {g}: tron lan chay co / khong chuan hoa bac quay (v9b)")
         from dataset import with_order
-        st_g = with_order(st_eval, cfgs[0])                          # v9b: keo gian HUST ve ref_rpm (rpm tu manifest)
-        rpm_rows = engine.model_rpm_table(models[0], with_order(st, cfgs[0]), need=idx)   # v7: [N,5]; v9b: rpm * he so
+        st_g = with_order(st_eval, cfgs[0])
+        rpm_rows = engine.model_rpm_table(models[0], with_order(st, cfgs[0]), need=idx)
         out = runs / "hust" / g
         out.mkdir(parents=True, exist_ok=True)
         parts, per = [], {}

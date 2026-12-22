@@ -1,22 +1,22 @@
-"""dac_trung_torch.py - 53 dac trung vat ly tinh bang torch (chay tren GPU) cho mo hinh hybrid v4.2.
+"""53 dac trung vat ly tinh bang torch (chay tren GPU) cho mo hinh hybrid.
 
-Giong het baseline_dac_trung.features() (numpy) nhung BO 3 dac trung bien do tuyet doi (log RMS, log dinh, log std):
+Giong baseline_dac_trung.features() (numpy) nhung bo 3 dac trung bien do tuyet doi (log RMS, log dinh, log std):
   5  hinh dang : crest (dinh/RMS), kurtosis (Fisher, lech), skew, RMS/|x|tb, dinh/|x|tb
   16 pho      : ty le nang luong 16 dai log 50-5400 Hz (cua so Hann)
-  32 pho bao  : ty le nang luong pho bao Hilbert trong 32 dai BAC (order) log 0.5-12 x tan so truc (can rpm)
-Dau vao: x [B, 2048] (cua so DA dua vao CWT: co gian, nhieu, z-score), rpm [B] (vong/phut; da nhan he so co gian khi train).
+  32 pho bao  : ty le nang luong pho bao Hilbert trong 32 dai bac (order) log 0.5-12 x tan so truc (can rpm)
+Dau vao: x [B, 2048] (cung cua so dua vao CWT), rpm [B] (vong/phut, da nhan he so co gian).
 Moi dac trung khong phu thuoc bien do (z-score khong lam thay doi), nen ket qua tren cua so z-score = tren cua so tho.
 Tinh o float32, ngoai autocast (FFT o float16 khong on dinh).
 
-v7 (FaultOrderFeatures, 14 dac trung "tan so loi"; PhysFeaturesV7 = 53 + 14 = 67):
+FaultOrderFeatures: 14 dac trung tan so loi (PhysFeaturesV7 = 53 + 14 = 67):
   1. kurtogram rut gon: 7 dai 1 octave co dinh, can duoi geomspace(500, 2900, 7) Hz (dai cuoi 2900-5800 Hz), loc bang mat
      na FFT -> duong bao Hilbert |tin hieu giai tich|; chon dai co kurtosis duong bao (E|e|^4 / (E|e|^2)^2 - 2) lon nhat.
-  2. pho bao cua dai do (tru trung binh, cua so Hann, zero-pad 8192), truc tan so doi sang BAC (chia tan so truc).
+  2. pho bao cua dai do (tru trung binh, cua so Hann, zero-pad 8192), truc tan so doi sang bac (chia tan so truc).
   3. tai moi tan so muc tieu t (bac): dinh = max pho trong |bac - t| <= max(3% t, 1 o pho); nen = trung vi trong
      |bac - t| <= max(20% t, 5 o pho); ty so = dinh / nen.
   14 cot: log ty so tai 1,2,3 x BPFO | 1,2,3 x BPFI | 1,2 x (2 BSF) | 1 x FTF (9) ; log trung binh ty so tai BPFI -1 va +1
   bac truc (dai bien, 1) ; log(tong BPFO / tong BPFI), log(tong BSF / tong BPFO) (2) ; chi so dai duoc chon, kurtosis dai (2).
-  Dau vao rpm cua mo hinh v7 la [B,5] = (rpm hieu dung, BPFO, BPFI, BSF, FTF) (engine.rpm_table(fault=True)).
+  rpm vao la [B,5] = (rpm hieu dung, BPFO, BPFI, BSF, FTF) tu engine.rpm_table(fault=True).
   Dong khong hop le (rpm <= 0 hoac thieu hinh hoc) -> 14 cot = 0.
 """
 from __future__ import annotations
@@ -152,7 +152,7 @@ class FaultOrderFeatures(nn.Module):
 
 
 class PhysFeaturesV7(nn.Module):
-    """v7: [53 dac trung v4.2 | 14 dac trung tan so loi]. rpm phai la [B,5] = (rpm, BPFO, BPFI, BSF, FTF)."""
+    """[53 dac trung | 14 dac trung tan so loi]. rpm phai la [B,5] = (rpm, BPFO, BPFI, BSF, FTF)."""
 
     def __init__(self, n: int = 2048, fs: int = FS):
         super().__init__()

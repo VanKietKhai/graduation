@@ -1,4 +1,4 @@
-"""selftest_model.py - kiem tra tu dong phan mo hinh tren CPU voi kho du lieu GIA LAP (khong can GPU, khong can du lieu that).
+"""Kiem tra phan mo hinh tren CPU voi kho du lieu gia lap (khong can GPU hay du lieu that).
 
   python selftest_model.py            # khoang vai phut tren CPU
 """
@@ -1503,7 +1503,7 @@ def t_p3_hust(tmp: Path, split: str, out8: Path) -> None:
           and "Delta CNN chinh - CNN v6" in set(ci.chi_so) and (out / "p3_hust_ket_qua.md").is_file())
     check("H3: chay lan hai -> tu choi", refused(lambda: PH.main(["--cham", "--runs", str(rd)])))
 
-    # huong B: ensemble 3 CNN + P3 (chi bao cao), dung lai pilot P3 da khoa + ket qua HUST vua cham
+    # ensemble 3 CNN + P3, dung lai pilot P3 da khoa + ket qua HUST vua cham
     import ghep_ensemble as GE
     T = pd.DataFrame({"snr": ["clean"] * 2, "file": ["f", "g"], "j": [0, 0], "label_id": [1, 2]})
     a1 = np.log(np.array([[.1, .6, .2, .1], [.1, .2, .3, .4]]))
@@ -1533,7 +1533,7 @@ def t_p3_hust(tmp: Path, split: str, out8: Path) -> None:
 
 
 def t_tf(tmp: Path, store: Path, split: str) -> None:
-    """Ablation bieu dien (22/12/2026): --bieu-dien mexh/cmor/stft tren cong thuc v8, ten nhom _tf-<ten>, evaluate doc lai
+    """Ablation bieu dien: --bieu-dien mexh/cmor/stft tren cong thuc v8, ten nhom _tf-<ten>, evaluate doc lai
     dung bieu dien tu config, score_hust tu choi, ablation_tf.py tinh dung uoc luong diem va KTC ghep cap."""
     print("\n[ablation bieu dien] --bieu-dien, ten nhom, evaluate theo config, ablation_tf.py")
     import ablation_tf as AT
@@ -1576,8 +1576,7 @@ def t_tf(tmp: Path, store: Path, split: str) -> None:
         mm = a_.merge(b_, on=["uid", "snr"], suffixes=("", "_b"))
         return float(np.abs(mm[pc].values - mm[[c + "_b" for c in pc]].values).max()) if len(mm) == len(a_) else 1.0
     e1 = lech(p0, p1)
-    # CPU fp32: lech ~0. GPU: train va evaluate deu chay AMP fp16 + cudnn.benchmark (thuat toan chon lai moi lan goi)
-    # -> lech so hoc ~1e-3..1e-2, cung muc da do o goi demo (GPU fp16 so voi CPU 1,45e-2). Nguong theo thiet bi.
+    # CPU fp32 lech ~0; GPU chay AMP fp16 + cudnn.benchmark nen lech ~1e-3..1e-2, vi vay nguong theo thiet bi.
     tol = 2e-2 if torch.cuda.is_available() else 1e-4
     check(f"evaluate.py dung lai bieu dien STFT tu config: xac suat trung lan cham trong train (cung lo 64, nguong {tol:g})",
           e1 < tol, f"(lech {e1:.1e})")

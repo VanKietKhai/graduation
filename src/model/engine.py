@@ -1,4 +1,4 @@
-"""engine.py - phan dung chung cho train / evaluate / score_hust: tim thu muc pipeline, du doan, tinh chi so."""
+"""Phan dung chung cho train / evaluate / score_hust: tim thu muc pipeline, du doan, tinh chi so."""
 from __future__ import annotations
 
 import hashlib
@@ -18,7 +18,7 @@ def add_pipeline_path(p: str | None = None) -> Path:
         if c and (Path(c) / "dataset.py").is_file() and (Path(c) / "cwt_core.py").is_file():
             c = Path(c).resolve()
             if str(c) not in sys.path:
-                sys.path.insert(1, str(c))            # SAU thu muc model: file cua model luon duoc uu tien
+                sys.path.insert(1, str(c))            # sau thu muc model de file model duoc uu tien
             stale = [f for f in ("train.py", "evaluate.py", "engine.py", "models.py", "cbam.py", "summarize.py", "score_hust.py")
                      if (c / f).is_file() and c != HERE]
             if stale:
@@ -28,7 +28,7 @@ def add_pipeline_path(p: str | None = None) -> Path:
 
 
 def code_sha() -> str:
-    """SHA256 gop cua cac file .py trong model/ (ghi vao config.json de biet ket qua sinh ra tu ban code nao)."""
+    """SHA256 gop cac file .py trong model/, ghi vao config.json."""
     h = hashlib.sha256()
     for f in sorted(HERE.glob("*.py")):
         h.update(f.name.encode()); h.update(f.read_bytes())
@@ -36,7 +36,7 @@ def code_sha() -> str:
 
 
 def _confusion(y: np.ndarray, pred: np.ndarray, k: int = 4) -> np.ndarray:
-    """Ma tran nham lan [k,k]: hang = nhan that, cot = du doan. Viet bang numpy (khong can scikit-learn)."""
+    """Ma tran nham lan [k,k]: hang = nhan that, cot = du doan."""
     return np.bincount(np.asarray(y, int) * k + np.asarray(pred, int), minlength=k * k).reshape(k, k)
 
 
@@ -56,8 +56,7 @@ def recalls(y: np.ndarray, pred: np.ndarray) -> list[float]:
 
 
 def balanced_nll(y: np.ndarray, prob: np.ndarray, eps: float = 1e-7) -> float:
-    """v6: log-loss can bang theo lop = trung binh (tren cac lop CO MAT) cua log-loss trung binh moi lop.
-    prob: xac suat softmax [N,4]. Moi lop co trong so bang nhau (val vong 1 chi co 1 vong bi ball, PU nhieu cua so)."""
+    """Log-loss can bang lop: trung binh log-loss cua tung lop co mat, moi lop trong so nhu nhau. prob [N,4]."""
     y = np.asarray(y, int)
     nll = -np.log(np.clip(prob[np.arange(len(y)), y], eps, 1.0))
     per = [nll[y == c].mean() for c in range(prob.shape[1]) if (y == c).any()]
@@ -65,9 +64,8 @@ def balanced_nll(y: np.ndarray, prob: np.ndarray, eps: float = 1e-7) -> float:
 
 
 class Ema:
-    """v6: ban sao trong so trung binh truot mu (EMA) cua mo hinh. decay hieu dung = min(decay, (1+n)/(10+n)) voi n = so buoc
-    da cap nhat (dau qua trinh chua co nhieu lich su). Trung binh ca tham so lan buffer so thuc (BN running mean/var);
-    buffer so nguyen (num_batches_tracked) chep thang. self.model dung de val/test, luu vao best.pt nhu mo hinh thuong."""
+    """Trong so trung binh truot mu (EMA). decay hieu dung = min(decay, (1+n)/(10+n)), n = so buoc da cap nhat.
+    Trung binh ca tham so lan buffer so thuc (BN running mean/var); buffer so nguyen chep thang."""
 
     def __init__(self, model, decay: float = 0.999):
         import copy
@@ -100,8 +98,7 @@ def default_workers() -> int:
 
 
 def light_store(store):
-    """Ban sao nhe cua Store KHONG co noise_bank (nhieu moi truong).
-    Train va val chi dung nhieu trang, nen cac tien trinh nap du lieu khong can chep kho nhieu (vai tram MB moi tien trinh tren Windows)."""
+    """Ban sao Store khong co noise_bank, de worker cua DataLoader khong phai chep kho nhieu."""
     import copy
     c = copy.copy(store)
     c.bank = None
@@ -109,14 +106,14 @@ def light_store(store):
 
 
 class MultiSNRSet:
-    """Gop nhieu muc SNR vao MOT Dataset (thu tu: het SNR thu nhat roi den SNR tiep theo), de chi can 1 DataLoader.
+    """Gop nhieu muc SNR vao mot Dataset (het SNR nay roi den SNR tiep theo) de chi can 1 DataLoader.
     Moi phan tu: (cua so da z-score, nhan, chi so dong, so thu tu SNR)."""
 
     def __init__(self, store, idx, snrs, kind: str, base_seed: int = 42, pool=None):
         from dataset import EvalSet
         self.snrs = list(snrs)
         self.n = len(idx)
-        kw = {} if pool is None else {"pool": pool}           # v8: kho nhieu theo vai tro (giu loi goi cu y nguyen)
+        kw = {} if pool is None else {"pool": pool}
         self.sets = [EvalSet(store, idx, s, kind, base_seed, **kw) for s in self.snrs]
 
     def __len__(self) -> int:
@@ -135,13 +132,12 @@ def make_loader(ds, batch: int, workers: int, device, persistent: bool = False):
 
 
 def rpm_table(store, fault: bool = False, need=None):
-    """rpm theo chi so dong cua store (tensor float32, CPU). Dung cho mo hinh hybrid (pho bao theo bac).
-    fault=True (v7): tra [N,5] = (rpm, BPFO, BPFI, BSF, FTF) theo hinh_hoc_vong_bi. need: chi so cac dong SE DUNG;
-    neu dong nao trong need chua co hinh hoc -> dung chuong trinh (khong tu dien gia tri doan)."""
+    """rpm theo chi so dong cua store (float32, CPU) cho mo hinh hybrid.
+    fault=True: tra [N,5] = (rpm, BPFO, BPFI, BSF, FTF). Dong nao trong need thieu hinh hoc thi dung chuong trinh."""
     import torch
     rpm = store.m["rpm"].values.astype(np.float32)
     order = getattr(store, "order", None)
-    if order is not None:                                  # v9b: rpm hieu dung = rpm * he so keo gian ve ref_rpm
+    if order is not None:                                  # v9: rpm * he so keo gian
         if fault:
             raise SystemExit("v9b khong di voi dac trung v7 (fault)")
         from dataset import order_factor
@@ -166,7 +162,7 @@ def rpm_table(store, fault: bool = False, need=None):
 
 
 def scale_rpm(rows, scale):
-    """rpm hieu dung sau co gian thoi gian = rpm * he so. Voi bang v7 [B,5] chi nhan cot rpm (bac loi khong doi)."""
+    """rpm hieu dung = rpm * he so co gian. Voi bang [B,5] chi nhan cot rpm."""
     if rows.dim() == 1:
         return rows * scale
     out = rows.clone()
@@ -175,14 +171,14 @@ def scale_rpm(rows, scale):
 
 
 def model_rpm_table(model, store, need=None):
-    """Bang rpm dung voi mo hinh: v7 (model.fault) -> [N,5]; hybrid v4.2-v6 -> [N]; v4.1 -> None."""
+    """Bang rpm hop voi mo hinh: fault -> [N,5], hybrid -> [N], chi anh -> None."""
     if not getattr(model, "hybrid", False):
         return None
     return rpm_table(store, fault=getattr(model, "fault", False), need=need)
 
 
 def forward(model, img, x, rpm):
-    """Goi model: mo hinh hybrid (v4.2) can them cua so 1D x va rpm; mo hinh v4.1 chi can anh."""
+    """Mo hinh hybrid can them cua so 1D x va rpm; mo hinh chi anh thi khong."""
     return model(img, x, rpm) if getattr(model, "hybrid", False) else model(img)
 
 
@@ -209,14 +205,13 @@ def predict(model, loader, cwt, device, amp: bool = True, rpm_rows=None):
     return np.concatenate(P), np.concatenate(Y), np.concatenate(R), np.concatenate(S)
 
 
-SPEC_P, SPEC_MAX_FRAC = 0.5, 0.10       # v5 muc 5 (chot truoc): xac suat 0.5, moi dai rong toi da 10% anh
+SPEC_P, SPEC_MAX_FRAC = 0.5, 0.10
 
 
 def spec_augment(img, gen, p: float = SPEC_P, max_frac: float = SPEC_MAX_FRAC):
-    """SpecAugment cho lo anh CWT [B,3,H,W] (H = thang do/tan so, W = thoi gian), CHI dung khi train (v5).
-    Moi anh, voi xac suat p: che 1 dai thoi gian + 1 dai tan so, moi dai rong 0..max_frac kich thuoc, lap bang
-    gia tri trung binh cua chinh anh do (ca 3 kenh). gen: torch.Generator tren CPU (tat dinh theo seed + epoch).
-    Nhanh 53 dac trung vat ly KHONG bi anh huong (tinh tu cua so 1D)."""
+    """SpecAugment cho lo anh CWT [B,3,H,W], chi dung khi train.
+    Voi xac suat p moi anh bi che 1 dai thoi gian + 1 dai tan so (rong 0..max_frac), lap bang trung binh cua anh.
+    gen: torch.Generator tren CPU. Nhanh dac trung khong bi anh huong."""
     import torch
     B, _, H, W = img.shape
     r = lambda *sh: torch.rand(*sh, generator=gen).to(img.device)
@@ -233,8 +228,7 @@ def spec_augment(img, gen, p: float = SPEC_P, max_frac: float = SPEC_MAX_FRAC):
 
 
 def time_mask_1d(x, gen, p: float = SPEC_P, max_frac: float = SPEC_MAX_FRAC):
-    """CNN 1D (ablation T4): phan thoi gian cua SpecAugment cho cua so [B,1,L] - voi xac suat p che 1 doan dai
-    0..max_frac*L bang trung binh cua chinh cua so. Khong co dai tan so (khong co anh). Chi dung khi train."""
+    """Ban 1D cua SpecAugment cho cua so [B,1,L]: voi xac suat p che 1 doan dai 0..max_frac*L bang trung binh."""
     import torch
     B, _, L = x.shape
     r = lambda *sh: torch.rand(*sh, generator=gen).to(x.device)

@@ -1,54 +1,28 @@
-"""train.py - huan luyen 1 mo hinh x 1 vong (moi phien Kaggle 1 lan chay), roi cham fold test.
+"""Huan luyen 1 mo hinh cho 1 vong chia du lieu, sau do cham fold test.
 
 Vi du:
-  python train.py --store /kaggle/input/aip491-store/store_v41 --backbone resnet18 --round 0
-  python train.py --store ... --backbone efficientnet_b0 --round 3 --cbam off      # doi chung khong CBAM
-  python train.py --store ... --backbone resnet18 --round 0 --epochs 2 --samples 2000   # dot 0: do toc do
+  python train.py --store <store_v41> --backbone resnet18 --round 0
+  python train.py --store <store_v41> --backbone efficientnet_b0 --round 3 --cbam off
+  python train.py --store <store_v41> --backbone resnet18 --round 0 --epochs 2 --samples 2000   # chay thu
 
-Vong r (0-4): test = fold r, val = fold r+1, train = 3 fold con lai (pipeline/dataset.round_split).
-Vong -1 (moc doi chung "train don bo", ke hoach 6.2): --round -1 --train-sets cwru -> train TOAN BO cua so cv cua
-cac bo duoc chon, KHONG co val (giu epoch cuoi, khong dung som), test = cua so cv cua cac bo KHONG duoc chon
-(kiem tra cheo bo). Ten lan chay: <nhom>_dscwru_rall. Chi so so sanh chinh cua moc nay la HUST (score_hust.py).
-Vong 0-4 voi --train-sets con (vd cwru,mfpt,ottawa): chi loc train/val; fold test giu nguyen 4 bo de so duoc voi mo hinh chinh.
---protocol known (CAP 1, "vong bi da biet, ban ghi moi"): chia theo known_split.py (PU theo lan do, bo khac theo
-khoi thoi gian); moi vong bi co mat o ca train/val/test. Ten lan chay co duoi _known; KHONG dung de chon mo hinh.
---hybrid on (v4.2): mo hinh hybrid = anh CWT + 53 dac trung vat ly (dac_trung_torch.py) tinh tu CHINH cua so 1D dua vao
-CWT; rpm hieu dung = rpm * he so co gian. Chuan hoa dac trung tinh tu 20 lo train dau tien (luu trong best.pt).
-Ten nhom co them _hyb1 (vd convnext_tiny_cbam1_pre1_bal1_hyb1_r0). --hybrid off (mac dinh) = giu nguyen v4.1.
---recipe v5 (ke hoach v5, chot truoc): giu kien truc, chi doi CACH TRAIN: (1) nhieu mau tong hop (trang/hong/nau 20% moi
-loai, pho ngau nhien 40%) thay nhieu trang; (2) val dung cung hon hop nhieu (seed co dinh theo cua so); (3) sampler hang doi
-khong hoan lai + tran 2 lan/cua so/epoch; (4) seed tang cuong theo lan rut; (5) SpecAugment tren anh CWT (chi khi train).
-Ten nhom them _v5 (vd efficientnet_b0_cbam1_pre1_bal1_hyb1_v5_r0). --recipe v42 (mac dinh) = giu nguyen v4.2.
---recipe v6 (ke hoach v6, chot truoc): = v5 + (A) TAT can bang lop (tu dat --balance off) + (B) chon checkpoint moi:
-trong so EMA (decay 0.999) + log-loss val can bang theo lop (engine.balanced_nll), trung binh truot 3 epoch, chon NHO NHAT.
-Dung som giu nguyen (min 8 epoch, patience 5) nhung theo tieu chi moi. Van luu best_f1.pt theo QUY TAC CU (F1 val, trong so
-thuong) va cham test ca hai (file *_quytaccu) CHI de bao cao tac dung cua (B), khong dung de quyet dinh nhan v6.
-Ten nhom: <backbone>_cbam1_pre1_bal0_hyb1_v6. Seed theo ke hoach: --seed 2026.
---recipe v7 (ke hoach v7, chot truoc): = v6 (y nguyen) + 14 dac trung tan so loi theo hinh hoc vong bi (BPFO/BPFI/BSF/FTF,
-kurtogram rut gon; dac_trung_torch.FaultOrderFeatures, hinh_hoc_vong_bi.py) -> nhanh dac trung 53 -> 67. Bat buoc --hybrid on.
-Dong nao trong train/val/test thieu hinh hoc -> dung (khong doan). Ten nhom: <backbone>_cbam1_pre1_bal0_hyb1_v7. Seed 2026.
---recipe v8 (ke hoach nhieu da dang, chot truoc 2026-12-14): = v6 (y nguyen) + NHIEU MOI khi train/val: moi cua so train
-lay nhieu THAT (kho train: NOISEX-92 + Nonspeech, chia theo file bang chia_nhieu.py) voi xac suat --p-env (mac dinh 0.5),
-con lai nhieu mau v8 (trang/hong/nau 15%, xanh 10%, tim 5%, pho ngau nhien 40%). Val: 1/2 nhieu that kho VAL + 1/2 nhieu mau,
-co dinh theo uid (seed --seed), 10/0/-10 dB. Test = GIAO THUC 2: nhieu chi tu bo Noise15 (khong bao gio vao train/val),
-ghi preds_test_p2.csv.gz + metrics_test_p2.json (KHONG ghi metrics_test.json: giao thuc 1 da lan nhieu train).
-Bang phu: --p2v on -> cham them fold test voi nhieu that kho val (preds_test_p2v.csv.gz) de do khoang ho mien nhieu.
-Bat buoc --hybrid on va --noise-split <noise_v8/noise_split.json>. Ten nhom <backbone>_cbam1_pre1_bal0_hyb1_v8; doi chung
---p-env 0 (A1, chi nhieu mau) -> _v8_env0, --p-env 1 (A3, chi nhieu that) -> _v8_env100.
---recipe v9 (ke hoach v9b, chot truoc 2026-12-17): = v8 (y nguyen, ban A2) + CHUAN HOA THEO BAC QUAY: moi doan tin hieu keo gian
-ve --ref-rpm (900) truoc CWT va 53 dac trung (nhieu tron tren doan GOC truoc khi keo; tang cuong +-10% nhan vao he so keo;
-nhanh dac trung nhan rpm hieu dung = rpm * he so). --bang-tan full (B1) / cat (B2, loc 2,47 kHz). Ten nhom
-<backbone>_cbam1_pre1_bal0_hyb1_v9_full / _v9_cat. Ghi file giao thuc 2 nhu v8.
---bieu-dien mexh|cmor|stft (ablation bieu dien, ke hoach 22/12/2026, SAU HUST, chi bao cao): giu y nguyen --recipe v8, chi thay
-buoc cua so -> he so thoi gian-tan so (cwt_core.make_tf). Ten nhom them _tf-<ten> (vd resnet18_cbam1_pre1_bal0_hyb1_v8_tf-mexh).
-Mac dinh morl = khong doi gi (ten nhom, anh trung tung bit).
---backbone cnn1d (ablation T4): CNN 1D tren cua so z-score + 53 dac trung, bat buoc --recipe v8 --hybrid on --cbam off
---pretrained off; tu dat bieu dien 'raw' (khong tao anh); SpecAugment thay bang che doan thoi gian (engine.time_mask_1d).
-Ten nhom cnn1d_cbam0_pre0_bal0_hyb1_v8.
-Code KHONG doc du lieu HUST trong luc train (chi role = cv). HUST cham rieng bang score_hust.py.
+Chia du lieu:
+  --round r (0-4)   test = fold r, val = fold r+1, train = 3 fold con lai (dataset.round_split)
+  --round -1        train toan bo cac bo trong --train-sets, khong val, test = cac bo con lai (ten nhom _ds<bo>_rall)
+  --protocol known  chia theo known_split.py: vong bi co mat o ca train/val/test (ten nhom _known)
 
-Chon checkpoint: diem val moi epoch = macro-F1 tren val (nhieu trang) trung binh o --val-snr;
-luu best.pt theo TRUNG BINH TRUOT 3 EPOCH cua diem nay (vong 2 chi co 1 vong bi ball trong val -> diem dao dong).
+Cong thuc (--recipe), moi ban ke thua ban truoc:
+  v42  anh CWT (+ 53 dac trung vat ly neu --hybrid on), nhieu trang
+  v5   nhieu mau tong hop, sampler khong hoan lai, SpecAugment
+  v6   v5 + tat can bang lop, trong so EMA, chon checkpoint theo log-loss val can bang lop
+  v7   v6 + 14 dac trung tan so loi (BPFO/BPFI/BSF/FTF), can --hybrid on
+  v8   v6 + nhieu that (NOISEX-92 + Nonspeech) khi train/val, test bang Noise15 (giao thuc 2);
+       can --hybrid on va --noise-split
+  v9   v8 + keo gian tin hieu ve --ref-rpm truoc CWT, --bang-tan full|cat
+
+Ablation: --bieu-dien mexh|cmor|stft thay CWT Morlet (ten nhom them _tf-<ten>);
+--backbone cnn1d chay CNN 1D tren cua so tho (can --recipe v8 --hybrid on --cbam off --pretrained off).
+
+HUST khong duoc doc o day, cham rieng bang score_hust.py.
 """
 from __future__ import annotations
 
@@ -132,7 +106,7 @@ def get_args(argv=None):
     if a.backbone == "cnn1d":
         if a.recipe != "v8" or a.hybrid != "on" or a.cbam != "off" or a.pretrained != "off" or a.bieu_dien != "morl":
             raise SystemExit("--backbone cnn1d (ablation T4) can --recipe v8 --hybrid on --cbam off --pretrained off, khong kem --bieu-dien")
-        a.bieu_dien = "raw"                      # cua so 1D, khong tao anh
+        a.bieu_dien = "raw"
     if a.bieu_dien != "morl" and a.recipe != "v8":
         raise SystemExit("--bieu-dien khac morl chi dung voi --recipe v8 (ablation bieu dien tren cong thuc v8)")
     if a.recipe == "v9":
@@ -146,28 +120,28 @@ def get_args(argv=None):
 
 
 def base_recipe(a) -> str:
-    """Cong thuc du lieu/sampler gui sang pipeline: v6, v7 dung y nguyen du lieu cua v5 (pipeline khong biet v6/v7)."""
+    """Cong thuc du lieu cho pipeline: v6, v7 dung chung du lieu voi v5."""
     r = getattr(a, "recipe", "v42")
     return "v5" if r in ("v5", "v6", "v7", "v8", "v9") else r
 
 
 def uses_ema(a) -> bool:
-    """v6, v7, v8: trong so EMA + chon checkpoint theo log-loss can bang + luu best_f1.pt doi chung."""
+    """Tu v6: trong so EMA, chon checkpoint theo log-loss can bang, luu them best_f1.pt."""
     return getattr(a, "recipe", "v42") in ("v6", "v7", "v8", "v9")
 
 
 def is_v8(a) -> bool:
-    """v8 (va v9 = v8 + chuan hoa bac quay): nhieu that (kho train) + nhieu mau v8; val v8val; test giao thuc 2 (Noise15)."""
+    """v8 va v9: nhieu that khi train/val, test bang Noise15 (giao thuc 2)."""
     return getattr(a, "recipe", "v42") in ("v8", "v9")
 
 
 def is_v9(a) -> bool:
-    """v9b: v8 + keo gian moi doan ve --ref-rpm truoc CWT (dataset.with_order)."""
+    """v9: keo gian moi doan ve --ref-rpm truoc CWT."""
     return getattr(a, "recipe", "v42") == "v9"
 
 
 def env_suffix(a) -> str:
-    """v8: ten nhom doi chung theo ty le nhieu that (0.5 = v8 chinh, khong hau to)."""
+    """Hau to ten nhom theo ty le nhieu that (0.5 la mac dinh, khong hau to)."""
     p = float(getattr(a, "p_env", 0.5))
     return "" if abs(p - 0.5) < 1e-9 else f"_env{int(round(p * 100))}"
 
@@ -180,7 +154,7 @@ def uses_fault(a) -> bool:
 EMA_DECAY = 0.999
 
 
-STANDARD = {"epochs": 25, "samples": 20000}     # cong thuc chinh thuc; khac di thi ten lan chay co hau to _thu
+STANDARD = {"epochs": 25, "samples": 20000}     # khac gia tri nay thi ten lan chay co hau to _thu
 
 
 ALL_SETS = ("cwru", "mfpt", "pu", "ottawa")
@@ -215,9 +189,9 @@ def group_base(a) -> str:
 
 
 def tf_suffix(a) -> str:
-    """Ablation bieu dien: '' voi morl (mac dinh, giu ten nhom cu), '_tf-<ten>' voi mexh/cmor/stft."""
+    """Hau to ten nhom cho ablation bieu dien (morl giu ten cu)."""
     t = getattr(a, "bieu_dien", "morl")
-    return "" if t in ("morl", "raw") else f"_tf-{t}"            # raw: ten backbone cnn1d da phan biet
+    return "" if t in ("morl", "raw") else f"_tf-{t}"
 
 
 def run_name(a) -> str:
@@ -272,7 +246,7 @@ def main(argv=None) -> Path:
 
     # ---------------- du lieu
     st = Store(a.store)
-    if is_v9(a):                                 # v9b: moi cua so train/val/test keo gian ve ref_rpm (dataset.with_order)
+    if is_v9(a):
         from dataset import with_order
         st = with_order(st, {"recipe": "v9", "ref_rpm": a.ref_rpm, "bang_tan": a.bang_tan})
         print(f"  v9b: chuan hoa theo bac quay ve {a.ref_rpm:g} v/ph, dai tan {a.bang_tan}", flush=True)
@@ -298,16 +272,16 @@ def main(argv=None) -> Path:
         tr = sp["train"]
         g = torch.Generator().manual_seed(a.seed)
         sampler = _IndexSampler(tr, a.samples, g, mode=base_recipe(a))
-    v5 = base_recipe(a) == "v5"           # v5 va v6: nhieu mau, sampler khong hoan lai, SpecAugment
-    v6 = uses_ema(a)                     # v6 va v7: EMA + log-loss can bang (v7 giu y nguyen quy tac v6)
+    v5 = base_recipe(a) == "v5"
+    v6 = uses_ema(a)
     fault = uses_fault(a)
-    rep_stats = repeat_stats(m, sampler)          # thong ke lap mau epoch 0 (khong doi trang thai sampler)
-    st_light = engine.light_store(st)           # train/val chi dung nhieu trang: khong chep kho nhieu vao tien trinh con
+    rep_stats = repeat_stats(m, sampler)          # khong lam doi trang thai sampler
+    st_light = engine.light_store(st)           # khong chep kho nhieu sang worker
     hybrid = a.hybrid == "on"
-    rpm_rows = engine.rpm_table(st, fault=fault, need=np.r_[sp["train"], sp["val"], sp["test"]])   # v7: [N,5]
+    rpm_rows = engine.rpm_table(st, fault=fault, need=np.r_[sp["train"], sp["val"], sp["test"]])
     v8 = is_v8(a)
     pools, nsplit = {}, None
-    if v8:                                       # kho nhieu train/val (memmap), KHONG BAO GIO mo kho test o day
+    if v8:                                       # chi mo kho nhieu train/val, kho test mo sau khi train xong
         from chia_nhieu import ensure_pools, load_split
         nsplit = load_split(a.noise_split)
         pools = ensure_pools(st.bank, nsplit, Path(a.out) / "_noise_v8", roles=("train", "val"))
@@ -324,14 +298,14 @@ def main(argv=None) -> Path:
         val_idx = sp["val"]
     elif a.protocol == "known":
         from known_split import pu_cap_idx
-        val_idx = pu_cap_idx(m, sp["val"], 2, a.seed)     # val cap 1 co 4 lan do/dieu kien: giu 2 cho nhanh
+        val_idx = pu_cap_idx(m, sp["val"], 2, a.seed)     # giu 2/4 lan do moi dieu kien cho nhanh
     else:
         val_idx = sp["val"][pu_cap_mask(m)[sp["val"]]]
     val_kind = "v8val" if v8 else ("colored" if v5 else "white")
     val_loader = None if no_val else engine.make_loader(
-        engine.MultiSNRSet(st_light, val_idx, val_snrs, val_kind, base_seed=a.seed, pool=pools.get("val")),   # v5: val cung hon hop nhieu
-        a.eval_batch, a.workers, dev, persistent=True)   # tao 1 lan, dung lai moi epoch
-    cwt = make_tf(getattr(a, "bieu_dien", "morl"), device=dev)       # morl = MorletCWT y nguyen
+        engine.MultiSNRSet(st_light, val_idx, val_snrs, val_kind, base_seed=a.seed, pool=pools.get("val")),
+        a.eval_batch, a.workers, dev, persistent=True)
+    cwt = make_tf(getattr(a, "bieu_dien", "morl"), device=dev)
     if getattr(a, "bieu_dien", "morl") != "morl":
         print(f"  ablation bieu dien: {a.bieu_dien} (sau HUST, chi bao cao)", flush=True)
 
@@ -367,9 +341,9 @@ def main(argv=None) -> Path:
     print(f"  vong bi ball: train {cfg['train']['bearings_per_class'].get('ball', 0)}, "
           f"val {cfg['val']['bearings_per_class'].get('ball', 0)}, test {cfg['test']['bearings_per_class'].get('ball', 0)}")
 
-    hist, start, best_ma, best_ep, bad = [], 0, float("-inf"), -1, 0      # -inf: v6 so sanh -log-loss (am)
-    best_ma_f1, best_ep_f1 = -1.0, -1                      # v6: quy tac cu (F1 val, trong so thuong) -> best_f1.pt
-    ema = engine.Ema(model, EMA_DECAY) if v6 else None      # tao SAU feat_stats: EMA giu nguyen feat_mu/feat_sd
+    hist, start, best_ma, best_ep, bad = [], 0, float("-inf"), -1, 0
+    best_ma_f1, best_ep_f1 = -1.0, -1                      # cho best_f1.pt
+    ema = engine.Ema(model, EMA_DECAY) if v6 else None      # tao sau feat_stats de EMA giu feat_mu/feat_sd
     if a.resume:
         ck = torch.load(a.resume, map_location=dev, weights_only=False)
         model.load_state_dict(ck["model"]); opt.load_state_dict(ck["opt"]); sched.load_state_dict(ck["sched"])
@@ -388,12 +362,12 @@ def main(argv=None) -> Path:
         loss_sum, n_sum, correct = torch.zeros((), device=dev), 0, torch.zeros((), device=dev, dtype=torch.long)
         for batch in dl:
             x, y, i = batch[0].to(dev, non_blocking=True), batch[1].to(dev, non_blocking=True), batch[2]
-            rpm = engine.scale_rpm(rpm_rows[i], batch[3]).to(dev) if hybrid else None     # rpm hieu dung sau co gian
+            rpm = engine.scale_rpm(rpm_rows[i], batch[3]).to(dev) if hybrid else None
             with torch.no_grad():
                 img = windows_to_images(x, cwt, already_normalized=True)
                 if v5:
-                    img = (engine.time_mask_1d(img, spec_gen) if img.dim() == 3        # cnn1d: che doan thoi gian
-                           else engine.spec_augment(img, spec_gen))   # chi khi train; val/test khong che
+                    img = (engine.time_mask_1d(img, spec_gen) if img.dim() == 3        # cnn1d
+                           else engine.spec_augment(img, spec_gen))
             with torch.autocast(dev.type, dtype=torch.float16, enabled=amp):
                 logits = engine.forward(model, img, x, rpm)
                 loss = crit(logits, y)
@@ -416,13 +390,13 @@ def main(argv=None) -> Path:
             f1 = engine.macro_f1(Y[g], pr)
             row[f"val_f1_{s}"] = f1; row[f"val_ball_recall_{s}"] = engine.recalls(Y[g], pr)[3]
             f1s.append(f1)
-        row["val_score"] = float(np.mean(f1s)) if f1s else float("nan")       # F1 val, trong so thuong (quy tac cu)
-        if v6 and not no_val:                                                  # quy tac moi: trong so EMA, log-loss can bang
+        row["val_score"] = float(np.mean(f1s)) if f1s else float("nan")
+        if v6 and not no_val:
             Pe, Ye, _, Se = engine.predict(ema.model, val_loader, cwt, dev, amp, rpm_rows)
             nll = [engine.balanced_nll(Ye[Se == k], Pe[Se == k]) for k in range(len(val_snrs))]
             row["val_nll_ema"] = float(np.mean(nll))
             row["val_f1_ema"] = float(np.mean([engine.macro_f1(Ye[Se == k], Pe[Se == k].argmax(1)) for k in range(len(val_snrs))]))
-            row["val_sel"] = -row["val_nll_ema"]          # lon hon = tot hon (de dung chung logic so sanh)
+            row["val_sel"] = -row["val_nll_ema"]          # lon hon = tot hon
         else:
             row["val_sel"] = row["val_score"]
         hist.append(row)
@@ -431,12 +405,12 @@ def main(argv=None) -> Path:
         if v6 and not no_val:
             ma_f1 = float(np.mean([h["val_score"] for h in hist[-a.ma:]]))
             row["val_ma_f1"] = ma_f1
-            if ma_f1 > best_ma_f1 + 1e-6:                 # quy tac cu: chi de doi chung, khong anh huong dung som
+            if ma_f1 > best_ma_f1 + 1e-6:                 # khong anh huong dung som
                 best_ma_f1, best_ep_f1 = ma_f1, ep
                 torch.save({"model": model.state_dict(), "epoch": ep, "val_ma": ma_f1, "config": cfg, "rule": "val_f1_ma"},
                            out / "best_f1.pt")
         row["t_train_s"], row["t_val_s"] = t_train, time.time() - tv
-        improved = no_val or ma > best_ma + 1e-6        # khong co val: best.pt = epoch moi nhat (cuoi cung)
+        improved = no_val or ma > best_ma + 1e-6        # khong co val thi giu epoch cuoi
         if improved:
             best_ma, best_ep, bad = ma, ep, 0
             sel_model = ema.model if v6 else model
@@ -461,17 +435,17 @@ def main(argv=None) -> Path:
         if elapsed + t_train + 3.5 * row["t_val_s"] > limit:
             print(f"  dung vi sap het {a.time_limit_h} h (tot nhat epoch {best_ep})"); break
 
-    # ---------------- cham fold test bang best.pt (giao thuc 1: Store day du co kho nhieu; v8: giao thuc 2, Noise15)
+    # ---------------- cham fold test bang best.pt
     del val_loader, dl
     print(f"== cham test (best epoch {best_ep}" + (", khong co val: dung epoch cuoi)" if no_val else f", ma{a.ma} = {best_ma:.4f})")
           + (f" | test = cac bo ngoai {cfg['train_sets']}" if a.round == -1 else ""), flush=True)
     model.load_state_dict(torch.load(out / "best.pt", map_location=dev, weights_only=False)["model"])
     test_snrs = engine.parse_snrs(a.test_snr)
-    if v8:                                       # giao thuc 2: kho test (Noise15) CHI duoc mo o day, sau khi train xong
+    if v8:                                       # giao thuc 2: Noise15
         from noise import NoisePool
         t_store, t_kind, t_kw, tag = st_light, "p2", {"pool": NoisePool.from_bank(st.bank, nsplit, "test")}, "_p2"
         print(f"   giao thuc 2: nhieu test tu {len(t_kw['pool'].names)} file Noise15 (SHA tung file khop ban chia)", flush=True)
-    else:                                        # giao thuc 1 (v4.1-v7): nhieu moi truong tu ca kho 130 file
+    else:                                        # giao thuc 1: ca kho 130 file nhieu
         t_store, t_kind, t_kw, tag = st, "env", {}, ""
     d = E.evaluate_model(model, t_store, sp["test"], test_snrs, t_kind, cwt, dev, a.eval_batch, a.workers, amp, **t_kw)
     met = E.save(out, d, suffix=tag)
@@ -483,14 +457,14 @@ def main(argv=None) -> Path:
         print(f"  do lon trong so lop cuoi theo nhanh: {met['branch_weight_norms']}", flush=True)
     met["selection_rule"] = cfg["selection_rule"]
     if v8 and a.p2v == "on":
-        # bang phu: cung fold test, cung best.pt, nhieu that tu kho VAL (file chua thay, cung mien) -> khoang ho mien nhieu
+        # bang phu: cung fold test, nhieu that tu kho val
         print("== bang phu p2v: fold test voi nhieu that kho val (do khoang ho mien nhieu, CHI bao cao)", flush=True)
         d3 = E.evaluate_model(model, st_light, sp["test"], [s for s in test_snrs if s != "clean"], "p2v", cwt, dev,
                               a.eval_batch, a.workers, amp, pool=pools["val"])
         m3 = E.save(out, d3, suffix="_p2v")
         met["p2v"] = {"macro_f1_mean_noisy": m3["macro_f1_mean_snr"], "chi_de_bao_cao": True}
     if v6 and not no_val and (out / "best_f1.pt").is_file():
-        # doi chung trong cung lan chay: checkpoint theo quy tac cu. CHI de bao cao, file rieng *_quytaccu.
+        # checkpoint theo quy tac F1 cu, chi de bao cao (*_quytaccu)
         print(f"== cham test doi chung: quy tac cu (F1 val, trong so thuong, best epoch {best_ep_f1})", flush=True)
         model.load_state_dict(torch.load(out / "best_f1.pt", map_location=dev, weights_only=False)["model"])
         d2 = E.evaluate_model(model, t_store, sp["test"], test_snrs, t_kind, cwt, dev, a.eval_batch, a.workers, amp, **t_kw)
@@ -506,8 +480,8 @@ def main(argv=None) -> Path:
 
 
 def feat_stats(model, dl, sampler, train_ds, rpm_rows, dev, n_batches: int = 20) -> None:
-    """Trung binh / do lech 53 (v7: 67) dac trung tu n_batches lo train dau tien (co tang cuong + nhieu trang, epoch 0).
-    Chi dung du lieu TRAIN; ket qua nam trong state_dict (feat_mu, feat_sd) nen test/HUST dung y nguyen."""
+    """Trung binh / do lech chuan cua dac trung tren n_batches lo train dau tien.
+    Ket qua luu trong state_dict (feat_mu, feat_sd) nen luc test dung lai dung gia tri nay."""
     import torch
     sampler.set_epoch(0); train_ds.set_epoch(0)
     F = []
@@ -523,8 +497,8 @@ def feat_stats(model, dl, sampler, train_ds, rpm_rows, dev, n_batches: int = 20)
 
 
 class _IndexSampler:
-    """Rut ngau nhien n chi so tu idx, khong can bang (doi chung --balance off).
-    v42: co hoan lai, tra chi so dong. v5: KHONG hoan lai (noi cac hoan vi), tra (dong, epoch, lan rut)."""
+    """Rut n chi so tu idx khi tat can bang lop.
+    v42: co hoan lai, tra chi so dong. v5: khong hoan lai, tra (dong, epoch, lan rut)."""
 
     def __init__(self, idx, n, gen, mode: str = "v42"):
         self.idx, self.n, self.seed, self.epoch, self.mode = np.asarray(idx), n, int(gen.initial_seed()), 0, mode

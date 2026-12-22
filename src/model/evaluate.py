@@ -1,22 +1,16 @@
-"""evaluate.py - cham fold TEST trong mien (nhieu moi truong, 6 muc SNR) va ghi ket qua.
+"""Cham fold test (6 muc SNR) cua mot lan chay va ghi ket qua. train.py tu goi o cuoi.
 
-Goi tu dong o cuoi train.py. Chay rieng (vi du sau khi Kaggle bi ngat):
   python evaluate.py --store <store_v41> --run runs/resnet18_cbam1_pre1_bal1_r0
-v4.2 - BANG PHU "dieu kien giong v3" (nhieu TRANG o fold test; KHONG dung de chon mo hinh):
-  python evaluate.py --store <store_v41> --run runs/resnet18_cbam1_pre1_bal1_r0 --noise white
-  -> ghi preds_test_white.csv.gz + metrics_test_white.json (KHONG dong vao file chinh thuc),
-     va doi chieu muc 'clean' voi metrics_test.json (phai trung: kiem tra nap dung mo hinh).
+  python evaluate.py ... --noise white       # bang phu nhieu trang -> *_white
+  python evaluate.py ... --noise noise15 --noise-split noise_v8/noise_split.json   # giao thuc 2 -> *_p2
+  python evaluate.py ... --noise valpool --noise-split ...                         # nhieu kho val -> *_p2v
 
-v8 - GIAO THUC 2 (test chi dung nhieu bo Noise15; ban chia noise_v8/noise_split.json):
-  python evaluate.py --store <store_v41> --run result/resnet18_cbam1_pre1_bal0_hyb1_v6_r0 --noise noise15 --noise-split noise_v8/noise_split.json
-  -> preds_test_p2.csv.gz + metrics_test_p2.json (A0 = v6 cham lai, KHONG train lai). Muc 'clean' phai trung giao thuc 1.
-  python evaluate.py ... --noise valpool --noise-split ...   -> preds_test_p2v.csv.gz (bang phu: nhieu that kho val, 5 muc co nhieu)
-  File _p2 / _p2v da co thi TU CHOI (khong ghi de ket qua da cham). Lan chay v8 khong duoc cham lai bang --noise env
-  (giao thuc 1 co NOISEX/Nonspeech = nhieu da dung khi train v8).
+Muc 'clean' phai trung voi lan cham chinh thuc (kiem tra nap dung mo hinh). File da co thi khong ghi de.
+Lan chay v8 khong duoc cham bang --noise env vi kho nay co nhieu da dung khi train.
 
 Dau ra trong thu muc run:
-  preds_test.csv.gz  moi dong: uid, row, dataset, group, label_id, snr, p_normal, p_outer, p_inner, p_ball, pred
-  metrics_test.json  macro-F1 tung SNR, trung binh 6 SNR (Chi so 1 cua vong), trung binh 0/-5/-10 dB, recall tung lop
+  preds_test.csv.gz  uid, row, dataset, group, label_id, snr, p_normal, p_outer, p_inner, p_ball, pred
+  metrics_test.json  macro-F1 tung SNR, trung binh 6 SNR (Chi so 1), trung binh 0/-5/-10 dB, recall tung lop
 """
 from __future__ import annotations
 
@@ -33,8 +27,7 @@ LOW_SNRS = (0, -5, -10)
 
 
 def evaluate_model(model, store, idx, snrs, kind: str, cwt, device, batch=128, workers=4, amp=True, pool=None) -> pd.DataFrame:
-    """Cham idx o moi muc SNR bang MOT DataLoader (MultiSNRSet). store phai co noise_bank khi kind='env'.
-    v8: kind 'p2' (pool vai tro test = Noise15) hoac 'p2v' (pool vai tro val)."""
+    """Cham idx o moi muc SNR bang mot DataLoader. store phai co noise_bank khi kind='env'."""
     from cwt_core import CLASSES
     m = store.m
     snrs = list(snrs)
@@ -88,7 +81,7 @@ def main(argv=None) -> dict:
     cfg = json.loads((run / "config.json").read_text(encoding="utf-8"))
     dev = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     from dataset import with_order
-    st = with_order(Store(a.store), cfg)              # v9b: keo gian ve ref_rpm theo config; lan chay khac: y nguyen
+    st = with_order(Store(a.store), cfg)
     model = build_model(cfg["backbone"], cfg["cbam"], pretrained=False, hybrid=cfg.get("hybrid", False),
                         fault=cfg.get("fault_feats", False)).to(dev)
     model.load_state_dict(torch.load(run / "best.pt", map_location=dev, weights_only=False)["model"])
@@ -135,7 +128,7 @@ def split_args(cfg: dict):
 
 
 def check_clean(run: Path, d: pd.DataFrame) -> dict:
-    """Muc 'clean' khong co nhieu -> phai trung voi lan cham chinh thuc (cung mo hinh, cung cua so)."""
+    """Muc 'clean' khong co nhieu nen phai trung voi lan cham chinh thuc."""
     f = run / "preds_test.csv.gz"
     if not f.is_file() or "clean" not in set(d["snr"]):
         return {"trang_thai": "khong co file chinh thuc de doi chieu"}

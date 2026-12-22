@@ -1,22 +1,17 @@
-"""models.py - build_model(backbone, cbam, pretrained): mot ham tao moi mo hinh, dau ra luon 4 lop.
+"""build_model(backbone, cbam, pretrained, ...): tao mo hinh 4 lop (normal, outer, inner, ball).
 
-backbone: resnet18 | efficientnet_b0 | convnext_tiny | resnet50 (mo rong, chi doi 1 tham so).
-CBAM (GatedCBAM) cam o 2 tang sau nhat:
-  resnet          : sau layer3 va layer4
-  efficientnet_b0 : sau features[7] (320 kenh) va features[8] (1280 kenh)
-  convnext_tiny   : sau stage 3 (features[5]) va stage 4 (features[7])
-Head: Global Average Pooling -> (LayerNorm cua ConvNeXt) -> Dropout -> Linear(4).
+backbone: resnet18 | efficientnet_b0 | convnext_tiny | resnet50 | cnn1d
+GatedCBAM cam o 2 tang sau nhat:
+  resnet          sau layer3 va layer4
+  efficientnet_b0 sau features[7] va features[8]
+  convnext_tiny   sau stage 3 (features[5]) va stage 4 (features[7])
+Head: GAP -> (LayerNorm cua ConvNeXt) -> Dropout -> Linear(4).
 
-Dau vao cua model: anh [B,3,224,224] trong [0,1] (dung dau ra cua cwt_core.windows_to_images).
-v7 (build_model(..., hybrid=True, fault=True)): nhanh dac trung 67 = 53 + 14 tan so loi theo hinh hoc vong bi
-(dac_trung_torch.PhysFeaturesV7); rpm dua vao la [B,5] = (rpm, BPFO, BPFI, BSF, FTF). Phan con lai giong v4.2.
-v4.2 HYBRID (build_model(..., hybrid=True)): them nhanh 53 dac trung vat ly (dac_trung_torch.PhysFeatures) tinh tu
-CHINH cua so 1D da dua vao CWT: forward(img, x, rpm). Dac trung -> chuan hoa (feat_mu/feat_sd, tinh tu train, luu trong
-best.pt) -> Linear(53,128) -> GELU -> Dropout, ghep voi vector anh -> Linear(4). hybrid=False: giu nguyen v4.1.
-Chuan hoa ImageNet nam TRONG model, nen train / val / test / HUST / demo dung cung mot phep chuan hoa.
-cnn1d (ablation T4, 22/12/2026, sau HUST, chi bao cao): ResNet 1D (4 tang x 2 khoi, 64-128-256-512 kenh, lop dau
-rong 64 mau buoc 8 kieu WDCNN) tren cua so z-score [B,1,2048], khong ImageNet, khong CBAM; bat buoc hybrid
-(+ 53 dac trung, giong v8). Moi tham so deu moi -> hoc voi lr dau (new_parameters).
+Dau vao: anh [B,3,224,224] trong [0,1] tu cwt_core.windows_to_images. Chuan hoa ImageNet nam trong model.
+hybrid=True: them nhanh 53 dac trung vat ly tinh tu chinh cua so 1D (forward(img, x, rpm)); dac trung duoc chuan hoa
+bang feat_mu/feat_sd luu trong state_dict -> Linear(53,128) -> GELU -> Dropout, ghep voi vector anh.
+fault=True: nhanh dac trung 67 = 53 + 14 tan so loi, rpm vao la [B,5] = (rpm, BPFO, BPFI, BSF, FTF).
+cnn1d: ResNet 1D tren cua so z-score [B,1,2048] (lop dau rong 64, buoc 8), khong CBAM, bat buoc hybrid.
 """
 from __future__ import annotations
 
@@ -54,7 +49,7 @@ class BearingNet(nn.Module):
         self.fc = nn.Linear(n_feat, NUM_CLASSES)
 
     def embed(self, img: torch.Tensor) -> torch.Tensor:
-        """Dac trung lop ap chot [B, n_feat] (dung cho CORAL / probe / t-SNE o cac thread sau)."""
+        """Dac trung lop ap chot [B, n_feat]."""
         x = (img - self.mean) / self.std
         x = self.pre_head(self.pool(self.features(x)))
         return torch.flatten(x, 1)
@@ -72,14 +67,14 @@ class BearingNet(nn.Module):
 
 
 class HybridNet(BearingNet):
-    """BearingNet + nhanh dac trung vat ly (v4.2). forward(img, x, rpm)."""
+    """BearingNet + nhanh dac trung vat ly. forward(img, x, rpm)."""
     hybrid = True
 
     def __init__(self, features, pre_head, n_feat: int, dropout: float, backbone: str, feat_hidden: int = 128,
                  fault: bool = False):
         super().__init__(features, pre_head, n_feat, dropout, backbone)
         from dac_trung_torch import N_FEAT, N_FEAT_V7, PhysFeatures, PhysFeaturesV7
-        self.fault = bool(fault)                 # v7: them 14 dac trung tan so loi; rpm vao la [B,5]
+        self.fault = bool(fault)                 # rpm vao la [B,5]
         nf = N_FEAT_V7 if self.fault else N_FEAT
         self.phys = PhysFeaturesV7() if self.fault else PhysFeatures()
         self.register_buffer("feat_mu", torch.zeros(nf))
@@ -100,7 +95,7 @@ class HybridNet(BearingNet):
     def forward(self, img: torch.Tensor, x: torch.Tensor | None = None, rpm: torch.Tensor | None = None) -> torch.Tensor:
         if x is None or rpm is None:
             raise ValueError("mo hinh hybrid can ca cua so 1D x va rpm: model(img, x, rpm)")
-        f = self.feat_branch(self.phys_norm(x, rpm))                      # float32 (dac trung tinh ngoai autocast)
+        f = self.feat_branch(self.phys_norm(x, rpm))                      # float32, ngoai autocast
         e = self.dropout(self.embed(img))
         return self.fc(torch.cat([e, f.to(e.dtype)], 1))
 
@@ -108,7 +103,7 @@ class HybridNet(BearingNet):
         return super().new_parameters() + list(self.feat_branch.parameters())
 
     def branch_weight_norms(self) -> dict:
-        """Do lon trong so lop cuoi theo tung nhanh (bao cao: nhanh nao duoc dung)."""
+        """Do lon trong so lop cuoi theo tung nhanh."""
         w = self.fc.weight.detach().float()
         return {"anh": float(w[:, :self.n_img].norm()), "dac_trung": float(w[:, self.n_img:].norm())}
 
@@ -142,7 +137,7 @@ def resnet1d_features(width=(64, 128, 256, 512)) -> nn.Sequential:
 
 
 class Hybrid1DNet(HybridNet):
-    """CNN 1D + 53 dac trung (ablation T4). forward(x1d [B,1,2048], x [B,2048], rpm)."""
+    """CNN 1D + 53 dac trung. forward(x1d [B,1,2048], x [B,2048], rpm)."""
 
     def __init__(self, dropout: float, feat_hidden: int = 128):
         super().__init__(resnet1d_features(), nn.Identity(), 512, dropout, "cnn1d", feat_hidden, fault=False)
@@ -159,7 +154,7 @@ class Hybrid1DNet(HybridNet):
 
 def build_model(backbone: str = "resnet18", cbam: bool = True, pretrained: bool = True, dropout: float = 0.2,
                 hybrid: bool = False, fault: bool = False) -> BearingNet:
-    """fault=True (v7, chi voi hybrid): nhanh dac trung 67 = 53 + 14 tan so loi. fault=False: giu nguyen v4.2-v6."""
+    """fault=True (can hybrid): nhanh dac trung 67 = 53 + 14 tan so loi."""
     if backbone == "cnn1d":
         if cbam or pretrained or fault or not hybrid:
             raise ValueError("cnn1d: chi ho tro hybrid=True, cbam=False, pretrained=False, fault=False")
