@@ -187,6 +187,16 @@ Gốc vấn đề còn ở dữ liệu: chỉ có 9 vòng bi lỗi bi, từ 2 gi
 
 Chưa. Trên HUST, τ giúp tăng nhẹ, nhưng trong miền lại giảm: −5 dB từ 72,8% xuống 71,6%, −10 dB từ 58,8% xuống 56,6%. Trong các biến thể gộp đã đăng ký trước, P3 hai tầng tốt nhất ở nhiễu nặng trên HUST (72,9% và 70,0%), nhưng bị loại vì làm hỏng kết quả trong miền. Gộp bản ghi dài hơn (44 cửa sổ) không giúp ở −5 dB. Lọc nhiễu trước CWT chưa thử.
 
+Ngày 23/12/2026 có thêm bước giảm phiếu P3: khi bộ dò báo nhiễu gần −10 dB, P3 không được tính phiếu. Luật khoá trước khi đo, chọn trên fold val và HUST 6204/6205. Kết quả trên fold test trong miền, hệ có τ:
+
+| Mức nhiễu | Gộp 1:1 | Có giảm phiếu |
+|---|---|---|
+| Sạch đến 0 dB | 78,2% | 78,6% |
+| −5 dB | 71,6% | 73,3% |
+| −10 dB | 56,6% | 58,2% |
+
+Mức tăng còn nhỏ vì bộ dò chỉ nhận ra 34% bản ghi −10 dB. Ở −10 dB, hệ vẫn thua CNN riêng (62,6%). Bước này chưa đo trên HUST 6206–6208, nên các số HUST trong tài liệu đều là của hệ gộp 1:1.
+
 ### 19. Ba hướng cho giàn thật khác nhau thế nào?
 
 | | Hướng 1: hai tầng, P3 chủ đạo | Hướng 2: giữ CNN, học lại đầu ra | Hướng 3: CNN + P3 + τ |
@@ -238,7 +248,7 @@ Nên đo thử một file bình thường ngắn và kiểm tra trước khi đo
 ## Những điều chưa làm được
 
 1. Chưa kiểm tra trên giàn 608.
-2. Nhiễu nặng −5 và −10 dB chưa được giải quyết.
+2. Nhiễu nặng −5 và −10 dB chưa được giải quyết xong. Bước giảm phiếu P3 chỉ giúp tăng nhẹ (câu 18).
 3. CNN riêng vẫn yếu trên máy lạ (48,3%).
 4. HUST chỉ có 12 vòng bi và đã được xem 3 lần, nên 82,7% cần xác nhận trên dữ liệu mới.
-5. GPU trên máy chạy thỉnh thoảng trả sai vài cửa sổ, chưa rõ nguyên nhân. Lần chấm HUST có τ được tính 2 lần để đối chiếu.
+5. GPU laptop thỉnh thoảng trả sai vài cửa sổ khi chạy ConvNeXt ở FP16 (13 trên 1.220 lần thử lặp). FP32 không sai lần nào trong 610 lần, nên các script chấm điểm đã chuyển ConvNeXt sang FP32. Chưa rõ gốc là driver hay phần cứng. Lần chấm HUST có τ được tính 2 lần để đối chiếu.

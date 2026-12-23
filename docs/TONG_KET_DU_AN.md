@@ -106,6 +106,8 @@ Lớp bi chỉ chiếm khoảng 2,6% dữ liệu train nên CNN hiếm khi đoá
 
 - Mức tăng trên HUST là +.097, khoảng tin cậy 95% từ +.016 đến +.150. Recall lỗi bi tăng từ .340 lên .936.
 - **Đánh đổi:** recall vòng ngoài trên HUST giảm từ .750 xuống .685. Trong miền giảm nhẹ khi nhiễu mạnh: −5 dB từ .728 xuống .716, −10 dB từ .588 xuống .566.
+- **Giảm phiếu P3 khi nhiễu gần −10 dB (23/12/2026):** khi bộ dò báo nhiễu rất nặng, P3 không được tính phiếu. Trên fold test trong miền, hệ có τ tăng từ .716 lên .733 ở −5 dB và từ .566 lên .582 ở −10 dB; sạch đến 0 dB từ .782 lên .786. Bộ dò chỉ nhận ra 34% bản ghi −10 dB. Chưa đo trên HUST 6206–6208, nên .730 và .827 là của hệ gộp 1:1.
+- Lần chấm HUST ngày 23/12/2026 dùng code ở commit 545475f, khớp SHA256 trong dang_ky_truoc.json. Sau đó tn_adabn.py và tn_dev_hust.py được đổi để ConvNeXt chạy FP32, nên SHA của hai file này không còn khớp; kết quả đã chấm không đổi.
 - τ không làm CNN riêng nhận ra lỗi bi trên HUST. Nó chỉ giúp CNN bớt cản P3.
 - Phải báo cả .730 và .827: lỗi bỏ sót lỗi bi được phát hiện từ chính 6206–6208, và tập 6204/6205 dùng để chọn τ chỉ có 7 vòng bi (1 vòng bi lỗi bi).
 
