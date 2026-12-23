@@ -1,6 +1,8 @@
-# Báo cáo kết quả AIP491: v4.1 → v9 và HUST
+# Phụ lục kết quả AIP491: mọi phiên bản v4.1 → v9 và HUST
 
-Cập nhật: 18/12/2026. Nhánh code: `aip491-code-v9`. v9 đã thử (không nhận, xem mục 8). HUST **đã chấm một lần** (mục 9).
+**Bản đọc chính, gọn hơn: [TONG_KET_DU_AN.md](TONG_KET_DU_AN.md).** File này giữ toàn bộ phiên bản đã thử để tra cứu.
+
+Cập nhật: 23/12/2026. Nhánh code: `aip491-code-v9`. v9 đã thử (không nhận, xem mục 8). Hệ hiện tại **đã chấm HUST một lần** (mục 9).
 
 ## 1. Tóm tắt
 
@@ -18,7 +20,7 @@ Cập nhật: 18/12/2026. Nhánh code: `aip491-code-v9`. v9 đã thử (không n
 | Train | 3/5 fold vòng bi của CWRU + MFPT + PU + Ottawa | Train CNN và P3 |
 | Val | 1 fold kế tiếp | Dừng sớm, chọn checkpoint, chọn biến thể |
 | Test (trong miền) | 1 fold còn lại = vòng bi chưa từng thấy | Chấm; xoay 5 vòng, mỗi vòng bi test đúng 1 lần (69 vòng bi) |
-| HUST (ngoài miền) | 6206–6208 chấm; 6204/6205 chỉ dùng bản ghi normal làm mốc khỏe | Chấm **một lần** trên bộ cuối cùng (đã chấm 18/12/2026, xem mục 9) |
+| HUST (ngoài miền) | 6206–6208 chấm; 6204/6205 chỉ dùng bản ghi normal làm mốc khỏe | Hệ hiện tại chấm **một lần** trên bộ cuối cùng (18/12/2026, xem ghi chú ở mục 9) |
 
 - **Chia theo vòng bi** (69 nhóm, mỗi nhóm nằm ở đúng 1 fold). Danh sách fold đã khóa SHA256 trong `src/pipeline/files_folds.csv`. Kho cửa sổ `manifest.csv` có SHA `ad38e16b…`.
 - **SNR:** sạch, 10, 5, 0, −5, −10 dB. Nhiễu trộn trên từng cửa sổ và cố định theo seed.
@@ -127,7 +129,7 @@ Gộp tốt hơn cả P3 riêng: +.048, KTC .031–.067. Xác suất bản ghi �
 
 ## 7. Giới hạn cần ghi trung thực
 
-1. **Fold test đã được dùng lại** qua nhiều phiên bản (v4.1 → v8, P3). Ngưỡng nhận đều chốt trước, nhưng việc chọn hướng đi tiếp vẫn chịu ảnh hưởng từ số test đã thấy. HUST là bằng chứng độc lập duy nhất.
+1. **Fold test đã được dùng lại** qua nhiều phiên bản (v4.1 → v8, P3). Ngưỡng nhận đều chốt trước, nhưng việc chọn hướng đi tiếp vẫn chịu ảnh hưởng từ số test đã thấy. HUST là tập duy nhất không dùng để chọn phiên bản của hệ hiện tại (xem ghi chú ở mục 9).
 2. **Chỉ số theo bản ghi (đều bộ, sạch..0 dB) được chọn sau khi đã xem số v5.** Phải luôn báo kèm số gộp chung (≈ .74–.75) và Chỉ số 1.
 3. **Khoảng tin cậy còn rộng**, và có thể hẹp hơn thực tế:
    - chỉ có 69 vòng bi test;
@@ -149,7 +151,9 @@ Gộp tốt hơn cả P3 riêng: +.048, KTC .031–.067. Xác suất bản ghi �
 
 Hệ cuối giữ nguyên **v8 + P3**.
 
-## 9. HUST (máy khác, chấm một lần 18/12/2026)
+## 9. HUST (máy khác, hệ hiện tại chấm một lần 18/12/2026)
+
+**Ghi chú:** một hệ cũ của nhóm, trước khi làm lại từ đầu ngày 1/12, đã được đánh giá trên HUST vào tháng 11/2026 và có thí nghiệm thích nghi trên đó. Vì vậy HUST không hoàn toàn mới với nhóm. Điểm HUST không được dùng để chọn giữa v6 và v8: v8 được khóa ngày 17/12, trước lần chấm này.
 
 Giao thức 2 (nhiễu Noise15), 12 vòng bi 6206–6208, 170 bản ghi mỗi SNR. P3 được chốt trước (SHA256) lúc 01:08, trước khi `score_hust.py` mở HUST.
 Nền khỏe chính A = 30 bản ghi normal sạch 6204/6205 (không thuộc test). Chỉ báo cáo, không có ngưỡng.
@@ -162,7 +166,7 @@ Nền khỏe chính A = 30 bản ghi normal sạch 6204/6205 (không thuộc tes
 | v8 EfficientNet-B0 | .459 | .737 | +.278 | .724 |
 | v8 ConvNeXt-Tiny | .490 | .694 | +.204 | .671 |
 | **TB v8 (chính)** | **.483** [.301, .647] | **.730** | **+.248** [.156, .340] | .705 |
-| v6 (đối chứng) R18 / EFF / CNX | .519 / .466 / .534 | .809 / .832 / .688 | | |
+| v6 (đối chứng) R18 / EFF / CNX | .519 / .466 / .534 | .809 / .832 / .688 (TB .776) | | |
 | v9b ResNet18 (đối chứng) | .493 | .718 | | |
 | P3 riêng: nền A / nền B | | .712 / .871 | | |
 | Luật vật lý không học | | .750 | | |
@@ -170,7 +174,7 @@ Nền khỏe chính A = 30 bản ghi normal sạch 6204/6205 (không thuộc tes
 Điểm chính để viết báo cáo:
 - **CNN đứng riêng không tổng quát sang máy mới** (.48 theo bản ghi, macro-F1 cửa sổ .35–.40). **Lớp ball: recall 0 ở mọi mô hình CNN, mọi SNR.**
 - **P3 cứu được phần lớn**: gộp tăng +.25 (CI không chứa 0), ball từ 0 lên .16–.49 (P3 riêng: ball 1.00).
-- v8 không hơn v6 trên HUST theo bản ghi (Δ −.024, CI [−.057, .009]). v8 bền hơn ở −5/−10 dB (v6 sụp về normal).
+- v8 không hơn v6 trên HUST theo bản ghi: CNN riêng Δ −.024, CI [−.057, .009]; sau khi ghép P3, v6 cao hơn (.776 so với .730, chưa tính CI). v8 bền hơn ở −5/−10 dB (v6 sụp về normal).
 - **Ghi trung thực**: (1) P3 với nền gộp B (.871) và luật vật lý không học (.750) **cao hơn** số chính. Số chính vẫn là A vì đã chốt trước; B và luật chỉ là quan sát sau, không được dùng để chọn. (2) Chỉ 12 vòng bi (3/lớp) nên CI rộng ±.12. (3) D của HUST là giá trị xấp xỉ.
 - Hướng giải thích: tri thức vật lý (tần số lỗi theo hình học vòng bi) chuyển sang máy mới tốt hơn đặc trưng ảnh CWT học từ 4 rig. Đây là lý do cho thiết kế lai CNN + P3.
 

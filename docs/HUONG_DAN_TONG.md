@@ -22,7 +22,7 @@ Kết quả chính (accuracy bản ghi, trung bình đều 4 bộ, sạch đến
 | Tình huống | v8 + P3 | Chỉ CNN v8 |
 |---|---|---|
 | Vòng bi chưa gặp (CWRU, MFPT, PU, Ottawa; 5 vòng) | .778 | .720 |
-| Máy khác, HUST (chấm 1 lần) | .730 [.60, .85] | .483 |
+| Máy khác, HUST (hệ hiện tại chấm 1 lần) | .730 [.60, .85] | .483 |
 
 ---
 

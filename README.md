@@ -2,17 +2,27 @@
 
 Đồ án tốt nghiệp: chẩn đoán lỗi vòng bi từ tín hiệu rung (CWRU, MFPT, PU, Ottawa; kiểm tra máy ngoài HUST) bằng Continuous Wavelet Transform (CWT) và Transfer Learning.
 
-**Bắt đầu từ đây:** [docs/HUONG_DAN_TONG.md](docs/HUONG_DAN_TONG.md) - hướng dẫn tổng: cài đặt, dữ liệu, train, P3, HUST, demo, lỗi hay gặp.
+**Đọc kết quả:** [docs/TONG_KET_DU_AN.md](docs/TONG_KET_DU_AN.md) - tổng kết dự án: hệ cuối, so sánh, lý do chọn, giới hạn.
+
+**Chạy code:** [docs/HUONG_DAN_TONG.md](docs/HUONG_DAN_TONG.md) - hướng dẫn tổng: cài đặt, dữ liệu, train, P3, HUST, demo, lỗi hay gặp.
+
+| Accuracy bản ghi (sạch đến 0 dB, trung bình 3 mô hình) | Trong miền | HUST (máy khác) |
+|---|---|---|
+| CNN v8, không P3 | .720 | .483 |
+| v6 + P3 (đối chứng) | .780 | .776 |
+| **v8 + P3 (hệ cuối)** | **.778** | **.730** [.601, .852] |
+
+v8 được chốt bằng dữ liệu trong miền trước khi chấm HUST, nên số chính là .730. Giải thích: [tổng kết mục 4 và 5](docs/TONG_KET_DU_AN.md).
 
 ## Trạng thái
 
-- Hệ cuối: **v8 (CWT-CNN, mô hình chính) + P3 (nhánh vật lý bổ trợ)**. v9a/v9b đã thử, không được nhận. HUST đã chấm một lần (18/12): v8 + P3 accuracy bản ghi .730 ([báo cáo mục 9](docs/BAO_CAO_KET_QUA.md)).
+- Hệ cuối: **v8 (CWT-CNN, mô hình chính) + P3 (nhánh vật lý bổ trợ)**.
 - Lịch sử phiên bản (mỗi bản đổi file nào, kết quả ra sao): [docs/LICH_SU_PHIEN_BAN.md](docs/LICH_SU_PHIEN_BAN.md).
-- Dữ liệu: CWRU, MFPT, PU (Paderborn), Ottawa (train/val/test theo vòng bi, 5 vòng); HUST là tập ngoài, chấm một lần.
+- Dữ liệu: CWRU, MFPT, PU (Paderborn), Ottawa (train/val/test theo vòng bi, 5 vòng); HUST là tập ngoài; hệ hiện tại chấm một lần ngày 18/12 (một hệ cũ đã chấm hồi tháng 11, xem tổng kết mục 7).
 - Bài toán chính: 4 lớp - Normal, Outer, Inner, Ball. Mô hình: CWT + 53 đặc trưng vật lý (hybrid), ResNet18 / EfficientNet-B0 / ConvNeXt-Tiny.
 - Hướng dẫn chạy từng phiên bản: [docs/huong_dan/](docs/huong_dan/) (mới nhất: `HUONG_DAN_ABLATION_TF.md`, ablation wavelet sau HUST).
 - Sổ đăng ký thí nghiệm (mỗi nhóm run một dòng, kèm nguồn số): [docs/EXPERIMENT_REGISTRY.csv](docs/EXPERIMENT_REGISTRY.csv).
-- Báo cáo kết quả tổng hợp v4.1 → v9 và HUST: [docs/BAO_CAO_KET_QUA.md](docs/BAO_CAO_KET_QUA.md).
+- Phụ lục, mọi phiên bản v4.1 → v9 và HUST: [docs/BAO_CAO_KET_QUA.md](docs/BAO_CAO_KET_QUA.md).
 - Kết quả chính của hệ cuối dùng trong demo (số liệu, cấu hình, file khóa): [ket_qua/](ket_qua/README.md).
 - Demo (Gradio, chạy trên Windows và MacBook): [src/demo/README.md](src/demo/README.md).
 
