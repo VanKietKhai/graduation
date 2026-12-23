@@ -1,6 +1,6 @@
 # Hướng dẫn thí nghiệm A + B: giảm phiếu P3 khi nhiễu mạnh
 
-**Đã chạy 23/12: dừng ở `--chon`** (báo nhầm 22,9%, cho phép 10%), không chạy `--cham`. Kết quả: `docs/BAO_CAO_KET_QUA.md` mục 13.
+**Đã chạy 23/12: dừng ở `--chon`** (báo nhầm 22,9%, cho phép 10%), không chạy `--cham`. Kết quả: `docs/BAO_CAO_KET_QUA.md` mục 12.
 
 Thí nghiệm bổ sung. Hệ cuối vẫn là v8 + P3 ghép 1:1, dù kết quả ở đây thế nào.
 

@@ -2,7 +2,7 @@
 
 **Bản đọc chính, gọn hơn: [TONG_KET_DU_AN.md](TONG_KET_DU_AN.md).** File này giữ toàn bộ phiên bản đã thử để tra cứu.
 
-Cập nhật: 23/12/2026. Nhánh code: `aip491-code-v9`. v9 đã thử (không nhận, xem mục 8). Hệ v8 + P3 **đã chấm HUST một lần** sau khi chốt (mục 9); ngày 23/12 chấm thêm một lần cho τ = 0,5 và các biến thể (mục 14).
+Cập nhật: 23/12/2026. Nhánh code: `aip491-code-v9`. v9 đã thử (không nhận, xem mục 8). Hệ v8 + P3 **đã chấm HUST một lần** sau khi chốt (mục 9); ngày 23/12 chấm thêm một lần cho τ = 0,5 và các biến thể (mục 13).
 
 ## 1. Tóm tắt
 
@@ -20,7 +20,7 @@ Cập nhật: 23/12/2026. Nhánh code: `aip491-code-v9`. v9 đã thử (không n
 | Train | 3/5 fold vòng bi của CWRU + MFPT + PU + Ottawa | Train CNN và P3 |
 | Val | 1 fold kế tiếp | Dừng sớm, chọn checkpoint, chọn biến thể |
 | Test (trong miền) | 1 fold còn lại = vòng bi chưa từng thấy | Chấm; xoay 5 vòng, mỗi vòng bi test đúng 1 lần (69 vòng bi) |
-| HUST (ngoài miền) | 6206–6208 chấm; 6204/6205 chỉ dùng bản ghi normal làm mốc khỏe | v8 + P3 chấm **một lần** sau khi chốt (18/12/2026); thêm một lần 23/12 cho τ (mục 14). Tính cả hệ cũ tháng 11: đã xem 3 lần |
+| HUST (ngoài miền) | 6206–6208 chấm; 6204/6205 chỉ dùng bản ghi normal làm mốc khỏe | v8 + P3 chấm **một lần** sau khi chốt (18/12/2026); thêm một lần 23/12 cho τ (mục 13). Tính cả hệ cũ tháng 11: đã xem 3 lần |
 
 - **Chia theo vòng bi** (69 nhóm, mỗi nhóm nằm ở đúng 1 fold). Danh sách fold đã khóa SHA256 trong `src/pipeline/files_folds.csv`. Kho cửa sổ `manifest.csv` có SHA `ad38e16b…`.
 - **SNR:** sạch, 10, 5, 0, −5, −10 dB. Nhiễu trộn trên từng cửa sổ và cố định theo seed.
@@ -125,11 +125,11 @@ Gộp tốt hơn cả P3 riêng: +.048, KTC .031–.067. Xác suất bản ghi �
   - kho nhiễu có vai trò train/val/test và assert theo vai trò;
   - Noise15 chỉ được mở sau khi train và val đã xong;
   - phát hiện nhiễu trùng nội dung bằng NCC 2 tầng.
-- Các file khóa nằm trong `code\result` trên máy chạy: `selection.json`, `selection_v42.json`, `selection_v5.json`, `selection_v6.json`, `selection_v8.json`, `bien_the_v8.json`, `P3_KHOA.json`, `noise_split.json`. Sau khi chấm HUST (18/12/2026) có thêm `HUST_DA_CHAM.lock` và `P3_HUST_DA_CHAM.lock`; từ đó `score_hust.py` từ chối chấm lại. Lần chấm thêm 23/12 (τ và các biến thể, mục 14) dùng khóa riêng `result_tn/TN_HUST_DA_CHAM.lock`.
+- Các file khóa nằm trong `code\result` trên máy chạy: `selection.json`, `selection_v42.json`, `selection_v5.json`, `selection_v6.json`, `selection_v8.json`, `bien_the_v8.json`, `P3_KHOA.json`, `noise_split.json`. Sau khi chấm HUST (18/12/2026) có thêm `HUST_DA_CHAM.lock` và `P3_HUST_DA_CHAM.lock`; từ đó `score_hust.py` từ chối chấm lại. Lần chấm thêm 23/12 (τ và các biến thể, mục 13) dùng khóa riêng `result_tn/TN_HUST_DA_CHAM.lock`.
 
 ## 7. Giới hạn cần ghi trung thực
 
-1. **Fold test đã được dùng lại** qua nhiều phiên bản (v4.1 → v8, P3). Ngưỡng nhận đều chốt trước, nhưng việc chọn hướng đi tiếp vẫn chịu ảnh hưởng từ số test đã thấy. HUST 6206–6208 không dùng để chọn phiên bản v8 + P3: số .730 là lần chấm 18/12. Ngày 23/12 tập này được chấm thêm một lần cho τ (mục 14); tính cả hệ cũ tháng 11 là 3 lần xem (ghi chú ở mục 9).
+1. **Fold test đã được dùng lại** qua nhiều phiên bản (v4.1 → v8, P3). Ngưỡng nhận đều chốt trước, nhưng việc chọn hướng đi tiếp vẫn chịu ảnh hưởng từ số test đã thấy. HUST 6206–6208 không dùng để chọn phiên bản v8 + P3: số .730 là lần chấm 18/12. Ngày 23/12 tập này được chấm thêm một lần cho τ (mục 13); tính cả hệ cũ tháng 11 là 3 lần xem (ghi chú ở mục 9).
 2. **Chỉ số theo bản ghi (đều bộ, sạch..0 dB) được chọn sau khi đã xem số v5.** Phải luôn báo kèm số gộp chung (≈ .74–.75) và Chỉ số 1.
 3. **Khoảng tin cậy còn rộng**, và có thể hẹp hơn thực tế:
    - chỉ có 69 vòng bi test;
@@ -153,7 +153,7 @@ Hệ cuối giữ nguyên **v8 + P3**.
 
 ## 9. HUST (máy khác, hệ v8 + P3 chấm một lần 18/12/2026)
 
-**Ghi chú:** ngày 23/12 tập này được chấm thêm một lần cho τ = 0,5 và các biến thể đã đăng ký trước (mục 14), nên tính cả hệ cũ thì 6206–6208 đã được xem 3 lần. Một hệ cũ của nhóm, trước khi làm lại từ đầu ngày 1/12, đã được đánh giá trên HUST vào tháng 11/2026 và có thí nghiệm thích nghi trên đó. Vì vậy HUST không hoàn toàn mới với nhóm. Điểm HUST không được dùng để chọn giữa v6 và v8: v8 được khóa ngày 17/12, trước lần chấm này.
+**Ghi chú:** ngày 23/12 tập này được chấm thêm một lần cho τ = 0,5 và các biến thể đã đăng ký trước (mục 13), nên tính cả hệ cũ thì 6206–6208 đã được xem 3 lần. Một hệ cũ của nhóm, trước khi làm lại từ đầu ngày 1/12, đã được đánh giá trên HUST vào tháng 11/2026 và có thí nghiệm thích nghi trên đó. Vì vậy HUST không hoàn toàn mới với nhóm. Điểm HUST không được dùng để chọn giữa v6 và v8: v8 được khóa ngày 17/12, trước lần chấm này.
 
 Giao thức 2 (nhiễu Noise15), 12 vòng bi 6206–6208, 170 bản ghi mỗi SNR. P3 được chốt trước (SHA256) lúc 01:08, trước khi `score_hust.py` mở HUST.
 Nền khỏe chính A = 30 bản ghi normal sạch 6204/6205 (không thuộc test). Chỉ báo cáo, không có ngưỡng.
@@ -214,31 +214,7 @@ Train acc (~.85) cao hơn rõ so với val/test (.55–.60 theo cửa sổ): kho
 Vòng 1 chọn epoch rất sớm (0–3) ở cả 3 mô hình: val vòng 1 kém đại diện (ghi ở mục giới hạn). Val và test cửa sổ dùng nhiễu khác nhau
 (val: kho val; test: Noise15), nên không so trực tiếp hai con số.
 
-## 12. Ablation wavelet của CWT (sau HUST, chỉ báo cáo, 23/12/2026)
-
-Giữ công thức v8, 5 vòng, giao thức 2; chỉ đổi wavelet của CWT. Bootstrap ghép cặp theo vòng bi (69 vòng bi, B = 2000, seed 2026).
-Mỗi ô: giá trị, Δ so với morl [KTC 95%].
-
-| Biến thể | Chỉ số 1 | Bản ghi đều bộ (sạch..0 dB) | Bản ghi gộp chung | Macro-F1 0/−5/−10 dB | Recall ball |
-|---|---|---|---|---|---|
-| **ResNet18, CWT morl (mốc v8)** | .603 | .741 | .698 | .565 | .699 |
-| CWT mexh | .571, −.032 [−.060, −.008] | .707, −.035 [−.066, −.006] | .684, −.014 [−.046, +.015] | .526, −.039 [−.062, −.010] | .570, −.129 [−.161, −.038] |
-| CWT cmor1.5-1.0 | .597, −.007 [−.020, +.004] | .735, −.006 [−.020, +.009] | .686, −.012 [−.029, +.004] | .558, −.007 [−.017, +.003] | .711, +.011 [−.037, +.032] |
-
-Đọc kết quả:
-
-- mexh kém hơn morl ở Chỉ số 1, bản ghi đều bộ, SNR thấp và recall ball.
-- Chưa phát hiện khác biệt giữa cmor và morl.
-
-Giới hạn:
-
-- Bảng này chỉ so các wavelet bên trong CWT. Nó không cho biết CWT tốt hơn hay kém hơn các cách biểu diễn tín hiệu khác, nên không dùng để nói CWT Morlet là biểu diễn tốt nhất.
-- `ablation_tf.py` ghi "tương đương" khi |Δ| < .01 hoặc KTC chứa 0 (luật chốt trước). KTC chứa 0 chỉ có nghĩa là chưa phát hiện khác biệt, không chứng minh hai wavelet bằng nhau.
-- Có 5 chỉ số × 2 so sánh, chưa hiệu chỉnh so sánh nhiều lần; 1 seed; KTC chưa tính dao động khi train lại. Một số cận nằm sát 0.
-
-**Hệ cuối không đổi (CWT morl v8 + P3).**
-
-## 13. Thử giảm phiếu P3 khi nhiễu mạnh (A + B, sau HUST, 23/12/2026)
+## 12. Thử giảm phiếu P3 khi nhiễu mạnh (A + B, sau HUST, 23/12/2026)
 
 **Kết quả: dừng ở val, không mở test.** Hệ cuối giữ nguyên v8 + P3 ghép 1:1.
 
@@ -263,7 +239,7 @@ Mục tiêu là để P3 không còn làm giảm điểm ở −10 dB (.626 xu�
 
 Nguồn: `result/ab_phieu_p3/ab_da_chot.json` và log bước `--chon` trên máy chạy (chưa đưa lên repo). Code: `src/model/gop_theo_nhieu.py`. [Kế hoạch](https://claude.ai/artifact/SGV6HFpcDt5B93xZ2pbL6k).
 
-## 14. Hiệu chỉnh τ = 0,5 và các biến thể (sau HUST, 23/12/2026)
+## 13. Hiệu chỉnh τ = 0,5 và các biến thể (sau HUST, 23/12/2026)
 
 **Cải tiến sau, chỉ báo cáo. Số chính HUST vẫn là .730.** Giải thích đầy đủ: [GIAI_THICH_CAC_CON_SO.md](GIAI_THICH_CAC_CON_SO.md) mục 5–6, [HOI_DAP_DU_AN.md](HOI_DAP_DU_AN.md) câu 13–20.
 

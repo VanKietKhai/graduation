@@ -7,7 +7,7 @@ Cập nhật: 23/12/2026. Đây là bản đọc chính, chỉ giữ hệ cuối
 - **Hệ cuối là v8 + P3:** CNN đọc ảnh CWT Morlet kèm 53 đặc trưng vật lý, ghép 1:1 với nhánh vật lý P3.
 - **Trong miền (vòng bi mới, 4 bộ dữ liệu): accuracy bản ghi .778.** Tính gộp chung mọi bản ghi thì là .744.
 - **Trên máy khác (HUST): .730**, khoảng tin cậy 95% là [.601, .852]. Đây vẫn là số chính.
-- **Cải tiến sau (23/12): hiệu chỉnh CNN τ = 0,5** theo tỉ lệ lớp lúc train, chọn trên HUST 6204/6205. HUST 6206–6208 đạt .827 (khoảng tin cậy 95%: .681–.957), trong miền .781. Đây là kết quả sau khi đã xem HUST nên cần xác nhận trên dữ liệu mới (mục 7b).
+- **Cải tiến sau (23/12): hiệu chỉnh CNN τ = 0,5** theo tỉ lệ lớp lúc train, chọn trên HUST 6204/6205. HUST 6206–6208 đạt .827 (khoảng tin cậy 95%: .681–.957), trong miền .781. Đây là kết quả sau khi đã xem HUST nên cần xác nhận trên dữ liệu mới (mục 6b).
 - **P3 là phần giúp nhiều nhất khi sang máy mới:** CNN riêng chỉ đạt .483 trên HUST.
 - Khó khăn lớn nhất còn lại là **vòng bi chưa từng thấy**, không phải thiếu dung lượng mô hình.
 
@@ -18,7 +18,7 @@ Phân loại tín hiệu rung thành 4 lớp: bình thường, lỗi vòng ngoà
 | Phần | Dữ liệu | Cách dùng |
 |---|---|---|
 | Trong miền | CWRU, MFPT, PU, Ottawa: 69 vòng bi | Chia 5 fold **theo vòng bi**, xoay 5 vòng: 3 fold train, 1 val, 1 test |
-| Máy khác | HUST: 12 vòng bi 6206–6208, 170 bản ghi mỗi mức nhiễu | Chỉ để kiểm tra. Bản ghi khỏe của 6204/6205 dùng làm mốc cho P3; từ 23/12, 6204/6205 còn dùng để chọn τ và so các biến thể (mục 7b) |
+| Máy khác | HUST: 12 vòng bi 6206–6208, 170 bản ghi mỗi mức nhiễu | Chỉ để kiểm tra. Bản ghi khỏe của 6204/6205 dùng làm mốc cho P3; từ 23/12, 6204/6205 còn dùng để chọn τ và so các biến thể (mục 6b) |
 | Nhiễu | NOISEX-92 và Nonspeech cho train/val; toàn bộ Noise15 cho test | 6 mức: sạch, 10, 5, 0, −5, −10 dB |
 
 Không vòng bi nào vừa ở train vừa ở test, và nhiễu test không xuất hiện khi train.
@@ -31,7 +31,7 @@ Không vòng bi nào vừa ở train vừa ở test, và nhiễu test không xu�
 4. P3 phân tích phổ bao theo tần số lỗi của vòng bi, so với mốc máy khỏe.
 5. Cộng log-xác suất của CNN và P3 theo tỉ lệ 1:1 trên một bản ghi 22 cửa sổ (khoảng 2 giây).
 
-Demo dùng hệ này, mặc định ResNet18, và thêm một bước trước khi gộp: xác suất CNN được hiệu chỉnh τ = 0,5 (mục 7b), rồi mới gộp 1:1 với P3. Lúc đóng gói (bản chưa có τ), demo tự so 462 lượt với kết quả đã khóa và trùng 100%. Kiểm tra ngày 23/12: tắt τ thì khớp 360/360 với kết quả cũ, bật τ thì khớp 144/144 với lần chấm HUST có τ.
+Demo dùng hệ này, mặc định ResNet18, và thêm một bước trước khi gộp: xác suất CNN được hiệu chỉnh τ = 0,5 (mục 6b), rồi mới gộp 1:1 với P3. Lúc đóng gói (bản chưa có τ), demo tự so 462 lượt với kết quả đã khóa và trùng 100%. Kiểm tra ngày 23/12: tắt τ thì khớp 360/360 với kết quả cũ, bật τ thì khớp 144/144 với lần chấm HUST có τ.
 
 ## 4. So sánh với hai bản quan trọng
 
@@ -42,7 +42,7 @@ Accuracy bản ghi, trung bình sạch đến 0 dB, 5 vòng và 3 mô hình. C�
 | CNN v8, không P3 | .720 | .483 | .553 |
 | v6 + P3 | .780 | .776 | .492 |
 | **v8 + P3 (hệ cuối)** | **.778** | **.730** | **.553** |
-| v8 + P3 + τ = 0,5 (cải tiến sau, mục 7b) | .781 | .827 | chưa đo |
+| v8 + P3 + τ = 0,5 (cải tiến sau, mục 6b) | .781 | .827 | chưa đo |
 
 - **P3 có ích không?** Có. P3 thêm .058 trong miền và .248 trên HUST (KTC 95% của mức tăng trên HUST: [.156, .340]).
 - **Train với nhiễu đa dạng (v8) có ích không?** Có với CNN trong miền, nhất là khi nhiễu mạnh. Chưa thấy lợi ích ở hệ ghép: hai bản ngang nhau trong miền, và v6 + P3 cao hơn trên HUST.
@@ -84,29 +84,17 @@ Luật được đặt ngày 14/12, trước khi có kết quả v8, và chỉ x
 
 v6 + P3 cao hơn trên HUST nhưng không được đổi thành hệ cuối, vì như vậy là chọn mô hình theo tập kiểm tra. Kết quả này được giữ lại để báo cáo đầy đủ. Với 12 vòng bi, chưa kết luận được bản nào tổng quát tốt hơn; khoảng tin cậy cho riêng chênh lệch giữa hai bản ghép chưa được tính.
 
-## 6. Ablation wavelet
-
-Chỉ đổi wavelet của CWT, giữ nguyên công thức v8 trên ResNet18. Số là Chỉ số 1 và chênh lệch so với Morlet [KTC 95%].
-
-| Wavelet | Chỉ số 1 | Chênh lệch |
-|---|---|---|
-| Morlet (đang dùng) | .603 | |
-| Mexican hat | .571 | −.032 [−.060, −.008] |
-| Complex Morlet | .597 | −.007 [−.020, +.004] |
-
-Mexican hat kém hơn; chưa phát hiện khác biệt giữa Morlet và Complex Morlet. Bảng này chỉ so các wavelet trong CWT, nên không kết luận được CWT tốt hơn hay kém hơn các cách biểu diễn tín hiệu khác.
-
-## 7. Giới hạn
+## 6. Giới hạn
 
 1. **HUST không hoàn toàn mới với nhóm.** Hệ v8 + P3 được chấm trên HUST một lần sau khi chốt (18/12). Ngày 23/12 chấm thêm một lần cho τ và các biến thể đã đăng ký trước. Tính cả hệ cũ, tập 6206–6208 đã được xem 3 lần. Ngoài ra, một hệ cũ, trước khi làm lại từ đầu ngày 1/12, đã được đánh giá trên HUST vào tháng 11/2026 và có thí nghiệm thích nghi trên đó. Nhóm vì vậy đã biết CNN yếu ở lỗi bi trên HUST trước khi thiết kế P3.
 2. **CNN riêng không nhận ra lỗi bi trên HUST** (recall 0, kể cả khi có τ). Phần nhận ra được là nhờ P3. Có τ, hệ ghép tăng recall bi từ .340 lên .936, đổi lại vòng ngoài giảm từ .750 xuống .685.
-3. **P3 cũng có mặt hại.** Ở −10 dB, hệ ghép thấp hơn CNN riêng (.588 so với .626). Trong miền, recall lỗi bi giảm từ .82–.87 xuống khoảng .50 sau khi ghép; có τ thì lên .584 (từ .499), nhưng −5 dB giảm từ .728 xuống .716 và −10 dB từ .588 xuống .566. Đã thử tự giảm phiếu P3 khi nhiễu mạnh, nhưng bộ đoán nhiễu báo nhầm 22,9% bản ghi nhiễu nhẹ trên val (cho phép 10%), nên dừng trước khi mở test ([phụ lục mục 13](BAO_CAO_KET_QUA.md)).
+3. **P3 cũng có mặt hại.** Ở −10 dB, hệ ghép thấp hơn CNN riêng (.588 so với .626). Trong miền, recall lỗi bi giảm từ .82–.87 xuống khoảng .50 sau khi ghép; có τ thì lên .584 (từ .499), nhưng −5 dB giảm từ .728 xuống .716 và −10 dB từ .588 xuống .566. Đã thử tự giảm phiếu P3 khi nhiễu mạnh, nhưng bộ đoán nhiễu báo nhầm 22,9% bản ghi nhiễu nhẹ trên val (cho phép 10%), nên dừng trước khi mở test ([phụ lục mục 12](BAO_CAO_KET_QUA.md)).
 4. **Số chính trên HUST không phải số cao nhất.** P3 riêng với mốc khỏe gộp (nền B) đạt .871, luật vật lý không học đạt .750. Cả hai chỉ là quan sát sau khi chấm.
 5. **Fold test trong miền đã được dùng lại** qua nhiều phiên bản, nên điểm trong miền có thể hơi lạc quan. Accuracy bản ghi được chọn làm chỉ số chính sau khi đã xem kết quả v5.
 6. **Dữ liệu chưa cân đối:** PU chiếm khoảng 88% số cửa sổ; CWRU chỉ có 1 vòng bi bình thường, ghi ở tần số lấy mẫu khác với file lỗi.
 7. **Kết quả chưa đồng đều:** vòng 2 đạt .700, vòng 3 và 4 khoảng .75, trong khi vòng 0 và 1 trên .83. Mỗi cấu hình chỉ train với một seed.
 
-## 7b. Cải tiến sau HUST: hiệu chỉnh τ = 0,5 (23/12/2026)
+## 6b. Cải tiến sau HUST: hiệu chỉnh τ = 0,5 (23/12/2026)
 
 Lớp bi chỉ chiếm khoảng 2,6% dữ liệu train nên CNN hiếm khi đoán lỗi bi và lấn át P3. Cách sửa: nhân xác suất CNN của từng lớp với (1 / tỉ lệ lớp lúc train)^τ rồi chuẩn hóa lại, không train lại. τ được chọn trong {0; 0,5; 1} trên HUST 6204/6205 và fold val trong miền theo luật khóa trước. 6206–6208 chỉ chấm một lần ở cuối. Chi tiết: [GIAI_THICH_CAC_CON_SO.md](GIAI_THICH_CAC_CON_SO.md) mục 5 và 6.
 
@@ -130,14 +118,14 @@ Lớp bi chỉ chiếm khoảng 2,6% dữ liệu train nên CNN hiếm khi đoá
 
 Code: `src/model/tn_*.py` ([README mục 9](../src/model/README.md)).
 
-## 8. Hướng tiếp theo
+## 7. Hướng tiếp theo
 
 - Thu thêm dữ liệu từ máy mới, nhất là lỗi bi, để kiểm chứng lại v6 + P3, v8 + P3 và τ = 0,5 (.827 chưa được xác nhận trên dữ liệu độc lập).
 - Làm bộ đoán mức nhiễu ít báo nhầm hơn để giảm phiếu P3 khi nhiễu mạnh, rồi kiểm tra trên dữ liệu mới.
 - Kiểm tra trên giàn 608 khi có đủ thông số vòng bi.
-- τ = 0,5 đã đưa vào demo nhưng là cải tiến sau HUST; các cách cùng đợt đã bị loại (AdaBN, P3 hai tầng, trọng số CNN .75, mục 7b). Cần xác nhận .827 trên dữ liệu mới trước khi coi τ là một phần của hệ chính.
+- τ = 0,5 đã đưa vào demo nhưng là cải tiến sau HUST; các cách cùng đợt đã bị loại (AdaBN, P3 hai tầng, trọng số CNN .75, mục 6b). Cần xác nhận .827 trên dữ liệu mới trước khi coi τ là một phần của hệ chính.
 
-## 9. Tìm bằng chứng ở đâu
+## 8. Tìm bằng chứng ở đâu
 
 | Cần gì | Ở đâu |
 |---|---|

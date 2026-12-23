@@ -45,7 +45,7 @@ Cột "Căn cứ" dùng bốn nhãn:
 | **2048 mẫu** | Độ dài cửa sổ, bằng 170,7 ms | Chứa 3,9–5,5 vòng quay ở phần lớn dữ liệu, đủ để thấy va đập lặp lại. Ngoại lệ: PU ở 900 vòng/phút chỉ có 2,56 vòng, chiếm khoảng 22% số cửa sổ trong miền | Tính |
 | **1024 mẫu** | Bước trượt, chồng nhau 50% | Quy định của đề tài; không có thí nghiệm so với bước khác | Chưa rõ |
 | **z-score từng cửa sổ** | Đưa trung bình về 0, độ lệch chuẩn về 1 | Loại bỏ khác biệt độ lợi cảm biến giữa các máy. Cảm biến piezo đo bằng điện áp nên bước này là bắt buộc | Chốt trước |
-| **Morlet** | Wavelet của CWT | Trên ResNet18, Mexican hat kém hơn 0,032 về macro-F1. Complex Morlet chưa cho thấy khác biệt | Đo |
+| **Morlet** | Wavelet của CWT | Quy định của đề tài: phương pháp chính là CWT Morlet, dùng từ đầu. Không có căn cứ để nói Morlet là wavelet tốt nhất | Chốt trước |
 | **50–5400 Hz** | Dải tần của ảnh | 5400 Hz bằng 90% giới hạn Nyquist (6000 Hz). Ở 50 Hz, một cửa sổ vẫn chứa khoảng 8,5 chu kỳ | Tính |
 | **128 thang, chia log** | Số hàng tần số | Chia log cho độ phân giải tương đối đều giữa tần số thấp và cao. Chưa thử số thang khác | Chưa rõ |
 | **p1–p99** | Cắt biên độ trên từng ảnh, sau log(1+\|W\|) | Tránh vài xung nhiễu lớn đẩy toàn bộ phổ xuống nền tối | Chốt trước |

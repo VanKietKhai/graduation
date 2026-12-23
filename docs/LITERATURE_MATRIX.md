@@ -19,7 +19,7 @@ Mục tiêu: dùng matrix này để viết related work và quyết định pro
 
 1. **MVP:** `DE signal → window 2048 → CWT 224×224 RGB → ResNet18 pretrained → 4-class classification`.
 2. **Model so sánh:** CNN from-scratch trên scalogram và EfficientNet-B0 pretrained.
-3. **Ablation tối thiểu:** 3 mother wavelets với cùng file split/model nhỏ; sau đó chỉ dùng wavelet tốt nhất cho training cuối.
+3. **Wavelet:** dùng CWT Morlet theo quy định của đề tài (kế hoạch tuần 1 có đề xuất so 3 mother wavelet, nhưng không dùng kết quả đó để chọn wavelet).
 4. **Protocol bắt buộc:** chia theo source file trước windowing; log seed/config và công bố cả macro-F1, confusion matrix, learning curves.
 5. **Không làm MVP:** attention module, Res2Net, multi-sensor fusion hay Grad-CAM++; chỉ thực hiện khi phần bắt buộc đã hoàn thành.
 
@@ -31,7 +31,6 @@ Phần "Kết luận thiết kế" ở trên là kế hoạch tuần 1. Khi tri�
 |---|---|
 | Chia theo source file trước windowing | Chia theo **vòng bi** (69 nhóm, 5 fold), chặt hơn vì cùng một vòng bi không nằm ở cả train và test |
 | L03: freeze backbone rồi unfreeze dần | Fine-tune toàn bộ ngay từ đầu với 2 learning rate (1e-4 backbone, 1e-3 CBAM + đầu); so với from-scratch bằng ablation B2 (không pretrained) |
-| Ablation 3 wavelet trước, rồi dùng wavelet tốt nhất | Dùng morl từ đầu; ablation mexh / cmor làm sau HUST, chỉ để báo cáo: mexh kém hơn, cmor chưa thấy khác (BAO_CAO mục 12). Hệ cuối giữ morl |
 | Chỉ CWRU, kênh DE | 4 bộ CWRU + MFPT + PU + Ottawa trong miền, HUST làm máy khác |
 | Không attention trong MVP | Có GatedCBAM (cổng γ khởi tạo 0); ablation B1 cho thấy không có tác dụng đo được |
 
