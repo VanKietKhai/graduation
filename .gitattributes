@@ -3,3 +3,4 @@
 *.json -text
 # Ket qua da khoa: giu nguyen byte de SHA256 con khop
 ket_qua/** -text
+src/model/tn_*.py -text
