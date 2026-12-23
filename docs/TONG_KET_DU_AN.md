@@ -97,7 +97,7 @@ Mexican hat kém hơn; chưa phát hiện khác biệt giữa Morlet và Complex
 
 1. **HUST không hoàn toàn mới với nhóm.** Hệ hiện tại chỉ được chấm trên HUST một lần, sau khi đã chốt mô hình. Nhưng một hệ cũ, trước khi làm lại từ đầu ngày 1/12, đã được đánh giá trên HUST vào tháng 11/2026 và có thí nghiệm thích nghi trên đó. Nhóm vì vậy đã biết CNN yếu ở lỗi bi trên HUST trước khi thiết kế P3.
 2. **CNN riêng không nhận ra lỗi bi trên HUST** (recall 0). Phần nhận ra được là nhờ P3.
-3. **P3 cũng có mặt hại.** Ở −10 dB, hệ ghép thấp hơn CNN riêng (.588 so với .626). Trong miền, recall lỗi bi giảm từ .82–.87 xuống khoảng .50 sau khi ghép.
+3. **P3 cũng có mặt hại.** Ở −10 dB, hệ ghép thấp hơn CNN riêng (.588 so với .626). Trong miền, recall lỗi bi giảm từ .82–.87 xuống khoảng .50 sau khi ghép. Đã thử tự giảm phiếu P3 khi nhiễu mạnh, nhưng bộ đoán nhiễu báo nhầm 22,9% bản ghi nhiễu nhẹ trên val (cho phép 10%), nên dừng trước khi mở test ([phụ lục mục 13](BAO_CAO_KET_QUA.md)).
 4. **Số chính trên HUST không phải số cao nhất.** P3 riêng với mốc khỏe gộp (nền B) đạt .871, luật vật lý không học đạt .750. Cả hai chỉ là quan sát sau khi chấm.
 5. **Fold test trong miền đã được dùng lại** qua nhiều phiên bản, nên điểm trong miền có thể hơi lạc quan. Accuracy bản ghi được chọn làm chỉ số chính sau khi đã xem kết quả v5.
 6. **Dữ liệu chưa cân đối:** PU chiếm khoảng 88% số cửa sổ; CWRU chỉ có 1 vòng bi bình thường, ghi ở tần số lấy mẫu khác với file lỗi.
@@ -106,7 +106,7 @@ Mexican hat kém hơn; chưa phát hiện khác biệt giữa Morlet và Complex
 ## 8. Hướng tiếp theo
 
 - Thu thêm dữ liệu từ máy mới, nhất là lỗi bi, để kiểm chứng lại v6 + P3 và v8 + P3.
-- Tìm cách ghép giảm trọng số P3 khi nhiễu mạnh, chọn trên tập val rồi kiểm tra trên dữ liệu mới.
+- Làm bộ đoán mức nhiễu ít báo nhầm hơn để giảm phiếu P3 khi nhiễu mạnh, rồi kiểm tra trên dữ liệu mới.
 - Kiểm tra trên giàn 608 khi có đủ thông số vòng bi.
 
 ## 9. Tìm bằng chứng ở đâu

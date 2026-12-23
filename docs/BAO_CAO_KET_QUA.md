@@ -238,6 +238,31 @@ Giới hạn:
 
 **Hệ cuối không đổi (CWT morl v8 + P3).**
 
+## 13. Thử giảm phiếu P3 khi nhiễu mạnh (A + B, sau HUST, 23/12/2026)
+
+**Kết quả: dừng ở val, không mở test.** Hệ cuối giữ nguyên v8 + P3 ghép 1:1.
+
+Mục tiêu là để P3 không còn làm giảm điểm ở −10 dB (.626 xuống .588). Phương án B đoán bản ghi có bị nhiễu mạnh (−5/−10 dB) hay không từ 57 đặc trưng P3, rồi giảm phiếu P3 theo xác suất đó. Luật được ghi ra file trước khi chọn; mỗi vòng chỉ chọn trên fold val của mình.
+
+| Điều kiện để mở test (trung bình 5 vòng, trên val) | Ngưỡng | Kết quả |
+|---|---|---|
+| AUC phân biệt −10 dB với sạch đến 0 dB | ≥ .85 | .943, đạt |
+| Bản ghi từ sạch đến 0 dB bị báo nhầm là nhiễu mạnh | ≤ 10% | **22,9%, không đạt** |
+
+| Vòng | AUC | Báo nhầm | Bắt đúng −5 / −10 dB | w_thấp chọn (B) | Điểm val: 1:1 → B |
+|---|---|---|---|---|---|
+| 0 | .914 | 25,8% | .84 / .94 | 0 | .774 → .827 |
+| 1 | .937 | 30,8% | .91 / .95 | 1 (giữ 1:1) | .659 → .659 |
+| 2 | .958 | 29,0% | .90 / .97 | .25 | .777 → .790 |
+| 3 | .959 | 14,4% | .76 / .93 | .25 | .740 → .744 |
+| 4 | .946 | 14,6% | .85 / .89 | .25 | .730 → .756 |
+
+- Bộ đoán xếp hạng nhiễu tốt nhưng báo nhầm quá nhiều ở dải nhiễu nhẹ, đúng dải tính điểm chính.
+- Điểm val của B là điểm trên chính tập dùng để chọn w, nên lạc quan và không phải bằng chứng B tốt hơn. Vòng 1 không muốn giảm phiếu P3.
+- Không nới ngưỡng 10% hay đổi mốc quyết định sau khi đã thấy kết quả. Muốn thử lại cần luật mới và dữ liệu mới.
+
+Nguồn: `result/ab_phieu_p3/ab_da_chot.json` và log bước `--chon` trên máy chạy (chưa đưa lên repo). Code: `src/model/gop_theo_nhieu.py`. [Kế hoạch](https://claude.ai/artifact/SGV6HFpcDt5B93xZ2pbL6k).
+
 ## Tài liệu gốc (Claude Docs)
 
 - [Báo cáo tổng hợp trước HUST (14/12)](https://claude.ai/artifact/8QuiEq149GphjFTcadm475)
