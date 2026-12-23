@@ -111,7 +111,7 @@ Trên Mac, mỗi tỉ lệ trùng nên đạt ít nhất 99%.
 - **Kết quả theo cửa sổ trượt:** 22 ô, mỗi ô là dự đoán CNN của một cửa sổ; kèm số phiếu đa số. Tệp dài có thêm dòng thời gian các bản ghi.
 - **Dạng sóng, ảnh CWT, Grad-CAM, phổ bao:** kéo thanh *Cửa sổ đang xem* để xem cửa sổ khác (chỉ vẽ lại, không chẩn đoán lại).
 
-Bỏ phiếu đa số chỉ để xem độ ổn định. Kết luận vẫn theo quy tắc đã khoá khi chấm (tổng log-xác suất 22 cửa sổ, gộp 1:1 với P3), nên số liệu vẫn khớp kết quả đã khoá. Grad-CAM lấy ở lớp cuối của `features` (lưới 7×7 trên ảnh 224×224) và chỉ giải thích nhánh ảnh CWT, không giải thích 53 đặc trưng vật lý hay P3.
+Bỏ phiếu đa số chỉ để xem độ ổn định. Kết luận dùng xác suất CNN đã hiệu chỉnh τ = 0,5, lấy tổng log-xác suất 22 cửa sổ rồi gộp 1:1 với P3. Lệnh `suy_luan.py --kiem-tra` chạy với τ = 0 để so với kết quả đã khoá trước khi có τ. Grad-CAM lấy ở lớp cuối của `features` (lưới 7×7 trên ảnh 224×224) và chỉ giải thích nhánh ảnh CWT, không giải thích 53 đặc trưng vật lý hay P3.
 
 Đang chạy thì các thẻ chuyển sang khung nhấp nháy và nút bị khoá. Lỗi đầu vào (thiếu tần số lấy mẫu, thiếu tốc độ quay, tệp quá ngắn, tệp hỏng) hiện thẻ đỏ kèm cách sửa. Máy bật chế độ *giảm chuyển động* thì mọi hiệu ứng tắt.
 
@@ -128,10 +128,12 @@ Bỏ phiếu đa số chỉ để xem độ ổn định. Kết luận vẫn the
 
 Các con số dưới đây là độ chính xác theo bản ghi khoảng 2 giây, tính từ mức sạch đến 0 dB:
 
-| Tình huống | CNN + P3 | Chỉ CNN |
+| Tình huống | CNN (τ = 0,5) + P3 | Chỉ CNN, chưa hiệu chỉnh |
 |---|---|---|
 | Vòng bi chưa gặp (4 bộ dữ liệu) | khoảng 78% | khoảng 72% |
-| Máy khác (HUST) | 73% (khoảng tin cậy 95%: 60–85%) | 48% |
+| Máy khác (HUST) | 83% (khoảng tin cậy 95%: 68–96%; không có τ: 73%) | 48% |
+
+τ được chọn trên HUST 6204/6205; tỷ lệ lớp của từng mô hình nằm trong `demo_models/ty_le_lop.json`. Gói cũ chưa có tệp này thì chạy `python demo/xuat_mo_hinh_demo.py --chi-ty-le-lop --runs result --out demo/demo_models`.
 
 - Ở −5 và −10 dB độ chính xác giảm rõ.
 - Tệp tải lên từ máy lạ được coi là ngoài miền dữ liệu, nên chỉ để minh hoạ, không phải kết luận chắc chắn.
