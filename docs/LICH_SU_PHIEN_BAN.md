@@ -56,3 +56,4 @@ Hệ cuối dùng để chấm HUST: **v8 (CNN chính) + P3 (bổ trợ)**.
 | 22/12 | `088ee31` | ablation_tf.py: tiêu đề ghi đúng backbone (--backbone) |
 | 23/12 | `6a4f7a4` | Kết quả ablation biểu diễn: BAO_CAO mục 12, registry, LITERATURE_MATRIX |
 | 23/12 | `b2f3315` | Thu hẹp phạm vi về CWT-CNN: gỡ các biến thể ablation không dùng CWT khỏi code, kiểm thử, registry và báo cáo; còn morl / mexh / cmor. Hệ cuối không đổi |
+| 23/12 | `77200cb` | `ket_qua/`: kết quả chính của hệ cuối dùng trong demo (số liệu, cấu hình, file khóa; không kèm trọng số) |
