@@ -31,7 +31,7 @@ Phần "Kết luận thiết kế" ở trên là kế hoạch tuần 1. Khi tri�
 |---|---|
 | Chia theo source file trước windowing | Chia theo **vòng bi** (69 nhóm, 5 fold), chặt hơn vì cùng một vòng bi không nằm ở cả train và test |
 | L03: freeze backbone rồi unfreeze dần | Fine-tune toàn bộ ngay từ đầu với 2 learning rate (1e-4 backbone, 1e-3 CBAM + đầu); so với from-scratch bằng ablation B2 (không pretrained) |
-| Ablation 3 wavelet trước, rồi dùng wavelet tốt nhất | Dùng morl từ đầu; ablation mexh / cmor / STFT / CNN 1D làm sau HUST, chỉ để báo cáo (`src/model/ablation_tf.py`) |
+| Ablation 3 wavelet trước, rồi dùng wavelet tốt nhất | Dùng morl từ đầu; ablation mexh / cmor / STFT / CNN 1D làm sau HUST, chỉ để báo cáo: mexh kém hơn, cmor chưa thấy khác, STFT tốt hơn morl ở SNR thấp (BAO_CAO mục 12). Hệ cuối giữ morl |
 | Chỉ CWRU, kênh DE | 4 bộ CWRU + MFPT + PU + Ottawa trong miền, HUST làm máy khác |
 | Không attention trong MVP | Có GatedCBAM (cổng γ khởi tạo 0); ablation B1 cho thấy không có tác dụng đo được |
 

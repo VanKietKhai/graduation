@@ -210,6 +210,38 @@ Train acc (~.85) cao hơn rõ so với val/test (.55–.60 theo cửa sổ): kho
 Vòng 1 chọn epoch rất sớm (0–3) ở cả 3 mô hình: val vòng 1 kém đại diện (ghi ở mục giới hạn). Val và test cửa sổ dùng nhiễu khác nhau
 (val: kho val; test: Noise15), nên không so trực tiếp hai con số.
 
+## 12. Ablation biểu diễn tín hiệu (sau HUST, chỉ báo cáo, 23/12/2026)
+
+Giữ công thức v8, 5 vòng, giao thức 2; thay CWT Morlet bằng biểu diễn khác. Bootstrap ghép cặp theo vòng bi (69 vòng bi, B = 2000, seed 2026).
+Mỗi ô: giá trị, Δ so với morl cùng backbone [KTC 95%].
+
+| Biến thể | Chỉ số 1 | Bản ghi đều bộ (sạch..0 dB) | Bản ghi gộp chung | Macro-F1 0/−5/−10 dB | Recall ball |
+|---|---|---|---|---|---|
+| **ResNet18, CWT morl (mốc v8)** | .603 | .741 | .698 | .565 | .699 |
+| CWT mexh | .571, −.032 [−.060, −.008] | .707, −.035 [−.066, −.006] | .684, −.014 [−.046, +.015] | .526, −.039 [−.062, −.010] | .570, −.129 [−.161, −.038] |
+| CWT cmor1.5-1.0 | .597, −.007 [−.020, +.004] | .735, −.006 [−.020, +.009] | .686, −.012 [−.029, +.004] | .558, −.007 [−.017, +.003] | .711, +.011 [−.037, +.032] |
+| STFT | .631, +.028 [−.003, +.062] | .739, −.002 [−.040, +.034] | .705, +.008 [−.033, +.046] | **.606, +.041 [+.011, +.077]** | .712, +.013 [−.064, +.190] |
+| CNN 1D (tín hiệu thô) | .587, −.017 [−.045, +.009] | .712, −.029 [−.062, −.001] | .681, −.017 [−.070, +.026] | .533, −.032 [−.055, −.008] | .650, −.050 [−.098, +.009] |
+| **ConvNeXt-Tiny, CWT morl (mốc v8)** | .592 | .692 | .673 | .557 | .642 |
+| STFT | **.623, +.030 [+.001, +.063]** | .716, +.024 [−.013, +.061] | .707, +.035 [−.010, +.081] | **.591, +.033 [+.005, +.063]** | .671, +.029 [−.050, +.198] |
+
+Đọc kết quả:
+
+- **STFT tốt hơn CWT Morlet khi nhiễu mạnh** (0/−5/−10 dB) trên cả hai backbone. Chỉ số 1 tăng khoảng .03 ở cả hai, nhưng với ResNet18 khoảng tin cậy còn chứa 0. Ở bản ghi sạch..0 dB chưa thấy khác biệt.
+- **Trong họ wavelet:** mexh kém hơn morl; chưa thấy khác biệt giữa cmor và morl.
+- **CNN 1D kém hơn** ở bản ghi đều bộ và ở SNR thấp. So sánh này đổi cả kiến trúc và bỏ pretrain, nên không tách riêng được tác dụng của biểu diễn.
+- Vì vậy **không thể nói CWT Morlet là biểu diễn tốt nhất** cho bài toán này.
+
+Giới hạn:
+
+- `ablation_tf.py` ghi "tương đương" khi |Δ| < .01 hoặc KTC chứa 0 (luật chốt trước). KTC chứa 0 chỉ có nghĩa là chưa phát hiện khác biệt, không chứng minh hai biểu diễn bằng nhau.
+- Có 5 chỉ số × 5 so sánh, chưa hiệu chỉnh so sánh nhiều lần; 1 seed; KTC chưa tính dao động khi train lại. Một số cận nằm sát 0.
+- STFT trên ConvNeXt nằm ngoài kế hoạch (chạy nhầm backbone), được giữ lại và báo cáo. Nó dùng cùng vòng bi test với ResNet18 nên không phải bằng chứng độc lập.
+- STFT có trục tần số tuyến tính 114 bin, CWT có 128 thang log: chưa tách được khác biệt do phép biến đổi hay do trục tần số.
+- Chưa đo STFT + P3 và không chấm STFT trên HUST.
+
+**Hệ cuối không đổi (CWT morl v8 + P3)**: fold test đã dùng lại nhiều lần và HUST đã chấm một lần, nên đổi biểu diễn theo bảng này là chọn theo test. STFT là hướng tiếp theo, cần dữ liệu mới để xác nhận.
+
 ## Tài liệu gốc (Claude Docs)
 
 - [Báo cáo tổng hợp trước HUST (14/12)](https://claude.ai/artifact/8QuiEq149GphjFTcadm475)
