@@ -54,3 +54,4 @@ Hệ cuối dùng để chấm HUST: **v8 (CNN chính) + P3 (bổ trợ)**.
 | 22/12 | `190dae3` | Sửa 9 chỗ mâu thuẫn giữa tài liệu và code (BAO_CAO, README, pipeline README, configs/base.yaml, LITERATURE_MATRIX) |
 | 22/12 | `a585282`, `90bcbc5`, `ea926f1`, `9479b00`, `7166df4` | Dọn code: rút gọn docstring và comment trong 49 file `.py` (pipeline, model, demo, data_audit, data_split, tests). Không đổi logic (AST trùng bản trước); giữ nguyên `p3_dac_trung.py`, `p3_pilot.py` (khóa SHA trong P3_KHOA.json) và mã 7 hàm nhiễu cũ trong `noise.py` (selftest kiểm SHA) |
 | 22/12 | `088ee31` | ablation_tf.py: tiêu đề ghi đúng backbone (--backbone) |
+| 23/12 | `6a4f7a4` | Kết quả ablation biểu diễn: BAO_CAO mục 12, registry, LITERATURE_MATRIX |
