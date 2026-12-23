@@ -68,6 +68,7 @@ Hướng dẫn chạy từng bước: [`docs/huong_dan/`](../../docs/huong_dan/)
 | `score_hust.py` | H2: chấm CNN trên HUST đúng 1 lần (ghi `HUST_DA_CHAM.lock`) |
 
 | `ghep_ensemble.py` | Hướng B (phân tích phụ): ghép 3 CNN v8 + P3, trọng số cố định chốt trước; trong miền + HUST **sau khi chấm** (đọc file đã lưu, không chấm lại) |
+| `gop_theo_nhieu.py` | Thí nghiệm bổ sung A + B: giảm phiếu P3 khi bản ghi bị nhiễu mạnh. Mỗi vòng chọn trọng số trên val của mình, khóa, rồi chấm test một lần. Không đổi hệ cuối |
 
 Thứ tự: `summarize.py --v9 --dung-som` → `p3_hust.py --chuan-bi` → `score_hust.py ...` (lệnh do H1 in ra) → `p3_hust.py --cham`.
 Chi tiết: [`docs/huong_dan/HUONG_DAN_HUST.md`](../../docs/huong_dan/HUONG_DAN_HUST.md).
@@ -76,7 +77,7 @@ Chi tiết: [`docs/huong_dan/HUONG_DAN_HUST.md`](../../docs/huong_dan/HUONG_DAN_
 
 | File | Việc |
 |---|---|
-| `selftest_model.py` | 269 kiểm tra trên CPU với kho giả lập (gồm luồng HUST H1 → score_hust → H3). Chạy: `python selftest_model.py` |
+| `selftest_model.py` | 285 kiểm tra trên CPU với kho giả lập (gồm luồng HUST H1 → score_hust → H3). Chạy: `python selftest_model.py` |
 
 ## Kết quả mỗi lần chạy (`result/<backbone>_cbam1_pre1_bal0_hyb1_<phiên bản>_r<vòng>/`)
 

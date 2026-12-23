@@ -1532,6 +1532,137 @@ def t_p3_hust(tmp: Path, split: str, out8: Path) -> None:
     check("ensemble: quy tac da chot bi doi -> tu choi", refused(lambda: GE.main(ge)))
 
 
+def t_gop(tmp: Path, split: str) -> None:
+    """gop_theo_nhieu.py: chuan bi (val) -> chon theo tung vong -> cham 1 lan, tren pilot P3 va HUST gia lap cua t_p3_hust."""
+    print("\n[gop theo nhieu] phieu P3 theo muc nhieu: cong thuc, chon tren val, cham 1 lan")
+    import gop_theo_nhieu as GN
+    import p3_giao_thuc2 as P2
+    import p3_pilot as PP
+    from dataset import EvalSet, round_split
+    rng = np.random.default_rng(5)
+    lsm = lambda z: z - np.logaddexp.reduce(z, axis=1, keepdims=True)
+    a_, z3, q = lsm(rng.normal(size=(500, 4)) * 2), rng.normal(size=(500, 4)) * 3, rng.random(500)
+    l3 = lsm(z3)
+    check("w_thap = 1 -> trung he 1:1; w = 0 -> CNN rieng; phieu P3 khong bao gio vuot 1",
+          (GN.gop(a_, l3, GN.trong_so("B", 1.0, q)) == (a_ + l3).argmax(1)).all()
+          and (GN.gop(a_, l3, GN.trong_so("A", 0.0, q)) == a_.argmax(1)).all()
+          and all(0 <= GN.trong_so(p_, t_, q).min() and GN.trong_so(p_, t_, q).max() <= 1 for p_ in GN.PA for t_ in GN.ung_vien(p_)))
+    check("A: nhiet do T cho P3 cho cung du doan voi w = 1/T",
+          all((GN.gop(a_, lsm(z3 / T), np.ones(500)) == GN.gop(a_, l3, np.full(500, 1 / T))).all() for T in (4 / 3, 2.0, 4.0)))
+    check("chon w: hoa <= .005 lay w lon hon, hon han thi lay diem cao",
+          GN.chon_ts({1.0: .700, .75: .7049, .5: .7050}) == 1.0 and GN.chon_ts({1.0: .690, .75: .698, .5: .702}) == .75)
+    check("luat: dat / ghi nhan / khong dat, vi pham dieu kien giu -> khong dat",
+          [GN.ket_luan(*x) for x in ((.63, .73, .778), (.60, .73, .778), (.59, .73, .778), (.63, .70, .778), (.63, .73, .76))]
+          == ["DAT", "GHI NHAN", "KHONG DAT", "KHONG DAT", "KHONG DAT"])
+    X = rng.normal(size=(400, 5)); y = (X[:, 0] > 0).astype(float)
+    qh = GN.doan_nhieu(GN.fit_nhieu(X[:300], y[:300], np.ones(300)), X[300:])
+    check("bo doan nhieu hoc duoc, AUC dung", GN.auc(qh[y[300:] == 1], qh[y[300:] == 0]) > .95 and GN.auc(np.array([2., 3.]), np.array([1., 2.])) == .875)
+
+    store, rd = tmp / "store_p3h", tmp / "runs_p3h"
+    g8 = [f"{b}_cbam1_pre1_bal0_hyb1_v8" for b in ("resnet18", "efficientnet_b0", "convnext_tiny")]
+    sha = lambda f: hashlib.sha256(f.read_bytes()).hexdigest()
+    (rd / "selection_v8.json").write_text(json.dumps({"adopt_v8": True, "final_groups": g8, "final_group": g8[0], "candidates": [
+        {"group": g, "run_dirs": {str(r): f"result\\{g}_r{r}" for r in range(5)},
+         "best_pt_sha256": {str(r): sha(rd / f"{g}_r{r}" / "best.pt") for r in range(5)}} for g in g8]}))
+    for g in g8:                                              # du doan CNN gia khac nhau giua 3 mo hinh, xac suat mem
+        for r in range(5):
+            f = rd / f"{g}_r{r}" / "preds_test_p2.csv.gz"
+            d = pd.read_csv(f, dtype={"snr": str})
+            p_ = rng.dirichlet(np.ones(4), len(d)) + .5 * np.eye(4)[d.label_id.values]
+            d[[f"p_{c}" for c in C.CLASSES]] = p_ / p_.sum(1, keepdims=True)
+            d.to_csv(f, index=False)
+            (tmp / "runs_p3" / f"{g}_r{r}").mkdir(exist_ok=True)
+            shutil.copy(f, tmp / "runs_p3" / f"{g}_r{r}" / f.name)
+    pp2 = tmp / "p3_p2_ab"
+    P2.main(["--store", str(store), "--runs", str(tmp / "runs_p3"), "--p3", str(tmp / "p3_out"), "--noise-split", split,
+             "--out", str(pp2), "--groups", ",".join(g8)])
+    base = ["--store", str(store), "--runs", str(rd), "--p3", str(tmp / "p3_out"), "--p3-runs", str(tmp / "runs_p3"),
+            "--p3-p2", str(pp2), "--noise-split", split, "--workers", "0", "--batch", "64"]
+
+    def refused(*flags) -> bool:
+        try:
+            GN.main([*flags, *base]); return False
+        except SystemExit:
+            return True
+    out = rd / "ab_phieu_p3"
+    check("--cham truoc --chon, --chon truoc --chuan-bi -> tu choi", refused("--cham") and refused("--chon") and not (out / GN.CHOT_F).exists())
+    GN.main(["--chuan-bi", "--mot-run", *base])
+    f0 = out / "val_cnn" / f"{g8[0]}_r0.csv.gz"
+    N_ = GN.Nen(_ab_args(base))
+    D0 = pd.read_csv(f0, dtype={"snr": str})
+    e = GN.lech_lich_su(rd / f"{g8[0]}_r0", D0)
+    check("--mot-run: chi 1 CNN, macro-F1 val tinh lai khop history.csv o epoch cua best.pt",
+          len(list((out / "val_cnn").glob("*.csv.gz"))) == 1 and e < 1e-3, f"(lech {e:.1e})")
+    f0.unlink()
+    lech, GN.lech_lich_su = GN.lech_lich_su, lambda d, D: 0.5
+    check("diem val khong khop lich su train -> dung, khong ghi file", refused("--chuan-bi", "--mot-run") and not f0.is_file())
+    cnn = GN.chay_cnn
+
+    def cnn_gia(N, d, idx, batch, workers):
+        k = np.random.default_rng(int(d.name[-1]) + len(d.name))
+        D = pd.concat([pd.DataFrame({"uid": N.m["uid"].values[idx], "label_id": N.m["label_id"].values[idx], "snr": str(s)}) for s in GN.SNRS], ignore_index=True)
+        p_ = k.dirichlet(np.ones(4), len(D)) + .3 * np.eye(4)[D.label_id.values]
+        D[[f"p_{c}" for c in C.CLASSES]] = p_ / p_.sum(1, keepdims=True)
+        return D
+    GN.chay_cnn, GN.lech_lich_su = cnn_gia, lambda d, D: 0.0
+    try:
+        GN.main(["--chuan-bi", *base])
+    finally:
+        GN.chay_cnn, GN.lech_lich_su = cnn, lech
+    seen, orig = [], GN.P.features_for_records
+    GN.P.features_for_records = lambda get, fr_, od: (seen.append(get(0)), orig(get, fr_, od))[1]
+    meta, rows = N_.ban_ghi(1, "val")
+    GN.dac_trung(N_, meta, rows, [-5] * len(meta), "v8val", N_.pools()["val"], tmp / "ab_thu.npz")
+    GN.P.features_for_records = orig
+    es = EvalSet(N_.st, rows[0], -5, "v8val", 2026, pool=N_.pools()["val"])
+    check("P3 tren val thay DUNG cua so nhieu ma CNN thay (v8val, seed 2026)",
+          all(np.allclose(C.zscore(seen[0][k]), es[k][0], atol=1e-5) for k in range(22)))
+
+    doc, rc = [], pd.read_csv
+    pd.read_csv = lambda f, *x, **k: (doc.append(str(f)), rc(f, *x, **k))[1]
+    auc_min, nham = GN.AUC_MIN, GN.NHAM_MAX
+    GN.AUC_MIN = 1.01
+    try:
+        ch = GN.main(["--chon", *base])
+        check("cong dung khong dat -> --cham tu choi", not ch["di_tiep"] and refused("--cham"))
+        (out / GN.CHOT_F).unlink()
+        GN.AUC_MIN, GN.NHAM_MAX = 0.0, 1.0
+        doc.clear()
+        ch = GN.main(["--chon", *base])
+    finally:
+        pd.read_csv, GN.AUC_MIN, GN.NHAM_MAX = rc, auc_min, nham
+    val_doc = [Path(f).name for f in doc if "val_cnn" in f]
+    check("--chon: moi vong chi dung val cua minh (15 file), khong mo preds_test_p2 hay HUST; da khoa",
+          len(val_doc) == 15 and not any("preds_test_p2" in f or "hust" in Path(f).name for f in doc) and refused("--chon"), str(len(doc)))
+    v0 = ch["vong"]["0"]
+    va_g = set(N_.m["group"].values[round_split(N_.m, 0)["val"]])
+    check("--chon: du 4 phuong an moi vong, w trong luoi; val vong 0 la test vong 1 (ly do khong gop 5 vong)",
+          all(set(x["chon"]) == set(GN.PA) and x["chon"]["B"] in GN.LUOI for x in ch["vong"].values())
+          and va_g == set(N_.m["group"].values[round_split(N_.m, 1)["test"]]), str(v0["chon"]))
+    fg = pp2 / "p3_p2_ban_ghi_test.csv.gz"
+    keep = fg.read_bytes()
+    o = pd.read_csv(fg, dtype={"snr": str}); o["gop"] = (o["gop"] + 1) % 4; o.to_csv(fg, index=False)
+    check("w = 1 khong tai lap he 1:1 da cong bo -> dung, chua ghi khoa", refused("--cham") and not (out / GN.KHOA_F).exists())
+    fg.write_bytes(keep)
+    res = GN.main(["--cham", *base])
+    D, H = res["D"], res["H"]
+    T = pd.read_csv(out / "ab_ket_qua.csv")
+    tay = np.mean([np.mean([PP.acc_deu(b, b[f"B|{g}"].values) for (_, s_), b in D.groupby(["round", "snr"]) if s_ in ("clean", "10", "5", "0")]) for g in g8])
+    x = T[(T.phan == "trong_mien") & (T.phuong_an == "B") & (T.vung == "sach..0")].acc.iloc[0]
+    check("--cham: diem B trung cach tinh deu bo chinh thuc; co KTC",
+          abs(tay - x) < 1e-12 and (out / "ab_ci.csv").is_file(), f"{tay:.4f}/{x:.4f}")
+    check("--cham: HUST tinh lai tu file da luu, w = 1 ra dung diem cu; khong cham lai CNN",
+          H is not None and set(H.snr) == {"clean"} and "HUST" in (out / "ab_ket_qua.md").read_text())
+    check("--cham lan hai -> tu choi", refused("--cham"))
+
+
+def _ab_args(base):
+    import argparse as ap
+    g = lambda k: base[base.index(k) + 1]
+    return ap.Namespace(runs=g("--runs"), p3=g("--p3"), p3_runs=g("--p3-runs"), p3_p2=g("--p3-p2"), out=None, store=g("--store"),
+                        noise_split=g("--noise-split"))
+
+
 def t_tf(tmp: Path, store: Path, split: str) -> None:
     """Ablation bieu dien: --bieu-dien mexh/cmor tren cong thuc v8, ten nhom _tf-<ten>, evaluate doc lai
     dung bieu dien tu config, score_hust tu choi, ablation_tf.py tinh dung uoc luong diem va KTC ghep cap."""
@@ -1652,6 +1783,7 @@ def main() -> None:
         t_v9b(tmp, *v8)
         t_v9a(tmp, *v8)
         t_p3_hust(tmp, v8[1], v8[2])
+        t_gop(tmp, v8[1])
         t_hust(runs, tmp / "store")
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
