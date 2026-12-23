@@ -63,3 +63,5 @@ Hệ cuối dùng để chấm HUST: **v8 (CNN chính) + P3 (bổ trợ)**.
 | 23/12 | `e24774b` | `docs/TONG_KET_DU_AN.md`: bản đọc chính (hệ cuối, so với CNN v8 và v6 + P3, giới hạn); BAO_CAO thành phụ lục; ghi chú HUST tháng 11 |
 | 23/12 | `704d538` | Thí nghiệm bổ sung A + B: `gop_theo_nhieu.py` (giảm phiếu P3 khi nhiễu mạnh), selftest thêm 16 kiểm tra; chưa có kết quả |
 | 23/12 | `634e0a1` | Kết quả A + B: dừng ở val, giữ ghép 1:1; BAO_CAO mục 13, TONG_KET mục 7 và 8 |
+| 23/12 | `ac86c49`, `7f4f651` | Demo: CNN hiệu chỉnh τ = 0,5 (`ty_le_lop.json`, `--chi-ty-le-lop`), giao diện và README ghi rõ τ |
+| 23/12 | `545475f`, `9338fad` | 12 file `tn_*` (GD0–GD7) giữ nguyên byte; model README mục 9, lịch sử phiên bản |
