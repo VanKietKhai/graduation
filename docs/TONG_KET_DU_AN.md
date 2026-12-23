@@ -45,6 +45,7 @@ Accuracy bản ghi, trung bình sạch đến 0 dB, 5 vòng và 3 mô hình. C�
 | v8 + P3 + τ = 0,5 (cải tiến sau, mục 6b) | .781 | .827 | chưa đo |
 
 - **P3 có ích không?** Có. P3 thêm .058 trong miền và .248 trên HUST (KTC 95% của mức tăng trên HUST: [.156, .340]).
+- **Vì sao P3 giúp nhiều nhất trên HUST?** P3 đo đỉnh tại tần số lỗi, tính từ tốc độ quay và kích thước của chính vòng bi đang kiểm tra, nên không phụ thuộc vào hình dạng ảnh CWT của các máy đã train. Số đo ủng hộ: một luật vật lý không học đạt .750 trên HUST, còn CNN riêng đạt .483. Mức tăng .248 chia theo lớp: bình thường +.102, bi +.070, vòng trong +.040, vòng ngoài +.036. Việc CNN yếu vì hình dạng ảnh đổi theo máy là cách giải thích, chưa được kiểm chứng riêng. Chi tiết: [HOI_DAP_DU_AN.md, câu 10](HOI_DAP_DU_AN.md).
 - **Train với nhiễu đa dạng (v8) có ích không?** Có với CNN trong miền, nhất là khi nhiễu mạnh. Chưa thấy lợi ích ở hệ ghép: hai bản ngang nhau trong miền, và v6 + P3 cao hơn trên HUST.
 
 Từng mô hình của hệ cuối:

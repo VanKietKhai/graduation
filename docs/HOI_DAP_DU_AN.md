@@ -95,7 +95,31 @@ Hạn chế: P3 cần biết tốc độ quay và kích thước vòng bi, và y
 
 "P3" là tên nội bộ. Trong báo cáo nên gọi là "nhánh phổ bao theo tần số lỗi".
 
-### 10. Nền A và nền B là gì?
+### 10. Vì sao P3 giúp điểm trên HUST tăng nhiều như vậy?
+
+Trên HUST, thêm P3 làm accuracy tăng từ 48,3% lên 73,0%, tức +24,8 điểm (KTC 95%: 15,6 đến 34,0). Trong miền chỉ tăng 5,8 điểm. P3 giúp nhiều hơn hẳn khi gặp máy lạ, vì ba lý do:
+
+1. **P3 dựa vào quy luật vật lý, vốn không đổi giữa các máy.** CNN học hình dạng ảnh CWT của các máy trong tập train, nên sang máy khác thì hình dạng đó đổi theo. P3 đo đỉnh tại tần số lỗi, tính từ tốc độ quay và kích thước của chính vòng bi đang kiểm tra. Bằng chứng: chỉ một luật vật lý cố định, không học và không cần mốc khỏe, đã đạt 75,0% trên HUST, cao hơn CNN riêng.
+2. **P3 so với mốc khỏe của chính máy HUST.** Đặc trưng được đo là "lệch bao nhiêu so với lúc máy khỏe", nên bớt phụ thuộc vào nền rung riêng của từng máy. Mốc này lấy từ vòng bi 6204/6205, không lấy từ các vòng bi dùng để chấm.
+3. **P3 và CNN sai ở những chỗ khác nhau.** CNN bỏ sót toàn bộ lỗi bi, còn P3 nhận ra hết. Ở vòng ngoài và vòng trong, hệ gộp tốt hơn cả hai nhánh đứng riêng.
+
+Mức tăng đến từ cả bốn lớp (recall trên HUST, nền A, chưa có τ):
+
+| Lớp | CNN riêng | P3 riêng | CNN + P3 | Đóng góp vào mức tăng (điểm) |
+|---|---|---|---|---|
+| Bình thường | 51,5% | 83,3% | 90,0% | +10,2 |
+| Vòng ngoài | 61,5% | 56,7% | 75,0% | +3,6 |
+| Vòng trong | 69,4% | 51,1% | 84,4% | +4,0 |
+| Bi | 0,0% | 100,0% | 34,0% | +7,0 |
+
+Lớp bình thường đóng góp nhiều nhất: CNN hay báo nhầm máy khỏe thành lỗi, và P3 sửa được phần lớn. Lỗi bi mới tăng tới 34,0% vì CNN vẫn cản P3; τ = 0,5 đưa lên 93,6% (xem câu 14).
+
+**Phần nào đã đo, phần nào là giải thích:**
+- **Đã đo:** mức tăng tổng và theo từng lớp, luật vật lý đạt 75,0%, và việc hai nhánh sai ở những lớp khác nhau.
+- **Giải thích, chưa kiểm chứng riêng:** CNN yếu vì hình dạng ảnh CWT đổi theo máy (lý do 1), và tác dụng của mốc khỏe lấy từ chính máy HUST (lý do 2). Với lý do 2, số đo còn chưa ủng hộ rõ: khi P3 đứng riêng, mốc gộp (nền B, 87,1%) lại cao hơn nền A (71,2%).
+- HUST chỉ có 12 vòng bi, nên cần kiểm tra thêm trên máy khác.
+
+### 11. Nền A và nền B là gì?
 
 Là hai mốc máy khỏe để P3 so sánh. Mỗi mốc gồm trung bình và độ lệch chuẩn của 57 đặc trưng, tính từ các bản ghi vòng bi khỏe, không thêm nhiễu.
 
@@ -108,7 +132,7 @@ Là hai mốc máy khỏe để P3 so sánh. Mỗi mốc gồm trung bình và �
 
 Nền A được chốt làm nền chính trước khi chấm. Đổi sang B sau khi thấy 87,1% là chọn theo tập test.
 
-### 11. Vì sao P3 nền B đạt 87,1% nhưng gộp với CNN lại còn 70,5%?
+### 12. Vì sao P3 nền B đạt 87,1% nhưng gộp với CNN lại còn 70,5%?
 
 Gần như chỉ vì lỗi bi. Trên bản ghi lỗi bi của HUST, CNN chỉ cho lớp bi trung bình khoảng 4%, nên khi nhân xác suất, nó lấn át P3.
 
@@ -121,13 +145,13 @@ Gần như chỉ vì lỗi bi. Trên bản ghi lỗi bi của HUST, CNN chỉ ch
 
 Với nền A, CNN bù lại được nhờ sửa đúng nhiều bản ghi vòng ngoài và vòng trong. P3 nền B vốn đã tốt ở các lớp này nên CNN gần như chỉ làm hỏng thêm. Không phải do khác tập, khác cách tính hay CNN quá tự tin.
 
-### 12. Nếu bỏ cả nền A và nền B thì P3 học thế nào?
+### 13. Nếu bỏ cả nền A và nền B thì P3 học thế nào?
 
 - **Bỏ A và B không đổi cách P3 học.** Hai mốc này chỉ dùng khi test trên máy mới. P3 học từ dữ liệu có nhãn của 4 bộ trong miền, trong đó mỗi bộ được so với mốc khỏe của chính nó (bộ nào thiếu bản ghi khỏe trong một vòng thì dùng mốc gộp).
 - **Bỏ hẳn mọi mốc khỏe** thì phải train lại P3 trên đặc trưng thô. Trên tập val, cách này kém hơn: trung bình khoảng 67,5% so với 74,4%. Trên HUST thì chưa đo.
 - Có một luật vật lý không cần học và không cần mốc, đạt 75,0% trên HUST. Nhưng nó chỉ nhận đúng 43,3% máy khỏe.
 
-### 13. Vì sao τ = 0,5 cải thiện nhiều như vậy?
+### 14. Vì sao τ = 0,5 cải thiện nhiều như vậy?
 
 Lớp bi chỉ chiếm khoảng 2,6% dữ liệu train, nên CNN học thói quen "lỗi bi rất hiếm" và lấn át P3. τ = 0,5 nhân mỗi lớp với 1/√(tỉ lệ lớp), nâng lớp bi lên gần 4 lần so với vòng ngoài và vòng trong. Nhiều bản ghi lỗi bi nằm sát ranh giới nên được sửa đúng cùng lúc.
 
@@ -145,25 +169,25 @@ Lớp bi chỉ chiếm khoảng 2,6% dữ liệu train, nên CNN học thói que
 
 ## Phần 3. Các hướng tối ưu đã xét
 
-### 14. Công thức huấn luyện v9 có nên dùng không?
+### 15. Công thức huấn luyện v9 có nên dùng không?
 
 Không. v9 chạy được mà không cần sửa code, nhưng ResNet18 đã chạy đủ 5 vòng và thua v8: macro-F1 0,560 so với 0,603.
 
-### 15. AdaBN có giúp CNN trên máy lạ không?
+### 16. AdaBN có giúp CNN trên máy lạ không?
 
 Không đủ để dùng. Trên 6204/6205, CNN riêng chỉ nhích từ 0,530 lên 0,551 (ResNet18) và từ 0,461 lên 0,476 (EfficientNet-B0). Khi gộp với P3, kết quả tốt nhất là không áp dụng AdaBN. ConvNeXt dùng LayerNorm nên không áp dụng được. Tác động lên 6206–6208 chưa đo.
 
-### 16. Lớp bi quá ít thì xử lý thế nào?
+### 17. Lớp bi quá ít thì xử lý thế nào?
 
 `store_v41` có 3.038 cửa sổ lỗi bi, so với 43.051 vòng trong và 48.088 vòng ngoài. Cách đang dùng là τ = 0,5, không cần train lại. Bật cân bằng lớp khi train đã thử và làm macro-F1 kém hơn. Class weights và focal loss chưa thử.
 
 Gốc vấn đề còn ở dữ liệu: chỉ có 9 vòng bi lỗi bi, từ 2 giàn.
 
-### 17. Nhiễu nặng −5 và −10 dB đã giải quyết được chưa?
+### 18. Nhiễu nặng −5 và −10 dB đã giải quyết được chưa?
 
 Chưa. Trên HUST, τ giúp tăng nhẹ, nhưng trong miền lại giảm: −5 dB từ 72,8% xuống 71,6%, −10 dB từ 58,8% xuống 56,6%. Trong các biến thể gộp đã đăng ký trước, P3 hai tầng tốt nhất ở nhiễu nặng trên HUST (72,9% và 70,0%), nhưng bị loại vì làm hỏng kết quả trong miền. Gộp bản ghi dài hơn (44 cửa sổ) không giúp ở −5 dB. Lọc nhiễu trước CWT chưa thử.
 
-### 18. Ba hướng cho giàn thật khác nhau thế nào?
+### 19. Ba hướng cho giàn thật khác nhau thế nào?
 
 | | Hướng 1: hai tầng, P3 chủ đạo | Hướng 2: giữ CNN, học lại đầu ra | Hướng 3: CNN + P3 + τ |
 |---|---|---|---|
@@ -174,7 +198,7 @@ Chưa. Trên HUST, τ giúp tăng nhẹ, nhưng trong miền lại giảm: −5 
 
 **Đã chọn Hướng 3** và đưa vào demo. Các mức kỳ vọng 80–95% trên giàn thật đều chưa xác minh được, vì chưa có dữ liệu giàn 608.
 
-### 19. Tốc độ quay sai thì ảnh hưởng ra sao?
+### 20. Tốc độ quay sai thì ảnh hưởng ra sao?
 
 Mới đo cho hệ hai tầng trên 6204/6205, với tốc độ sai cố định:
 
@@ -188,19 +212,19 @@ Nên đo tốc độ quay với sai số dưới 2%. Trường hợp tốc độ
 
 ## Phần 4. Demo và giàn thử
 
-### 20. Đưa τ = 0,5 vào demo thì thay đổi gì?
+### 21. Đưa τ = 0,5 vào demo thì thay đổi gì?
 
 Chỉ bước tính xác suất CNN, các số độ chính xác hiển thị và một file nhỏ chứa tỉ lệ lớp (`ty_le_lop.json`). Mô hình và bố cục giao diện giữ nguyên. Đã kiểm tra: khớp 144/144 trường hợp với lần chấm HUST có τ, và khi tắt τ thì khớp 360/360 với kết quả cũ.
 
-### 21. Demo báo đúng "Lỗi bi" nhưng đồng thuận 0/22 là sao?
+### 22. Demo báo đúng "Lỗi bi" nhưng đồng thuận 0/22 là sao?
 
 Không phải lỗi phần mềm. 0/22 nghĩa là không cửa sổ nào CNN tự chọn "lỗi bi", còn kết luận đúng là nhờ P3. Độ tin cậy, ví dụ 77,0%, là xác suất của lớp được chọn cho một bản ghi, không phải accuracy của hệ.
 
-### 22. Giàn ESP32 là giàn nào?
+### 23. Giàn ESP32 là giàn nào?
 
 Là giàn thử của nhóm, dùng vòng bi 608, đo bằng cảm biến piezo qua mạch ESP32. Nó khác với HUST, vốn là bộ dữ liệu công khai. Hiện chưa có bản ghi nào từ giàn này.
 
-### 23. Cần đo gì từ giàn 608?
+### 24. Cần đo gì từ giàn 608?
 
 - Tần số lấy mẫu thật và tốc độ quay của từng lần đo.
 - Nhãn: bình thường, vòng ngoài, vòng trong hoặc bi.

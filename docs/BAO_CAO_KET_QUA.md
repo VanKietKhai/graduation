@@ -241,7 +241,7 @@ Nguồn: `result/ab_phieu_p3/ab_da_chot.json` và log bước `--chon` trên má
 
 ## 13. Hiệu chỉnh τ = 0,5 và các biến thể (sau HUST, 23/12/2026)
 
-**Cải tiến sau, chỉ báo cáo. Số chính HUST vẫn là .730.** Giải thích đầy đủ: [GIAI_THICH_CAC_CON_SO.md](GIAI_THICH_CAC_CON_SO.md) mục 5–6, [HOI_DAP_DU_AN.md](HOI_DAP_DU_AN.md) câu 13–20.
+**Cải tiến sau, chỉ báo cáo. Số chính HUST vẫn là .730.** Giải thích đầy đủ: [GIAI_THICH_CAC_CON_SO.md](GIAI_THICH_CAC_CON_SO.md) mục 5–6, [HOI_DAP_DU_AN.md](HOI_DAP_DU_AN.md) câu 14–21.
 
 Nhân xác suất CNN từng lớp với (1 / tỉ lệ lớp lúc train)^τ, chuẩn hóa lại, rồi vẫn gộp 1:1 với P3. Ba giá trị đăng ký trước: 0, 0,5, 1. Luật khóa trước (`result_tn/quy_tac.json`): điểm chọn tăng ≥ .02, trong miền giảm ≤ .01, báo nhầm máy khỏe tăng ≤ .05. Chọn trên HUST 6204/6205 + fold val trong miền (TB 6 SNR, 3 mô hình); 6206–6208 chấm một lần ở cuối.
 
