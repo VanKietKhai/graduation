@@ -1,0 +1,32 @@
+{
+ "he_goc": "lsm(TB log p CNN tau 0.5) + 1.0 * log p P3 (nen A)",
+ "he_moi": "nhu tren, phieu P3 = w khi diem nhieu > nguong, con lai = 1",
+ "bo_doan": "hoi quy logistic 57 dac trung P3 (fit_nhieu, lam 1e-2), hoc tren fold train; duong = -10 dB, am = sach..-5 dB",
+ "nguong": "phan vi q cua diem ban ghi sach..0 dB trong train, cham cheo 5 phan theo vong bi",
+ "q": [
+  0.9,
+  0.95,
+  0.99
+ ],
+ "w": [
+  0.0,
+  0.25,
+  0.5
+ ],
+ "tau": 0.5,
+ "seed": 2026,
+ "may_la": "phieu = TB 5 vong; dac trung chuan hoa theo nen A",
+ "chon": "trong cac ung vien dat het rang buoc, acc val -10 dB cao nhat; hoa 0.005 thi w lon hon, q lon hon",
+ "rang_buoc": {
+  "val -10 tang >=": 0.02,
+  "val sach..0 giam <=": 0.005,
+  "val -5 giam <=": 0.01,
+  "bao nham val sach..0 <=": 0.1,
+  "dev sach..0 giam <=": 0.01,
+  "dev -5 giam <=": 0.01,
+  "dev -10 giam <=": 0.0
+ },
+ "tran": "biet truoc muc -10 dB that, chi tham chieu",
+ "ghi_chu": "diem val/dev cua he goc theo SNR da biet truoc khi dat luat; fold test cua he goc cung da biet; 6206-6208 khong dung",
+ "thoi_diem": "2026-12-23 23:13:02"
+}

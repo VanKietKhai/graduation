@@ -98,6 +98,7 @@ Các file này giữ nguyên từng byte như bản trên laptop vì SHA của `
 | `tn_cham_cuoi.py` | GD7: chấm 6206–6208 đúng một lần. **Đã chấm xong, không chạy lại** |
 | `tn_tau_trong_mien.py` | Đo τ = 0,5 trên fold test trong miền (giao thức 2), chỉ báo cáo |
 | `tn_kiem_demo_tau.py` | Kiểm tra demo (τ = 0,5) cho cùng quyết định với lần chấm GD7 trên mẫu HUST có sẵn |
+| `tn_giam_p3.py` | Giảm phiếu P3 khi bộ dò báo nhiễu gần −10 dB: khóa luật, chọn trên fold val + 6204/6205, chấm fold test trong miền; `--xuat` ghi `bo_do_nhieu.npz` cho demo. Kết quả: `ket_qua/sau_hust/` |
 
 Các file tìm `result/`, `result_tn/` và `demo/` ngay cạnh mình (bố cục thư mục `code` trên laptop). Trong repo, demo nằm ở `src/demo`, nên chạy `tn_kiem_demo_tau.py` từ thư mục `code` của laptop.
 
