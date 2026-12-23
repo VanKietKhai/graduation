@@ -2,7 +2,7 @@
 # Thiết lập thực tế của hệ cuối nằm trong config.json của từng run và docs/BAO_CAO_KET_QUA.md:
 #   chia 5 fold theo vòng bi (src/pipeline/files_folds.csv, 69 nhóm), test = fold r, val = fold r+1;
 #   seed 2026 (từ v6); z-score từng cửa sổ; nhãn normal / outer / inner / ball;
-#   CWT morl là mặc định, mexh / cmor1.5-1.0 / STFT chỉ chạy làm ablation sau HUST.
+#   CWT morl là mặc định, mexh / cmor1.5-1.0 chỉ chạy làm ablation sau HUST.
 # Giữ nguyên các giá trị dưới để đối chiếu với kế hoạch ban đầu.
 project:
   name: bearing-fault-diagnosis-cwt-tl

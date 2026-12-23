@@ -2,11 +2,11 @@
 
 | File | Việc |
 |---|---|
-| `cwt_core.py` | Resample 12 kHz, cắt cửa sổ 2048/1024, trộn nhiễu theo từng cửa sổ, z-score, co giãn tốc độ, **CWT dùng chung** (`MorletCWT`, PyTorch, trùng `pywt.cwt`), ánh xạ ảnh log + p1–p99 + jet + 224×224. `make_tf` cho ablation biểu diễn (mexh, cmor, STFT, cửa sổ thô) |
+| `cwt_core.py` | Resample 12 kHz, cắt cửa sổ 2048/1024, trộn nhiễu theo từng cửa sổ, z-score, co giãn tốc độ, **CWT dùng chung** (`MorletCWT`, PyTorch, trùng `pywt.cwt`), ánh xạ ảnh log + p1–p99 + jet + 224×224. `make_tf` cho ablation wavelet (mexh, cmor) |
 | `noise.py` | Nhiễu trắng, nhiễu màu f^β và nhiễu thật theo vai trò (train/val/test), seed cố định theo cửa sổ cho val/test/HUST, `noise_bank.npz` |
 | `chia_nhieu.py` | Chia file nhiễu thật theo vai trò (từ v8): Noise15 chỉ cho test, NOISEX-92 + Nonspeech chia train/val, loại bản trùng; ghi `noise_split.json` một lần |
 | `build_store.py` | Đọc dữ liệu thô 1 lần → `windows.f32` + `manifest.csv` + `noise_bank.npz` + `store_info.json` |
-| `selftest.py` | 102 kiểm tra trên dữ liệu giả lập |
+| `selftest.py` | 99 kiểm tra trên dữ liệu giả lập |
 | `dataset.py` | Đọc kho, chia vòng, gọt PU, bộ lấy mẫu cân bằng, Dataset train/val/test |
 | `preview_batch.py` | Xem thử ảnh CWT và thống kê lô train của 1 vòng |
 

@@ -5,7 +5,7 @@ Thư mục này gom mọi kiểm thử của dự án về một chỗ để ch�
 | Bộ | File | Số kiểm tra | Thời gian (CPU) | Cần gì |
 |---|---|---|---|---|
 | Nhanh | `tests/test_nhanh.py` | 25 | < 1 phút | numpy, pandas, scipy, PyWavelets; torch cho 2 kiểm tra ảnh |
-| Pipeline | `src/pipeline/selftest.py` (bọc trong `test_selftests.py`, nhãn `cham`) | 102 | ~1 phút | torch, matplotlib |
+| Pipeline | `src/pipeline/selftest.py` (bọc trong `test_selftests.py`, nhãn `cham`) | 99 | ~1 phút | torch, matplotlib |
 | Mô hình | `src/model/selftest_model.py` (nhãn `cham`) | ~270 | 30–50 phút | torch, torchvision |
 | Demo | `src/demo/selftest_demo.py` (nhãn `cham`) | ~37 | ~15 phút | môi trường `aip491_demo` (gradio, plotly) |
 

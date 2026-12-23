@@ -10,7 +10,7 @@
 - Lịch sử phiên bản (mỗi bản đổi file nào, kết quả ra sao): [docs/LICH_SU_PHIEN_BAN.md](docs/LICH_SU_PHIEN_BAN.md).
 - Dữ liệu: CWRU, MFPT, PU (Paderborn), Ottawa (train/val/test theo vòng bi, 5 vòng); HUST là tập ngoài, chấm một lần.
 - Bài toán chính: 4 lớp - Normal, Outer, Inner, Ball. Mô hình: CWT + 53 đặc trưng vật lý (hybrid), ResNet18 / EfficientNet-B0 / ConvNeXt-Tiny.
-- Hướng dẫn chạy từng phiên bản: [docs/huong_dan/](docs/huong_dan/) (mới nhất: `HUONG_DAN_ABLATION_TF.md`, ablation biểu diễn sau HUST).
+- Hướng dẫn chạy từng phiên bản: [docs/huong_dan/](docs/huong_dan/) (mới nhất: `HUONG_DAN_ABLATION_TF.md`, ablation wavelet sau HUST).
 - Sổ đăng ký thí nghiệm (mỗi nhóm run một dòng, kèm nguồn số): [docs/EXPERIMENT_REGISTRY.csv](docs/EXPERIMENT_REGISTRY.csv).
 - Báo cáo kết quả tổng hợp v4.1 → v9 và HUST: [docs/BAO_CAO_KET_QUA.md](docs/BAO_CAO_KET_QUA.md).
 - Demo (Gradio, chạy trên Windows và MacBook): [src/demo/README.md](src/demo/README.md).
@@ -42,8 +42,8 @@ Không đưa lên git: dữ liệu gốc, kho cửa sổ `store_v41/`, kho nhi�
 
 ```bash
 pytest tests -m "not cham"                      # kiem tra nhanh (25), < 1 phut - xem tests/README.md
-cd src/pipeline && python selftest.py          # SELFTEST PASS (102 kiem tra), ~1 phut
-cd ../model && python selftest_model.py         # SELFTEST MODEL PASS (274 kiem tra), ~30-50 phut
+cd src/pipeline && python selftest.py          # SELFTEST PASS (99 kiem tra), ~1 phut
+cd ../model && python selftest_model.py         # SELFTEST MODEL PASS (269 kiem tra), ~30-50 phut
 cd ../demo && python selftest_demo.py           # SELFTEST DEMO PASS, ~15 phut
 ```
 

@@ -19,7 +19,7 @@ Chỉ số: **Chỉ số 1** = macro-F1 cửa sổ, TB 6 SNR; **bản ghi** = ac
 | Demo | Giao diện Gradio dùng đúng hệ cuối v8 + P3: mẫu có sẵn (chống rò rỉ theo vòng), tải tệp từ giàn khác, thanh nhiễu; Windows + Mac | `src/demo/*` | `src/demo/README.md` | Không đổi kết quả; tự kiểm tra khớp kết quả đã khóa khi đóng gói |
 | Demo UI 2 | Dashboard tối / sáng (header, thanh bên, lưới thẻ), skeleton khi chạy, hiệu ứng nút; dạng sóng 1D, dải 22 cửa sổ + bỏ phiếu đa số (chỉ hiển thị), Grad-CAM nhánh ảnh CWT | `src/demo/giao_dien/*`, `giai_thich.py`, `app.py` | `src/demo/README.md` (mục Giao diện) | `suy_luan.py` không đổi nên kết quả vẫn khớp; selftest demo thêm 14 kiểm tra |
 
-| Ablation TF (sau HUST) | Chỉ đổi biểu diễn: CWT mexh / cmor / STFT so với CWT morl (ResNet18, công thức v8); thêm CNN 1D trên cửa sổ thô; chỉ báo cáo | `pipeline/cwt_core.py` (`make_tf`), `train.py`/`evaluate.py` (`--bieu-dien`, `--backbone cnn1d`), `models.py`, `ablation_tf.py` | `HUONG_DAN_ABLATION_TF.md` | Chưa chạy (Kaggle `K19_TF_*`) |
+| Ablation TF (sau HUST) | Chỉ đổi wavelet của CWT: mexh / cmor so với morl (ResNet18, công thức v8); chỉ báo cáo | `pipeline/cwt_core.py` (`make_tf`), `train.py`/`evaluate.py` (`--bieu-dien`), `ablation_tf.py` | `HUONG_DAN_ABLATION_TF.md` | mexh kém hơn morl; cmor chưa thấy khác biệt (BAO_CAO mục 12) |
 | Kiểm thử + registry | `tests/` (pytest bộ nhanh + bọc selftest), CI GitHub Actions, `docs/EXPERIMENT_REGISTRY.csv` điền từ báo cáo | `tests/*`, `.github/workflows/tests.yml` | `tests/README.md` | Không đổi kết quả |
 
 Hệ cuối dùng để chấm HUST: **v8 (CNN chính) + P3 (bổ trợ)**.
@@ -47,11 +47,12 @@ Hệ cuối dùng để chấm HUST: **v8 (CNN chính) + P3 (bổ trợ)**.
 | 22/12 | `ad64260` | `trich_so_bao_ve.py`: gom số còn thiếu cho bảo vệ (chỉ đọc kết quả đã khóa) |
 | 22/12 | `0901179` | `docs/EXPERIMENT_REGISTRY.csv`: 64 dòng, mỗi nhóm run một dòng, kèm nguồn số |
 | 22/12 | `8371a07` | `tests/` (pytest: 25 kiểm tra nhanh + bọc 3 selftest) và CI GitHub Actions |
-| 22/12 | `7519a36` | Ablation biểu diễn: `make_tf` (mexh, cmor, STFT), `--bieu-dien`, `ablation_tf.py`, selftest |
-| 22/12 | `e06966e` | CNN 1D (`--backbone cnn1d`, ablation T4) |
+| 22/12 | `7519a36` | Ablation biểu diễn: `make_tf`, `--bieu-dien`, `ablation_tf.py`, selftest |
+| 22/12 | `e06966e` | Thêm một biến thể ablation ngoài CWT (đã gỡ 23/12) |
 | 22/12 | `2f8737b` | Tài liệu: `HUONG_DAN_ABLATION_TF.md`, README (tests, registry, sửa câu "chia theo file" thành "theo vòng bi"), lịch sử phiên bản |
 | 22/12 | `7bd54e8` | selftest_model: ngưỡng tái lập evaluate theo thiết bị (CPU 1e-4, GPU AMP 2e-2) |
 | 22/12 | `190dae3` | Sửa 9 chỗ mâu thuẫn giữa tài liệu và code (BAO_CAO, README, pipeline README, configs/base.yaml, LITERATURE_MATRIX) |
 | 22/12 | `a585282`, `90bcbc5`, `ea926f1`, `9479b00`, `7166df4` | Dọn code: rút gọn docstring và comment trong 49 file `.py` (pipeline, model, demo, data_audit, data_split, tests). Không đổi logic (AST trùng bản trước); giữ nguyên `p3_dac_trung.py`, `p3_pilot.py` (khóa SHA trong P3_KHOA.json) và mã 7 hàm nhiễu cũ trong `noise.py` (selftest kiểm SHA) |
 | 22/12 | `088ee31` | ablation_tf.py: tiêu đề ghi đúng backbone (--backbone) |
 | 23/12 | `6a4f7a4` | Kết quả ablation biểu diễn: BAO_CAO mục 12, registry, LITERATURE_MATRIX |
+| 23/12 | `b2f3315` | Thu hẹp phạm vi về CWT-CNN: gỡ các biến thể ablation không dùng CWT khỏi code, kiểm thử, registry và báo cáo; còn morl / mexh / cmor. Hệ cuối không đổi |

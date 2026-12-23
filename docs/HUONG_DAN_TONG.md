@@ -96,8 +96,8 @@ Ghi chú:
 ## 4. Kiểm tra code trước khi chạy (CPU, dữ liệu giả lập)
 
 ```bat
-python %AIP491_PIPELINE%\selftest.py      &REM SELFTEST PASS (102 kiem tra), ~1 phut
-python selftest_model.py                  &REM SELFTEST MODEL PASS (274 kiem tra), ~30-50 phut
+python %AIP491_PIPELINE%\selftest.py      &REM SELFTEST PASS (99 kiem tra), ~1 phut
+python selftest_model.py                  &REM SELFTEST MODEL PASS (269 kiem tra), ~30-50 phut
 python demo\selftest_demo.py              &REM SELFTEST DEMO PASS, ~15 phut (chay trong moi truong aip491_demo)
 ```
 
