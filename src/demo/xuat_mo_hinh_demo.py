@@ -83,6 +83,17 @@ def nhom_cnn(runs: Path, bo_kiem_sha: bool) -> tuple[dict, dict, list[int]]:
     return groups, info, list(range(5))
 
 
+def ghi_ty_le_lop(runs: Path, info: dict, rounds, out: Path) -> Path:
+    """So cua so train tung lop (config.json cua dung lan chay) -> out/ty_le_lop.json, dung cho hieu chinh tau."""
+    d = {}
+    for bb, v in info.items():
+        n = {str(r): _json(runs / f"{v['group']}_r{r}" / "config.json")["train"]["windows_per_class"] for r in rounds}
+        d[bb] = {"group": v["group"], "best_pt_sha256": v["best_pt_sha256"], "windows_per_class": n}
+    f = out / SL.TY_LE_LOP
+    f.write_text(json.dumps(d, indent=1, ensure_ascii=False), encoding="utf-8")
+    return f
+
+
 def chon_mau(m: pd.DataFrame, rounds, k_mien: int, k_hust: int):
     """Mau trong mien (moi vong, moi (bo, lop): k ban ghi nho nhat theo bam) + mau HUST (moi vong bi k ban ghi)."""
     import p3_pilot as PP
@@ -137,7 +148,26 @@ def tham_chieu(M: pd.DataFrame, groups: dict, runs: Path, p3p2: Path, p3h: Path)
 SL_LA = [f"la{i}" for i in range(4)]
 
 
+def chi_ty_le_lop(argv) -> dict:
+    """--chi-ty-le-lop --runs result --out demo_models: bo sung ty_le_lop.json cho goi DA CO, khong dung toi mo hinh."""
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--chi-ty-le-lop", action="store_true")
+    ap.add_argument("--runs", required=True)
+    ap.add_argument("--out", required=True)
+    a = ap.parse_args(argv)
+    mf = _json(Path(a.out) / SL.MANIFEST)
+    for bb, v in mf["cnn"].items():
+        for r in mf["rounds"]:
+            if SL.sha_file(Path(a.runs) / f"{v['group']}_r{r}" / "best.pt") != v["best_pt_sha256"][str(r)]:
+                raise SystemExit(f"{bb} vong {r}: best.pt trong --runs khac goi demo -> dung")
+    log(f"da ghi {ghi_ty_le_lop(Path(a.runs), mf['cnn'], mf['rounds'], Path(a.out))}")
+    return {}
+
+
 def main(argv=None) -> dict:
+    argv = sys.argv[1:] if argv is None else argv
+    if "--chi-ty-le-lop" in argv:
+        return chi_ty_le_lop(argv)
     ap = argparse.ArgumentParser()
     ap.add_argument("--store", required=True)
     ap.add_argument("--runs", default="result")
@@ -240,6 +270,7 @@ def main(argv=None) -> dict:
         for r in rounds:
             ck = torch.load(runs / f"{g}_r{r}" / "best.pt", map_location="cpu", weights_only=False)
             torch.save({k: v.detach().clone() for k, v in ck["model"].items()}, out / "cnn" / f"{bb}_r{r}.pt")
+    ghi_ty_le_lop(runs, info, rounds, out)
     files = sorted(p for p in out.rglob("*") if p.is_file())
     mf = {"tao_luc": time.strftime("%Y-%m-%d %H:%M:%S"), "he": "CNN v8 + P3 (giao thuc 2)", "groups": groups,
           "cnn": {k: {kk: vv for kk, vv in v.items()} for k, v in info.items()}, "rounds": rounds,

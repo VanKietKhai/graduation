@@ -57,6 +57,8 @@ BACKBONES = ("resnet18", "efficientnet_b0", "convnext_tiny")
 TEN_MO_HINH = {"resnet18": "ResNet18", "efficientnet_b0": "EfficientNet-B0", "convnext_tiny": "ConvNeXt-Tiny"}
 TEN_LOP = ("Bình thường", "Lỗi vòng ngoài", "Lỗi vòng trong", "Lỗi bi")
 MANIFEST = "demo_manifest.json"
+TY_LE_LOP = "ty_le_lop.json"                            # ty le lop luc train cua tung mo hinh (xuat_mo_hinh_demo.ghi_ty_le_lop)
+TAU = 0.5                                               # hieu chinh logit cho CNN: p * (1 / ty le lop)^TAU; chot tren HUST 6204/6205
 MIN_NEN = 5                                              # it nhat 5 ban ghi khoe moi lap nen rieng (giong p3_pilot.MIN_BASE)
 
 
@@ -158,7 +160,26 @@ class GoiDemo:
         self._w = np.load(self.root / "mau" / "cua_so.npy", mmap_mode="r")
         self._uid = np.load(self.root / "mau" / "uid.npy")
         self._cnn, self._p3, self._pool, self._cwt = {}, {}, None, None
+        self.ty_le = self._doc_ty_le()
         self.nen_hust = np.load(self.root / "p3" / "nen_hust_A.npy") if (self.root / "p3" / "nen_hust_A.npy").is_file() else None
+
+    # ---- tai nguyen
+    def _doc_ty_le(self) -> dict:
+        """{(backbone, vong): ty le lop [4]}; phai di cung dung best.pt trong manifest."""
+        f = self.root / TY_LE_LOP
+        if not f.is_file():
+            raise SystemExit(f"khong thay {f}: chay  python xuat_mo_hinh_demo.py --chi-ty-le-lop --runs <result> --out {self.root}")
+        d = json.loads(f.read_text(encoding="utf-8"))
+        o = {}
+        for bb in self.groups:
+            if d[bb]["best_pt_sha256"] != self.mf["cnn"][bb]["best_pt_sha256"]:
+                raise SystemExit(f"{TY_LE_LOP} khong cung mo hinh voi goi demo ({bb})")
+            for r in self.rounds:
+                n = np.array([d[bb]["windows_per_class"][str(r)][c] for c in CLASSES], float)
+                if not (n > 0).all():
+                    raise SystemExit(f"{TY_LE_LOP}: {bb} vong {r} co lop khong co cua so train")
+                o[(bb, r)] = n / n.sum()
+        return o
 
     # ---- tai nguyen
     def cua_so(self, rid: int) -> tuple[np.ndarray, np.ndarray]:
@@ -295,8 +316,10 @@ def lam_nhieu(w: np.ndarray, uid, snr, nguon: str, goi: GoiDemo | None) -> np.nd
 
 # ---------------------------------------------------------------- CNN
 @torch.no_grad()
-def cnn_xac_suat(goi: GoiDemo, bb: str, vong: list[int], xn: np.ndarray, rpm: float, lo: int = 22) -> np.ndarray:
-    """xn [n,2048] cua so da tron nhieu -> TB softmax cua cac mo hinh `vong` [n,4] (float32, khong AMP)."""
+def cnn_xac_suat(goi: GoiDemo, bb: str, vong: list[int], xn: np.ndarray, rpm: float, lo: int = 22,
+                 tau: float = TAU) -> np.ndarray:
+    """xn [n,2048] cua so da tron nhieu -> TB xac suat cua cac mo hinh `vong` [n,4] (float32, khong AMP).
+    Moi mo hinh: softmax -> hieu chinh tau theo ty le lop train cua chinh no -> TB. tau = 0: softmax goc (da khoa)."""
     from cwt_core import windows_to_images
     xz = np.stack([zscore(a) for a in xn]).astype(np.float32)
     cwt = goi.cwt()
@@ -305,9 +328,17 @@ def cnn_xac_suat(goi: GoiDemo, bb: str, vong: list[int], xn: np.ndarray, rpm: fl
         x = torch.from_numpy(xz[s:s + lo]).to(goi.dev)
         img = windows_to_images(x, cwt, already_normalized=True)
         r = torch.full((len(x),), float(rpm), dtype=torch.float32, device=goi.dev)
-        p = torch.stack([torch.softmax(goi.cnn(bb, k)(img, x, r).float(), 1) for k in vong]).mean(0)
-        out.append(p.cpu().numpy())
+        ps = [torch.softmax(goi.cnn(bb, k)(img, x, r).float(), 1).cpu().numpy() for k in vong]
+        out.append(np.mean([chinh_tau(p, goi.ty_le[(bb, k)], tau) for p, k in zip(ps, vong)], 0))
     return np.concatenate(out)
+
+
+def chinh_tau(p: np.ndarray, ty_le: np.ndarray, tau: float) -> np.ndarray:
+    """p [n,4] * (1 / ty le lop)^tau, chuan hoa lai tong = 1. tau = 0 -> giu nguyen p."""
+    if tau == 0:
+        return p
+    q = p * (1.0 / ty_le) ** tau
+    return (q / q.sum(1, keepdims=True)).astype(p.dtype)
 
 
 def tong_log(p: np.ndarray) -> np.ndarray:
@@ -440,7 +471,8 @@ def pho_bao(xn: np.ndarray, rpm: float, orders):
 # ---------------------------------------------------------------- kiem tra khop ket qua da khoa
 def kiem_tra(goi: GoiDemo, snrs=("clean", 0), gioi_han: int | None = None, log=print) -> dict:
     """So voi tham chieu da khoa (mau/tham_chieu.csv.gz, xuat tu preds_test_p2 / preds_hust_p2 / P3 da khoa).
-    Tra ty le trung quyet dinh ban ghi CNN, P3, gop + sai lech lon nhat TB log p CNN."""
+    Tra ty le trung quyet dinh ban ghi CNN, P3, gop + sai lech lon nhat TB log p CNN.
+    Ket qua khoa duoc cham truoc khi co hieu chinh tau nen o day chay voi tau = 0."""
     import pandas as pd
     T = pd.read_csv(goi.root / "mau" / "tham_chieu.csv.gz", dtype={"snr": str})
     want = {str(s) for s in snrs}
@@ -464,7 +496,7 @@ def kiem_tra(goi: GoiDemo, snrs=("clean", 0), gioi_han: int | None = None, log=p
         lp3 = p3_logp(goi, vong, F, "hust" if hust else row["dataset"], goi.nen_hust if hust else None)[0]
         for _, t in g.iterrows():
             bb = t["backbone"]
-            ls = tong_log(cnn_xac_suat(goi, bb, vong, xn, float(row["rpm"])))
+            ls = tong_log(cnn_xac_suat(goi, bb, vong, xn, float(row["rpm"]), tau=0.0))
             ref = t[["l0", "l1", "l2", "l3"]].to_numpy(float)
             rows.append({"rid": rid, "snr": s, "nguon": row["nguon"], "backbone": bb, "label_id": int(row["label_id"]),
                          "cnn_trung": int(ls.argmax() == ref.argmax()),
