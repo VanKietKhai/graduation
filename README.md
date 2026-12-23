@@ -18,7 +18,7 @@ v8 được chốt bằng dữ liệu trong miền trước khi chấm HUST, nê
 
 - Hệ cuối: **v8 (CWT-CNN, mô hình chính) + P3 (nhánh vật lý bổ trợ)**.
 - Lịch sử phiên bản (mỗi bản đổi file nào, kết quả ra sao): [docs/LICH_SU_PHIEN_BAN.md](docs/LICH_SU_PHIEN_BAN.md).
-- Dữ liệu: CWRU, MFPT, PU (Paderborn), Ottawa (train/val/test theo vòng bi, 5 vòng); HUST là tập ngoài; hệ hiện tại chấm một lần ngày 18/12 (một hệ cũ đã chấm hồi tháng 11, xem tổng kết mục 7).
+- Dữ liệu: CWRU, MFPT, PU (Paderborn), Ottawa (train/val/test theo vòng bi, 5 vòng); HUST là tập ngoài; hệ v8 + P3 chấm một lần ngày 18/12 (73,0%, số chính), chấm thêm một lần ngày 23/12 cho hiệu chỉnh τ = 0,5 (82,7%, cải tiến sau); tính cả hệ cũ tháng 11 là 3 lần xem (tổng kết mục 7 và 7b).
 - Bài toán chính: 4 lớp - Normal, Outer, Inner, Ball. Mô hình: CWT + 53 đặc trưng vật lý (hybrid), ResNet18 / EfficientNet-B0 / ConvNeXt-Tiny.
 - Hướng dẫn chạy từng phiên bản: [docs/huong_dan/](docs/huong_dan/) (mới nhất: `HUONG_DAN_ABLATION_TF.md`, ablation wavelet sau HUST).
 - Sổ đăng ký thí nghiệm (mỗi nhóm run một dòng, kèm nguồn số): [docs/EXPERIMENT_REGISTRY.csv](docs/EXPERIMENT_REGISTRY.csv).

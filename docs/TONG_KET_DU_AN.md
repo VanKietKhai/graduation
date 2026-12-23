@@ -42,7 +42,7 @@ Accuracy bản ghi, trung bình sạch đến 0 dB, 5 vòng và 3 mô hình. C�
 | CNN v8, không P3 | .720 | .483 | .553 |
 | v6 + P3 | .780 | .776 | .492 |
 | **v8 + P3 (hệ cuối)** | **.778** | **.730** | **.553** |
-| v8 + P3 + τ = 0,5 (cải tiến sau, mục 7b) | .781 | .827 | .553 |
+| v8 + P3 + τ = 0,5 (cải tiến sau, mục 7b) | .781 | .827 | chưa đo |
 
 - **P3 có ích không?** Có. P3 thêm .058 trong miền và .248 trên HUST (KTC 95% của mức tăng trên HUST: [.156, .340]).
 - **Train với nhiễu đa dạng (v8) có ích không?** Có với CNN trong miền, nhất là khi nhiễu mạnh. Chưa thấy lợi ích ở hệ ghép: hai bản ngang nhau trong miền, và v6 + P3 cao hơn trên HUST.
