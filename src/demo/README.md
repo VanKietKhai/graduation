@@ -105,7 +105,7 @@ Trên Mac, mỗi tỉ lệ trùng nên đạt ít nhất 99%.
 
 ## Giao diện
 
-- **Thanh bên trái:** (1) dữ liệu đầu vào, gồm tab Mẫu có sẵn (lọc theo bộ dữ liệu, lớp, nút Mẫu ngẫu nhiên) và tab Tải tệp lên; (2) chọn mô hình CNN; (3) nhiễu; (4) bật / tắt Grad-CAM; nút **Chẩn đoán** luôn ở cuối thanh.
+- **Thanh bên trái:** (1) dữ liệu đầu vào, gồm tab Mẫu có sẵn (lọc theo bộ dữ liệu, lớp, nút Mẫu ngẫu nhiên) và tab Tải tệp lên; (2) chọn mô hình CNN; (3) nhiễu và ô bật / tắt *Giảm phiếu P3 khi nhiễu rất nặng*; (4) bật / tắt Grad-CAM; nút **Chẩn đoán** luôn ở cuối thanh.
 - **Hàng trên:** thẻ kết luận (lớp, độ tin cậy), đáp án thật, số cửa sổ đồng thuận, nguồn quyết định, thời gian xử lý.
 - **Xác suất 4 lớp:** thanh của CNN, P3 và kết quả gộp (thanh đậm là kết luận).
 - **Kết quả theo cửa sổ trượt:** 22 ô, mỗi ô là dự đoán CNN của một cửa sổ; kèm số phiếu đa số. Tệp dài có thêm dòng thời gian các bản ghi.
@@ -137,3 +137,19 @@ Các con số dưới đây là độ chính xác theo bản ghi khoảng 2 giâ
 
 - Ở −5 và −10 dB độ chính xác giảm rõ.
 - Tệp tải lên từ máy lạ được coi là ngoài miền dữ liệu, nên chỉ để minh hoạ, không phải kết luận chắc chắn.
+- Các số trong bảng là của hệ gộp 1:1, chưa có bước giảm phiếu P3.
+
+## Giảm phiếu P3 khi nhiễu rất nặng
+
+Khi bộ dò báo nhiễu gần −10 dB, P3 không được tính phiếu và kết luận dựa vào CNN. Mẫu HUST và tệp tải lên dùng 5 vòng, nên phiếu P3 là trung bình 5 vòng. Trên fold test trong miền (trung bình 3 CNN):
+
+| Mức nhiễu | Gộp 1:1 | Có giảm phiếu |
+|---|---|---|
+| Sạch đến 0 dB | 78,2% | 78,6% |
+| −5 dB | 71,6% | 73,3% |
+| −10 dB | 56,6% | 58,2% |
+
+- Luật được khoá trước khi đo, chọn trên fold val và HUST 6204/6205. Chưa đo trên HUST 6206–6208.
+- Bộ dò chỉ nhận ra 34% bản ghi −10 dB trên fold test, nên mức tăng còn nhỏ.
+- Tệp tải lên chỉ được giảm phiếu khi có kèm tín hiệu khoẻ của cùng máy.
+- Bộ dò nằm ở `demo_models/bo_do_nhieu.npz`. Nếu xuất lại gói demo thì chạy `python tn_giam_p3.py --xuat`; không có tệp này thì demo gộp 1:1 như cũ.

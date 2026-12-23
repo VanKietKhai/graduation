@@ -105,13 +105,14 @@ def _ra(goi, bb, kq, xem, *, dap_an, canh_bao, phu_de, giay, snr, nguon, them_tr
 
 
 # ---------------------------------------------------------------- chan doan
-def chay_mau(goi: SL.GoiDemo, bb: str, rid, sach: bool, db, nguon: str, dung_cam: bool = True) -> tuple[dict, dict]:
+def chay_mau(goi: SL.GoiDemo, bb: str, rid, sach: bool, db, nguon: str, dung_cam: bool = True,
+             giam_p3: bool = True) -> tuple[dict, dict]:
     if rid is None or rid == "":
         raise LoiDauVao("Chưa chọn mẫu nào.", "Chọn một bản ghi trong danh sách, hoặc bấm “Mẫu ngẫu nhiên”.")
     t0 = time.perf_counter()
     rid = int(rid)
     snr = snr_cua(sach, db)
-    kq = SL.chan_doan_mau(goi, rid, bb, snr, nguon)
+    kq = SL.chan_doan_mau(goi, rid, bb, snr, nguon, giam_p3=giam_p3)
     row = goi.mau.iloc[rid]
     hust = row["nguon"] == "hust"
     cb = []
@@ -138,7 +139,7 @@ def doc_kenh(f) -> tuple[list[str], float | None]:
 
 
 def chay_tep(goi: SL.GoiDemo, bb: str, f, kenh, fs, rpm, vb: str, n, d, D, goc, khoe, toi_da, sach: bool, db,
-             nguon: str, dung_cam: bool = True) -> tuple[dict, dict]:
+             nguon: str, dung_cam: bool = True, giam_p3: bool = True) -> tuple[dict, dict]:
     if f is None:
         raise LoiDauVao("Chưa có tệp tín hiệu.", "Kéo thả hoặc chọn một tệp ở mục Tải tệp lên.")
     if not fs or fs <= 0:
@@ -174,9 +175,9 @@ def chay_tep(goi: SL.GoiDemo, bb: str, f, kenh, fs, rpm, vb: str, n, d, D, goc, 
         cb.append("P3 đang dùng mốc khoẻ gộp từ dữ liệu huấn luyện. Tải thêm tín hiệu khoẻ của chính máy này sẽ đáng tin hơn.")
     cb.append("Tệp tải lên là dữ liệu ngoài miền và không có nhãn: kết quả chỉ để minh hoạ. Mỗi mô hình dùng trung bình 5 vòng.")
     snr = snr_cua(sach, db)
-    kqs = SL.chan_doan_tai_len(goi, bg, uid, float(rpm), bb, snr, nguon, orders, bk)
+    kqs = SL.chan_doan_tai_len(goi, bg, uid, float(rpm), bb, snr, nguon, orders, bk, giam_p3=giam_p3)
     tb = np.mean([k["cuoi"] for k in kqs], 0)
-    tong = dict(kqs[0], cuoi=tb, lop=int(np.argmax(tb)))
+    tong = dict(kqs[0], phieu_p3=float(np.mean([k["phieu_p3"] for k in kqs])), cuoi=tb, lop=int(np.argmax(tb)))
     phu = (f"Trung bình {len(kqs)} bản ghi của tệp {Path(f).name}. Hình giải thích bên dưới là bản ghi đầu tiên."
            if len(kqs) > 1 else f"Một bản ghi khoảng 1,96 s của tệp {Path(f).name}.")
     xem = {"kq": dict(kqs[0], lop=tong["lop"]), "tho": bg[0], "snr": snr, "bb": bb, "ban_ghi": kqs}

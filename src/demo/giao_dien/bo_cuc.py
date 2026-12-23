@@ -76,6 +76,9 @@ def build(goi: SL.GoiDemo) -> gr.Blocks:
             nguon = gr.Radio([("Noise15 (như lúc chấm)", "noise15"), ("Nhiễu trắng", "trang")], value="noise15",
                              label="Nguồn nhiễu", interactive=False)
 
+            giam_p3 = gr.Checkbox(value=goi.bo_do is not None, interactive=goi.bo_do is not None,
+                                  label="Giảm phiếu P3 khi nhiễu rất nặng (gần −10 dB)")
+
             _muc(4, "Giải thích")
             dung_cam = gr.Checkbox(value=True, label="Tính Grad-CAM (thêm khoảng 1–5 giây)")
 
@@ -143,19 +146,19 @@ def build(goi: SL.GoiDemo) -> gr.Blocks:
                     gr.update(interactive=False), None)
 
         def chay(tab_dang, bb_, rid, f, kenh_, fs_, rpm_, vb_, n_, d_, D_, goc_, khoe_, toi_da_, sach_, db_, nguon_,
-                 cam_, progress=gr.Progress()):
+                 cam_, giam_, progress=gr.Progress()):
             progress(0.05, desc="Đang tạo ảnh CWT và chạy mô hình")
             try:
                 if tab_dang == "tep":
                     r, x = X.chay_tep(goi, bb_, f, kenh_, fs_, rpm_, vb_, n_, d_, D_, goc_, khoe_, toi_da_, sach_, db_,
-                                      nguon_, cam_)
+                                      nguon_, cam_, giam_)
                 else:
-                    r, x = X.chay_mau(goi, bb_, rid, sach_, db_, nguon_, cam_)
+                    r, x = X.chay_mau(goi, bb_, rid, sach_, db_, nguon_, cam_, giam_)
             except X.LoiDauVao as ex:
                 return _loi(ex)
             return _ket_qua(r, x)
 
-        vao = [tab, bb, mau, tep, kenh, fs, rpm, vb, n_bi, d_bi, D_bi, goc, khoe, toi_da, sach, db, nguon, dung_cam]
+        vao = [tab, bb, mau, tep, kenh, fs, rpm, vb, n_bi, d_bi, D_bi, goc, khoe, toi_da, sach, db, nguon, dung_cam, giam_p3]
         (nut.click(None, None, None, js=CD.JS_BAT_DAU)
             .then(chay, vao, ra, show_progress="hidden", concurrency_limit=1)
             .then(None, None, None, js=CD.JS_KET_THUC))

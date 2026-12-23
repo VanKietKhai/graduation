@@ -9,7 +9,8 @@ Chong ro ri:
   - mau HUST va file tai len: TB xac suat 5 mo hinh theo vong. Nen khoe P3: HUST dung ban ghi normal sach 6204/6205;
     file tai len dung ban ghi khoe nguoi dung gui kem (>= 5 ban ghi), neu khong co thi dung nen gop va canh bao.
 Ban ghi = 22 cua so 2048 mau (buoc 1024, 12 kHz, ~1,96 s). CNN = log_softmax(TB log p 22 cua so, cat 1e-6);
-gop = CNN + log p_P3 (1:1), giong chi_so_ban_ghi.py va p3_pilot.fuse.
+gop = CNN + phieu * log p_P3. Phieu = 1 (giong chi_so_ban_ghi.py va p3_pilot.fuse), giam khi bo do bao nhieu gan -10 dB
+(tn_giam_p3.py; tat bang giam_p3=False). HUST va file tai len: phieu = TB 5 vong.
 
 Kiem tra nhanh:  python suy_luan.py --goi demo_models --kiem-tra [--snr clean,0] [--gioi-han 20]
 """
@@ -59,6 +60,7 @@ TEN_LOP = ("Bình thường", "Lỗi vòng ngoài", "Lỗi vòng trong", "Lỗi 
 MANIFEST = "demo_manifest.json"
 TY_LE_LOP = "ty_le_lop.json"                            # ty le lop luc train cua tung mo hinh (xuat_mo_hinh_demo.ghi_ty_le_lop)
 TAU = 0.5                                               # hieu chinh logit cho CNN: p * (1 / ty le lop)^TAU; chot tren HUST 6204/6205
+BO_DO = "bo_do_nhieu.npz"                               # bo do nhieu gan -10 dB (tn_giam_p3.py --xuat); khong co file -> phieu P3 luon = 1
 MIN_NEN = 5                                              # it nhat 5 ban ghi khoe moi lap nen rieng (giong p3_pilot.MIN_BASE)
 
 
@@ -101,6 +103,11 @@ class P3Mo:
             return None
         floor = 0.1 * self.cal["_gop"][1] + 1e-6
         return Fh.mean(0), np.maximum(Fh.std(0), floor)
+
+    def theo_nen(self, F: np.ndarray, khoa: str, nen=None) -> np.ndarray:
+        """Dac trung da chuan hoa theo nen khoe (giong p3_pilot.apply_calib) - dau vao cua bo do nhieu."""
+        mu, sd = nen if nen is not None else self.cal.get(khoa, self.cal["_gop"])
+        return (np.asarray(F, float) - mu) / sd
 
     @torch.no_grad()
     def logp(self, F: np.ndarray, khoa: str, nen=None) -> np.ndarray:
@@ -161,6 +168,7 @@ class GoiDemo:
         self._uid = np.load(self.root / "mau" / "uid.npy")
         self._cnn, self._p3, self._pool, self._cwt = {}, {}, None, None
         self.ty_le = self._doc_ty_le()
+        self.bo_do = self._doc_bo_do()
         self.nen_hust = np.load(self.root / "p3" / "nen_hust_A.npy") if (self.root / "p3" / "nen_hust_A.npy").is_file() else None
 
     # ---- tai nguyen
@@ -180,6 +188,15 @@ class GoiDemo:
                     raise SystemExit(f"{TY_LE_LOP}: {bb} vong {r} co lop khong co cua so train")
                 o[(bb, r)] = n / n.sum()
         return o
+
+    def _doc_bo_do(self) -> dict | None:
+        f = self.root / BO_DO
+        if not f.is_file():
+            return None
+        z = np.load(f)
+        if any(str(h) != self.mf["sha256"][f"p3/p3_r{r}.npz"] for r, h in enumerate(z["p3_sha256"])):
+            raise SystemExit(f"{BO_DO} khong cung P3 voi goi demo: chay lai python tn_giam_p3.py --xuat")
+        return {k: z[k] for k in ("mu", "sd", "th", "nguong", "w", "q")}
 
     # ---- tai nguyen
     def cua_so(self, rid: int) -> tuple[np.ndarray, np.ndarray]:
@@ -378,6 +395,16 @@ def p3_logp(goi: GoiDemo, vong: list[int], F: np.ndarray, khoa: str, F_nen: np.n
     return np.log(np.clip(Pm, 1e-12, None))
 
 
+def phieu_p3(goi: GoiDemo, vong: list[int], F: np.ndarray, khoa: str, F_nen: np.ndarray | None = None) -> np.ndarray:
+    """Phieu P3 [R] trong [w, 1]: moi vong cho w neu diem nhieu vuot nguong, khong thi 1; lay TB cac vong."""
+    b, o = goi.bo_do, []
+    for r in vong:
+        m = goi.p3(r)
+        z = np.clip((m.theo_nen(F, khoa, m.nen(F_nen)) - b["mu"][r]) / b["sd"][r], -10, 10) @ b["th"][r][:-1] + b["th"][r][-1]
+        o.append(np.where(1 / (1 + np.exp(-np.clip(z, -50, 50))) > b["nguong"][r], float(b["w"]), 1.0))
+    return np.mean(o, 0)
+
+
 def orders_vong_bi(ten: str | None = None, n=None, d=None, D=None, goc: float = 0.0):
     """Bac loi (BPFO, BPFI, BSF, FTF) tu ten trong hinh_hoc_vong_bi.GEOMETRY hoac tu 4 thong so. Khong du -> None."""
     if ten and ten in GEOMETRY:
@@ -399,7 +426,8 @@ def orders_mau(dataset: str, group: str):
 
 
 # ---------------------------------------------------------------- chan doan 1 mau / 1 file
-def chan_doan_mau(goi: GoiDemo, rid: int, bb: str, snr, nguon: str = "noise15", dung_p3: bool = True) -> dict:
+def chan_doan_mau(goi: GoiDemo, rid: int, bb: str, snr, nguon: str = "noise15", dung_p3: bool = True,
+                  giam_p3: bool = True) -> dict:
     """Mau co san rid -> ket qua. Trong mien: vong r cua mau (chong ro ri). HUST: TB 5 vong, nen A."""
     row = goi.mau.iloc[rid]
     w, uid = goi.cua_so(rid)
@@ -408,20 +436,23 @@ def chan_doan_mau(goi: GoiDemo, rid: int, bb: str, snr, nguon: str = "noise15", 
     vong = list(goi.rounds) if hust else [int(row["vong"])]
     p = cnn_xac_suat(goi, bb, vong, xn, float(row["rpm"]))
     ls = tong_log(p)
-    lp3 = None
+    lp3, phieu = None, 1.0
     if dung_p3:
         o = orders_mau(row["dataset"], row["group"])
         if o is not None:
             F = dac_trung_p3([xn], float(row["rpm"]), o)
             lp3 = p3_logp(goi, vong, F, "hust" if hust else row["dataset"], goi.nen_hust if hust else None)[0]
+            if giam_p3 and goi.bo_do is not None:
+                phieu = float(phieu_p3(goi, vong, F, "hust" if hust else row["dataset"], goi.nen_hust if hust else None)[0])
     return _ket_qua(ls, lp3, xn, p, float(row["rpm"]), orders_mau(row["dataset"], row["group"]), vong,
-                    nen="A (6204/6205 khoẻ)" if hust else f"train+val vòng {vong[0]} ({row['dataset']})")
+                    nen="A (6204/6205 khoẻ)" if hust else f"train+val vòng {vong[0]} ({row['dataset']})", phieu=phieu)
 
 
 def chan_doan_tai_len(goi: GoiDemo, ban_ghi: np.ndarray, uid: np.ndarray, rpm: float, bb: str, snr, nguon: str,
-                      orders=None, ban_ghi_khoe: np.ndarray | None = None) -> list[dict]:
+                      orders=None, ban_ghi_khoe: np.ndarray | None = None, giam_p3: bool = True) -> list[dict]:
     """File tai len -> ket qua tung ban ghi (TB 5 vong). orders None thi chi dung CNN.
-    ban_ghi_khoe [k,22,2048]: ban ghi khoe cung may de lap nen P3; < 5 ban ghi thi dung nen gop."""
+    ban_ghi_khoe [k,22,2048]: ban ghi khoe cung may de lap nen P3; < 5 ban ghi thi dung nen gop.
+    Chi giam phieu P3 khi co nen khoe cua may do."""
     vong = list(goi.rounds)
     F_nen = None
     if orders is not None and ban_ghi_khoe is not None and len(ban_ghi_khoe) >= MIN_NEN:
@@ -430,21 +461,24 @@ def chan_doan_tai_len(goi: GoiDemo, ban_ghi: np.ndarray, uid: np.ndarray, rpm: f
     for j in range(len(ban_ghi)):
         xn = lam_nhieu(ban_ghi[j], uid[j], snr, nguon, goi)
         p = cnn_xac_suat(goi, bb, vong, xn, rpm)
-        lp3 = None
+        lp3, phieu = None, 1.0
         if orders is not None:
-            lp3 = p3_logp(goi, vong, dac_trung_p3([xn], rpm, orders), "tai_len", F_nen)[0]
+            F = dac_trung_p3([xn], rpm, orders)
+            lp3 = p3_logp(goi, vong, F, "tai_len", F_nen)[0]
+            if giam_p3 and goi.bo_do is not None and F_nen is not None:
+                phieu = float(phieu_p3(goi, vong, F, "tai_len", F_nen)[0])
         nen = "khoẻ của máy bạn tải lên" if F_nen is not None else "gộp train+val (không có dữ liệu khoẻ của máy này)"
-        out.append(_ket_qua(tong_log(p), lp3, xn, p, rpm, orders, vong, nen=nen))
+        out.append(_ket_qua(tong_log(p), lp3, xn, p, rpm, orders, vong, nen=nen, phieu=phieu))
     return out
 
 
-def _ket_qua(ls, lp3, xn, p_cua_so, rpm, orders, vong, nen: str) -> dict:
+def _ket_qua(ls, lp3, xn, p_cua_so, rpm, orders, vong, nen: str, phieu: float = 1.0) -> dict:
     cnn = np.exp(gop(ls, None))
-    g = np.exp(gop(ls, lp3)) if lp3 is not None else None
+    g = np.exp(gop(ls, phieu * lp3)) if lp3 is not None else None
     g = None if g is None else g / g.sum()
     return {"cnn": cnn, "p3": None if lp3 is None else np.exp(lp3), "gop": g,
             "cuoi": g if g is not None else cnn, "lop": int(np.argmax(g if g is not None else cnn)),
-            "cua_so": xn, "p_cua_so": p_cua_so, "rpm": rpm, "orders": orders, "vong": vong, "nen": nen}
+            "cua_so": xn, "p_cua_so": p_cua_so, "rpm": rpm, "orders": orders, "vong": vong, "nen": nen, "phieu_p3": phieu}
 
 
 # ---------------------------------------------------------------- hinh giai thich

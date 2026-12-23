@@ -21,6 +21,12 @@ THOI_GIAN_UOC = {"resnet18": "khoảng 5–10 giây", "efficientnet_b0": "khoả
 e = html.escape
 
 
+def cau_phieu(kq: dict) -> str:
+    """Phieu P3 trong ket qua gop: 1:1 hoac da giam."""
+    w = float(kq.get("phieu_p3", 1.0))
+    return "gộp 1:1 theo log-xác suất" if w >= 1 else f"nhiễu rất nặng: phiếu P3 giảm còn {w * 100:.0f}%"
+
+
 def _pt(v: float) -> str:
     return f"{v * 100:.0f}%"
 
@@ -76,7 +82,7 @@ def tong_quan(kq: dict, *, dap_an: int | None, canh_bao: list[str], phu_de: str,
     pcs = np.asarray(kq["p_cua_so"])
     dong_y = int((pcs.argmax(1) == k).sum())
     nguon = "CNN + P3" if kq["gop"] is not None else "Chỉ CNN"
-    nguon_phu = "CNN hiệu chỉnh τ = 0,5, gộp 1:1 theo log-xác suất" if kq["gop"] is not None else "thiếu thông số vòng bi nên P3 không chạy"
+    nguon_phu = "CNN hiệu chỉnh τ = 0,5, " + cau_phieu(kq) if kq["gop"] is not None else "thiếu thông số vòng bi nên P3 không chạy"
     s = [f'<div class="tq lop-{LOP_CSS[k]}">',
          '<div class="kl">',
          '<div class="kl-nhan">Kết luận cho bản ghi</div>',
@@ -159,10 +165,12 @@ def dai_cua_so(kq: dict, chon: int, ban_ghi: list[dict] | None = None) -> str:
 def bang_tin_cay(bb: str) -> str:
     rows = "\n".join(f"| {SL.TEN_MO_HINH[k]}{' (đang chọn)' if k == bb else ''} | {a * 100:.1f}% | {h * 100:.1f}% |"
                      for k, (a, h) in DO_TIN_CAY.items())
-    return ("Độ chính xác theo bản ghi khoảng 2 giây, từ sạch đến 0 dB, khi gộp CNN (đã hiệu chỉnh τ = 0,5) với P3.\n\n"
+    return ("Độ chính xác theo bản ghi khoảng 2 giây, từ sạch đến 0 dB, khi gộp CNN (đã hiệu chỉnh τ = 0,5) với P3 theo tỷ lệ 1:1, "
+            "tức là hệ chưa có bước giảm phiếu P3.\n\n"
             "| Mô hình | Vòng bi chưa gặp (4 bộ dữ liệu) | Máy khác (HUST) |\n|---|---|---|\n" + rows +
             "\n\nChỉ dùng CNN, chưa hiệu chỉnh: 72,0% trên vòng bi chưa gặp và 48,3% trên HUST. Khoảng tin cậy 95% của HUST là 68–96%. "
-            "Ở −5 và −10 dB độ chính xác giảm rõ: HUST còn 69,2% và 62,0%. Tệp tải lên từ máy lạ là ngoài miền dữ liệu, chỉ để minh hoạ.")
+            "Ở −5 và −10 dB độ chính xác giảm rõ: HUST còn 69,2% và 62,0%. "
+            "Bước giảm phiếu P3 đưa vòng bi chưa gặp từ 71,6% lên 73,3% ở −5 dB và từ 56,6% lên 58,2% ở −10 dB; chưa đo trên HUST 6206–6208. Tệp tải lên từ máy lạ là ngoài miền dữ liệu, chỉ để minh hoạ.")
 
 
 def truy_vet(goi: SL.GoiDemo, bb: str, kq: dict, snr_txt: str, nguon: str, them: str = "") -> str:
@@ -173,6 +181,7 @@ def truy_vet(goi: SL.GoiDemo, bb: str, kq: dict, snr_txt: str, nguon: str, them:
              "- **SHA256 best.pt:** " + ", ".join(f"v{r + 1} `{h}`" for r, h in sha.items()),
              ("- **P3:** biến thể " + ", ".join(f"v{r + 1} {goi.mf['nguon']['p3_bien_the'][str(r)]}" for r in kq["vong"])
               + f"; mốc khoẻ: {kq['nen']}") if kq["gop"] is not None else "- **P3:** không chạy",
+             ("- **Phiếu P3:** " + cau_phieu(kq) + (" (gói demo không có bộ dò nhiễu)" if goi.bo_do is None else "")) if kq["gop"] is not None else "- **Phiếu P3:** không dùng",
              f"- **Hiệu chỉnh CNN:** τ = {SL.TAU:g} theo tỷ lệ lớp lúc huấn luyện, chọn trên HUST 6204/6205 (không dùng 6206–6208)",
              f"- **Nhiễu:** {snr_txt}, nguồn {'Noise15 (giống lúc chấm, giao thức 2)' if nguon == 'noise15' else 'trắng'}, seed 42",
              f"- **Bản ghi:** 22 cửa sổ × 2048 mẫu, 12 kHz (khoảng 1,96 s), tốc độ quay {kq['rpm']:.0f} vòng/phút",
