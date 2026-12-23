@@ -190,7 +190,7 @@ def main(argv=None) -> None:
                     xd = x.to(dev)
                     img = windows_to_images(xd, cwt, already_normalized=True)
                     rpm = rpm_rows[r].to(dev) if rpm_rows is not None else None
-                    with torch.autocast(dev.type, dtype=torch.float16, enabled=amp):
+                    with torch.autocast(dev.type, dtype=torch.float16, enabled=amp and all(engine.fp16_duoc(mm) for mm in models)):
                         p = torch.stack([torch.softmax(engine.forward(mm, img, xd, rpm).float(), 1) for mm in models]).mean(0)
                     P.append(p.cpu().numpy()); Y.append(y.numpy()); R.append(r.numpy())
             P, Y, R = np.concatenate(P), np.concatenate(Y), np.concatenate(R)

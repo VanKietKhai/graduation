@@ -50,7 +50,7 @@ def thong_ke(N, models, idx, pool):
     for img, x, rp, _, _ in lo_anh(N, idx, "v9tr", pool, SEED, xao=True):
         X.append(models[0][3].phys(x, rp).double().cpu())
         for m in ms.values():
-            with torch.autocast(DEV.type, dtype=torch.float16):
+            with torch.autocast(DEV.type, dtype=torch.float16, enabled=engine.fp16_duoc(m)):
                 m.embed(img)
     out = {i: {n: (a.cpu(), v.cpu()) for n, (a, v) in lay_bn(m).items()} for i, m in ms.items()}
     for i, m in ms.items():
@@ -88,13 +88,13 @@ def chay_bt(N, models, idx, kind, pool, seed, bn: dict, fs: dict):
             ten_fs = [t for t in fs if i in fs[t]]
 
             def nguon():
-                with torch.autocast(DEV.type, dtype=torch.float16):
+                with torch.autocast(DEV.type, dtype=torch.float16, enabled=engine.fp16_duoc(m)):
                     e, raw = m.embed(img), m.phys(x, rp)
                     return torch.stack([xs_lop(m, e, m.feat_branch(((raw - mu) / sd).clamp(-10, 10)))
                                         for mu, sd in [(m.feat_mu, m.feat_sd)] + [fs[t][i] for t in ten_fs]])
 
             def mot_bn():
-                with torch.autocast(DEV.type, dtype=torch.float16):
+                with torch.autocast(DEV.type, dtype=torch.float16, enabled=engine.fp16_duoc(m)):
                     return xs_lop(m, m.embed(img), m.feat_branch(m.phys_norm(x, rp)))
             p = chac(nguon).cpu().numpy()
             for k, q in zip([("goc", "")] + [("FS", t) for t in ten_fs], p):

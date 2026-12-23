@@ -24,7 +24,7 @@ def cnn_cua_so(N, models, idx, kind, pool, seed, batch=64, workers=4, gioi_han=N
             rp = rpm[r].to(DEV)
             pos = [vt[int(q)] for q in r]
             for i, (_, _, _, mdl) in enumerate(models):
-                with torch.autocast(DEV.type, dtype=torch.float16, enabled=DEV.type == "cuda"):
+                with torch.autocast(DEV.type, dtype=torch.float16, enabled=DEV.type == "cuda" and engine.fp16_duoc(mdl)):
                     lg = mdl(img, xd, rp)
                 out[i, s.numpy(), pos] = torch.softmax(lg.float(), 1).cpu().numpy()
             if b % 40 == 0:

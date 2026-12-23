@@ -182,6 +182,11 @@ def forward(model, img, x, rpm):
     return model(img, x, rpm) if getattr(model, "hybrid", False) else model(img)
 
 
+def fp16_duoc(model) -> bool:
+    """ConvNeXt suy luan bang FP32: FP16 cho ket qua sai thoang qua tren GPU laptop (23/12/2026). Mang khac giu FP16."""
+    return "convnext" not in str(getattr(model, "backbone_name", ""))
+
+
 def predict(model, loader, cwt, device, amp: bool = True, rpm_rows=None):
     """Chay model tren mot DataLoader cua MultiSNRSet. Tra ve (xac suat [N,4], nhan, chi so dong, so thu tu SNR).
     rpm_rows: rpm_table(store) - bat buoc voi mo hinh hybrid."""
@@ -198,7 +203,7 @@ def predict(model, loader, cwt, device, amp: bool = True, rpm_rows=None):
             xd = x.to(device, non_blocking=True)
             img = windows_to_images(xd, cwt, already_normalized=True)
             rpm = rpm_rows[r].to(device) if rpm_rows is not None else None
-            with torch.autocast(device.type, dtype=torch.float16, enabled=amp and device.type == "cuda"):
+            with torch.autocast(device.type, dtype=torch.float16, enabled=amp and device.type == "cuda" and fp16_duoc(model)):
                 logits = forward(model, img, xd, rpm)
             P.append(torch.softmax(logits.float(), 1).cpu().numpy())
             Y.append(y.numpy()); R.append(r.numpy()); S.append(s.numpy())
