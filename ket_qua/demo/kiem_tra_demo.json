@@ -1,0 +1,32 @@
+{
+ "n": 462,
+ "snr": [
+  "0",
+  "clean"
+ ],
+ "thiet_bi": "cuda",
+ "torch": "2.5.1+cu121",
+ "cnn_trung": 1.0,
+ "p3_trung": 1.0,
+ "gop_trung": 1.0,
+ "lech_logp_tb_max": 0.01453381265681163,
+ "giay": 397.6,
+ "theo_nguon": {
+  "hust": {
+   "cnn_trung": 1.0,
+   "p3_trung": 1.0,
+   "gop_trung": 1.0
+  },
+  "trong_mien": {
+   "cnn_trung": 1.0,
+   "p3_trung": 1.0,
+   "gop_trung": 1.0
+  }
+ },
+ "tieu_chi": {
+  "p3_trung": 0.999,
+  "cnn_trung": 0.99,
+  "gop_trung": 0.99
+ },
+ "dat": true
+}

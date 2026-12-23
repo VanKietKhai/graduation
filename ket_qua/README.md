@@ -1,0 +1,31 @@
+# Kết quả chính của hệ cuối (dùng trong demo)
+
+Hệ cuối: **CWT Morlet + CNN v8, ghép 1:1 với nhánh vật lý P3**. Các file ở đây chép nguyên từ máy chạy thí nghiệm, trừ 15 `config.json` đã che tên tài khoản Kaggle trong khóa `store`.
+
+## Accuracy bản ghi (khoảng 2 giây, trung bình sạch/10/5/0 dB)
+
+| Mô hình | Trong miền: CNN | Trong miền: CNN + P3 | HUST: CNN | HUST: CNN + P3 |
+|---|---|---|---|---|
+| ResNet18 (mặc định trong demo) | .741 | .774 | .500 | .760 |
+| EfficientNet-B0 | .726 | .772 | .459 | .737 |
+| ConvNeXt-Tiny | .692 | .789 | .490 | .694 |
+| **Trung bình** | .720 | **.778** | .483 | **.730** [.601, .852] |
+
+- Trong miền: trung bình đều 4 bộ CWRU, MFPT, PU, Ottawa, 5 vòng chia theo vòng bi, nhiễu test Noise15. Fold test đã dùng lại qua nhiều phiên bản nên số này có thể hơi lạc quan.
+- HUST: máy khác, 12 vòng bi, chấm một lần ngày 18/12/2026. Trong ngoặc là khoảng tin cậy 95%.
+- Trên HUST, CNN riêng không nhận ra lỗi bi (recall 0); phần nhận ra được là nhờ P3. Các nhóm đối chứng v6 + P3 với ResNet18 và EfficientNet-B0 cao hơn v8 (.809, .832), P3 riêng với nền gộp (B) đạt .871. Số chính vẫn là .730 vì đã chốt trước khi chấm. Bảng đầy đủ: `hust/p3_hust_ket_qua.md`.
+
+## Các thư mục
+
+| Thư mục | Nội dung |
+|---|---|
+| `khoa/` | File khóa: `selection_v8.json` (SHA256 của 15 `best.pt`), `selection_v9.json`, `bien_the_v8.json`, `noise_split.json`, `HUST_DA_CHAM.lock` |
+| `cnn_v8/` | 15 lần chạy (3 mô hình × 5 vòng): cấu hình, lịch sử train, số test |
+| `trong_mien/` | Tổng hợp v8, accuracy bản ghi, kết quả ghép P3 |
+| `hust/` | Đăng ký trước, kết quả, khoảng tin cậy và khóa HUST |
+| `bao_ve/` | `so_bao_ve.md`: precision/recall/F1 từng lớp, ma trận nhầm lẫn, độ trễ CPU |
+| `demo/` | Manifest gói demo, danh sách mẫu, kết quả tự kiểm tra (462 lượt so, trùng 100% với kết quả đã khóa) |
+
+Không kèm trọng số (`best.pt`), gói `demo_models/`, kho nhiễu và mẫu tín hiệu. Vì vậy chỉ clone repo thì chưa chạy được demo; cách tạo gói xem `src/demo/README.md`.
+
+Giải thích và giới hạn: `docs/BAO_CAO_KET_QUA.md`.

@@ -1,0 +1,78 @@
+rid,file,j,dataset,group,label_id,rpm,nguon,vong,nhan
+0,cwru/1750_OR@6_7_DE12,3,cwru,cwru:OR@6_7,1,1750.0,trong_mien,0,Lỗi vòng ngoài
+1,cwru/1750_B_7_DE12,3,cwru,cwru:B_7,3,1750.0,trong_mien,0,Lỗi bi
+2,mfpt/OuterRaceFault_2,1,mfpt,mfpt:2,1,1500.0,trong_mien,0,Lỗi vòng ngoài
+3,ottawa/H_19_0,2,ottawa,ottawa:19,0,1785.0,trong_mien,0,Bình thường
+4,ottawa/O_10_1,2,ottawa,ottawa:10,1,1796.0,trong_mien,0,Lỗi vòng ngoài
+5,ottawa/I_4_1,2,ottawa,ottawa:4,2,1789.0,trong_mien,0,Lỗi vòng trong
+6,ottawa/B_15_1,4,ottawa,ottawa:15,3,1720.0,trong_mien,0,Lỗi bi
+7,pu/N09_M07_F10_K006_9,1,pu,pu:K006,0,900.0,trong_mien,0,Bình thường
+8,pu/N15_M07_F10_KA04_7,0,pu,pu:KA04,1,1500.0,trong_mien,0,Lỗi vòng ngoài
+9,pu/N15_M07_F04_KI05_2,1,pu,pu:KI05,2,1500.0,trong_mien,0,Lỗi vòng trong
+10,cwru/1750_OR@6_21_DE12,0,cwru,cwru:OR@6_21,1,1750.0,trong_mien,1,Lỗi vòng ngoài
+11,cwru/1797_IR_14_DE12,2,cwru,cwru:IR_14,2,1797.0,trong_mien,1,Lỗi vòng trong
+12,cwru/1772_B_28_DE12,3,cwru,cwru:B_28,3,1772.0,trong_mien,1,Lỗi bi
+13,mfpt/baseline_3,2,mfpt,mfpt:1,0,1500.0,trong_mien,1,Bình thường
+14,ottawa/H_20_0,3,ottawa,ottawa:20,0,1778.0,trong_mien,1,Bình thường
+15,ottawa/O_7_1,1,ottawa,ottawa:7,1,1880.0,trong_mien,1,Lỗi vòng ngoài
+16,ottawa/I_2_1,2,ottawa,ottawa:2,2,1800.0,trong_mien,1,Lỗi vòng trong
+17,ottawa/B_13_1,3,ottawa,ottawa:13,3,1725.0,trong_mien,1,Lỗi bi
+18,pu/N15_M07_F04_K001_16,1,pu,pu:K001,0,1500.0,trong_mien,1,Bình thường
+19,pu/N15_M01_F10_KA16_5,1,pu,pu:KA16,1,1500.0,trong_mien,1,Lỗi vòng ngoài
+20,pu/N15_M07_F10_KI21_19,1,pu,pu:KI21,2,1500.0,trong_mien,1,Lỗi vòng trong
+21,cwru/1772_Normal,0,cwru,cwru:Normal,0,1772.0,trong_mien,2,Bình thường
+22,cwru/1772_OR@6_14_DE12,0,cwru,cwru:OR@6_14,1,1772.0,trong_mien,2,Lỗi vòng ngoài
+23,cwru/1750_IR_21_DE12,3,cwru,cwru:IR_21,2,1750.0,trong_mien,2,Lỗi vòng trong
+24,ottawa/H_9_0,2,ottawa,ottawa:9,0,1800.0,trong_mien,2,Bình thường
+25,ottawa/O_9_2,3,ottawa,ottawa:9,1,1800.0,trong_mien,2,Lỗi vòng ngoài
+26,ottawa/I_1_2,0,ottawa,ottawa:1,2,1819.0,trong_mien,2,Lỗi vòng trong
+27,ottawa/B_11_2,1,ottawa,ottawa:11,3,1709.0,trong_mien,2,Lỗi bi
+28,pu/N15_M01_F10_K002_6,1,pu,pu:K002,0,1500.0,trong_mien,2,Bình thường
+29,pu/N15_M07_F04_KA07_6,1,pu,pu:KA07,1,1500.0,trong_mien,2,Lỗi vòng ngoài
+30,pu/N15_M07_F10_KI16_8,1,pu,pu:KI16,2,1500.0,trong_mien,2,Lỗi vòng trong
+31,cwru/1750_OR@3_7_DE12,0,cwru,cwru:OR@3_7,1,1750.0,trong_mien,3,Lỗi vòng ngoài
+32,cwru/1772_IR_28_DE12,0,cwru,cwru:IR_28,2,1772.0,trong_mien,3,Lỗi vòng trong
+33,cwru/1750_B_14_DE12,1,cwru,cwru:B_14,3,1750.0,trong_mien,3,Lỗi bi
+34,mfpt/OuterRaceFault_vload_4,0,mfpt,mfpt:3,1,1500.0,trong_mien,3,Lỗi vòng ngoài
+35,ottawa/H_18_0,1,ottawa,ottawa:18,0,1780.0,trong_mien,3,Bình thường
+36,ottawa/O_8_2,4,ottawa,ottawa:8,1,1945.0,trong_mien,3,Lỗi vòng ngoài
+37,ottawa/I_5_1,3,ottawa,ottawa:5,2,1799.0,trong_mien,3,Lỗi vòng trong
+38,ottawa/B_12_2,2,ottawa,ottawa:12,3,1720.0,trong_mien,3,Lỗi bi
+39,pu/N15_M07_F04_K003_19,0,pu,pu:K003,0,1500.0,trong_mien,3,Bình thường
+40,pu/N15_M07_F10_KA30_5,1,pu,pu:KA30,1,1500.0,trong_mien,3,Lỗi vòng ngoài
+41,pu/N15_M01_F10_KI08_17,1,pu,pu:KI08,2,1500.0,trong_mien,3,Lỗi vòng trong
+42,cwru/1750_OR@12_21_DE12,3,cwru,cwru:OR@12_21,1,1750.0,trong_mien,4,Lỗi vòng ngoài
+43,cwru/1730_IR_7_DE12,2,cwru,cwru:IR_7,2,1730.0,trong_mien,4,Lỗi vòng trong
+44,cwru/1730_B_21_DE12,0,cwru,cwru:B_21,3,1730.0,trong_mien,4,Lỗi bi
+45,mfpt/InnerRaceFault_vload_1,0,mfpt,mfpt:4,2,1500.0,trong_mien,4,Lỗi vòng trong
+46,ottawa/H_3_0,4,ottawa,ottawa:3,0,1790.0,trong_mien,4,Bình thường
+47,ottawa/O_6_1,0,ottawa,ottawa:6,1,1818.0,trong_mien,4,Lỗi vòng ngoài
+48,ottawa/I_3_2,1,ottawa,ottawa:3,2,1790.0,trong_mien,4,Lỗi vòng trong
+49,ottawa/B_14_2,0,ottawa,ottawa:14,3,1736.0,trong_mien,4,Lỗi bi
+50,pu/N15_M07_F10_K004_1,1,pu,pu:K004,0,1500.0,trong_mien,4,Bình thường
+51,pu/N09_M07_F10_KA01_4,1,pu,pu:KA01,1,900.0,trong_mien,4,Lỗi vòng ngoài
+52,pu/N15_M07_F04_KI03_19,1,pu,pu:KI03,2,1500.0,trong_mien,4,Lỗi vòng trong
+53,hust/B604,0,hust,hust:6206_B6,3,1362.0,hust,-1,Lỗi bi
+54,hust/B604,1,hust,hust:6206_B6,3,1362.0,hust,-1,Lỗi bi
+55,hust/I600,4,hust,hust:6206_I6,2,1489.8,hust,-1,Lỗi vòng trong
+56,hust/I600,1,hust,hust:6206_I6,2,1489.8,hust,-1,Lỗi vòng trong
+57,hust/N602,1,hust,hust:6206_N6,0,1453.1999999999998,hust,-1,Bình thường
+58,hust/N600,4,hust,hust:6206_N6,0,1492.8,hust,-1,Bình thường
+59,hust/O602,0,hust,hust:6206_O6,1,1453.1999999999998,hust,-1,Lỗi vòng ngoài
+60,hust/O600,1,hust,hust:6206_O6,1,1489.8,hust,-1,Lỗi vòng ngoài
+61,hust/B702,3,hust,hust:6207_B7,3,1440.6,hust,-1,Lỗi bi
+62,hust/B704,0,hust,hust:6207_B7,3,1369.8,hust,-1,Lỗi bi
+63,hust/I704,0,hust,hust:6207_I7,2,1376.4,hust,-1,Lỗi vòng trong
+64,hust/I700,2,hust,hust:6207_I7,2,1489.8,hust,-1,Lỗi vòng trong
+65,hust/N702,1,hust,hust:6207_N7,0,1462.2,hust,-1,Bình thường
+66,hust/N700,3,hust,hust:6207_N7,0,1489.8,hust,-1,Bình thường
+67,hust/O704,0,hust,hust:6207_O7,1,1357.8,hust,-1,Lỗi vòng ngoài
+68,hust/O704,3,hust,hust:6207_O7,1,1357.8,hust,-1,Lỗi vòng ngoài
+69,hust/B800,0,hust,hust:6208_B8,3,1486.8000000000002,hust,-1,Lỗi bi
+70,hust/B800,1,hust,hust:6208_B8,3,1486.8000000000002,hust,-1,Lỗi bi
+71,hust/I800,2,hust,hust:6208_I8,2,1483.8,hust,-1,Lỗi vòng trong
+72,hust/I802,4,hust,hust:6208_I8,2,1447.2,hust,-1,Lỗi vòng trong
+73,hust/N802,2,hust,hust:6208_N8,0,1453.1999999999998,hust,-1,Bình thường
+74,hust/N804,4,hust,hust:6208_N8,0,1382.4,hust,-1,Bình thường
+75,hust/O804,4,hust,hust:6208_O8,1,1371.6,hust,-1,Lỗi vòng ngoài
+76,hust/O802,3,hust,hust:6208_O8,1,1443.6,hust,-1,Lỗi vòng ngoài

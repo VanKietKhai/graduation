@@ -1,0 +1,15 @@
+{
+ "started": "2026-12-18 01:39:24",
+ "done": "2026-12-18 01:39:26",
+ "nhom": [
+  "resnet18_cbam1_pre1_bal0_hyb1_v8",
+  "efficientnet_b0_cbam1_pre1_bal0_hyb1_v8",
+  "convnext_tiny_cbam1_pre1_bal0_hyb1_v8",
+  "resnet18_cbam1_pre1_bal0_hyb1_v6",
+  "efficientnet_b0_cbam1_pre1_bal0_hyb1_v6",
+  "convnext_tiny_cbam1_pre1_bal0_hyb1_v6",
+  "resnet18_cbam1_pre1_bal0_hyb1_v9_full"
+ ],
+ "thieu": [],
+ "ket_qua_sha256": "6e0e4e21cffd805c8c56c183415e58b4d2f755f6982f4f592ebd95b6ff4c9bb7"
+}

@@ -1,0 +1,24 @@
+{
+  "started": "2026-12-18 01:09:47",
+  "groups": [
+    "resnet18_cbam1_pre1_bal0_hyb1_v8",
+    "efficientnet_b0_cbam1_pre1_bal0_hyb1_v8",
+    "convnext_tiny_cbam1_pre1_bal0_hyb1_v8",
+    "resnet18_cbam1_pre1_bal0_hyb1_v6",
+    "efficientnet_b0_cbam1_pre1_bal0_hyb1_v6",
+    "convnext_tiny_cbam1_pre1_bal0_hyb1_v6",
+    "resnet18_cbam1_pre1_bal0_hyb1_v9_full"
+  ],
+  "test_noise": "noise15",
+  "noise_split_sha256": "a1a4cf3346ae678c72a1a8adefafc72f11fdec4a497d050d55935b1a6075dd83",
+  "done": "2026-12-18 01:33:35",
+  "macro_f1_mean_snr": {
+    "resnet18_cbam1_pre1_bal0_hyb1_v8": 0.40087528368752884,
+    "efficientnet_b0_cbam1_pre1_bal0_hyb1_v8": 0.3509990562477288,
+    "convnext_tiny_cbam1_pre1_bal0_hyb1_v8": 0.3769128298649708,
+    "resnet18_cbam1_pre1_bal0_hyb1_v6": 0.39068055055659795,
+    "efficientnet_b0_cbam1_pre1_bal0_hyb1_v6": 0.3353933177160375,
+    "convnext_tiny_cbam1_pre1_bal0_hyb1_v6": 0.38601105686353715,
+    "resnet18_cbam1_pre1_bal0_hyb1_v9_full": 0.4074977901492165
+  }
+}

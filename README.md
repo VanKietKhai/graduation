@@ -13,6 +13,7 @@
 - Hướng dẫn chạy từng phiên bản: [docs/huong_dan/](docs/huong_dan/) (mới nhất: `HUONG_DAN_ABLATION_TF.md`, ablation wavelet sau HUST).
 - Sổ đăng ký thí nghiệm (mỗi nhóm run một dòng, kèm nguồn số): [docs/EXPERIMENT_REGISTRY.csv](docs/EXPERIMENT_REGISTRY.csv).
 - Báo cáo kết quả tổng hợp v4.1 → v9 và HUST: [docs/BAO_CAO_KET_QUA.md](docs/BAO_CAO_KET_QUA.md).
+- Kết quả chính của hệ cuối dùng trong demo (số liệu, cấu hình, file khóa): [ket_qua/](ket_qua/README.md).
 - Demo (Gradio, chạy trên Windows và MacBook): [src/demo/README.md](src/demo/README.md).
 
 ## Pipeline mục tiêu
@@ -32,11 +33,12 @@ src/demo/        Demo Gradio: đóng gói mô hình đã khóa, suy luận CNN v
 src/model/       Mô hình, train/evaluate, chọn phiên bản (summarize.py), chỉ số bản ghi, nhánh P3,
                  HUST (p3_hust.py + score_hust.py), selftest_model.py - bảng file theo vai trò: src/model/README.md
 configs/         Cấu hình thí nghiệm ban đầu (tuần 1)
+ket_qua/         Kết quả chính của hệ cuối (v8 + P3): số liệu, cấu hình, file khóa
 docs/            Backlog, outline báo cáo, kế hoạch demo, literature matrix, hướng dẫn chạy, kết quả kiểm kê dữ liệu
 tests/           Kiểm thử pytest: bộ nhanh (test_nhanh.py) + bọc 3 bộ selftest (tests/README.md); CI ở .github/workflows
 ```
 
-Không đưa lên git: dữ liệu gốc, kho cửa sổ `store_v41/`, kho nhiễu, thư mục kết quả `result/`, trọng số `*.pt`, file zip (xem `.gitignore`).
+Không đưa lên git: dữ liệu gốc, kho cửa sổ `store_v41/`, kho nhiễu, thư mục kết quả đầy đủ `result/` (bản gọn ở `ket_qua/`), trọng số `*.pt`, file zip (xem `.gitignore`).
 
 ## Kiểm thử nhanh (CPU, dữ liệu giả lập)
 

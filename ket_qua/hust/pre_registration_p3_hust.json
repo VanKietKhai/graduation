@@ -1,0 +1,78 @@
+{
+ "thoi_diem": "2026-12-18 01:08:06",
+ "nhom_chinh": [
+  "resnet18_cbam1_pre1_bal0_hyb1_v8",
+  "efficientnet_b0_cbam1_pre1_bal0_hyb1_v8",
+  "convnext_tiny_cbam1_pre1_bal0_hyb1_v8"
+ ],
+ "nhom_doi_chung": [
+  "resnet18_cbam1_pre1_bal0_hyb1_v6",
+  "efficientnet_b0_cbam1_pre1_bal0_hyb1_v6",
+  "convnext_tiny_cbam1_pre1_bal0_hyb1_v6",
+  "resnet18_cbam1_pre1_bal0_hyb1_v9_full"
+ ],
+ "nen_chinh": "A",
+ "nen_A": {
+  "vong_bi": [
+   "hust:6204_N4",
+   "hust:6205_N5"
+  ],
+  "n_ban_ghi": 30
+ },
+ "logp_sha256": "8e4887220de6b1d4ef16a7cd2591cf2581c1cad14905cfc6278c28aa68155f11",
+ "noise_split_sha256": "a1a4cf3346ae678c72a1a8adefafc72f11fdec4a497d050d55935b1a6075dd83",
+ "p3_params_sha": "566bc04f8a69c864d66d298fa73bc79219ddc1e828daf87eaf025d40e09be6c6",
+ "tai_lap": {
+  "0": {
+   "bien_the": "lr_hc",
+   "ty_le_trung": 1.0,
+   "n": 6462
+  },
+  "1": {
+   "bien_the": "lr_hc",
+   "ty_le_trung": 1.0,
+   "n": 6444
+  },
+  "2": {
+   "bien_the": "mlp_hc",
+   "ty_le_trung": 1.0,
+   "n": 5562
+  },
+  "3": {
+   "bien_the": "mlp_hc",
+   "ty_le_trung": 1.0,
+   "n": 6462
+  },
+  "4": {
+   "bien_the": "mlp_hc",
+   "ty_le_trung": 1.0,
+   "n": 6462
+  }
+ },
+ "n_ban_ghi_test": 170,
+ "vong_bi_test": [
+  "hust:6206_B6",
+  "hust:6206_I6",
+  "hust:6206_N6",
+  "hust:6206_O6",
+  "hust:6207_B7",
+  "hust:6207_I7",
+  "hust:6207_N7",
+  "hust:6207_O7",
+  "hust:6208_B8",
+  "hust:6208_I8",
+  "hust:6208_N8",
+  "hust:6208_O8"
+ ],
+ "chi_so_chinh": "accuracy ban ghi (22 cua so), TB sach/10/5/0 dB, v8 + P3 (nen A), tung mo hinh va TB 3 nhom chinh",
+ "gop": "log_softmax(TB log p 22 cua so CNN) + log p_P3 (1:1); P3 = TB xac suat 5 mo hinh theo vong",
+ "quy_tac": "CHI BAO CAO: HUST la may khac, khong co nguong nhan/loai, khong dung de chon/doi bat cu gi",
+ "bootstrap": {
+  "B": 2000,
+  "seed": 2026,
+  "tang": "lop (label)",
+  "don_vi": "vong bi"
+ },
+ "code_sha": "87120c5f908d043a605c5875bb82ea6a6344d8e2834e269eb227efe9a49c9428",
+ "lenh_H2": "python score_hust.py --store %STORE% --runs result --groups resnet18_cbam1_pre1_bal0_hyb1_v8,efficientnet_b0_cbam1_pre1_bal0_hyb1_v8,convnext_tiny_cbam1_pre1_bal0_hyb1_v8,resnet18_cbam1_pre1_bal0_hyb1_v6,efficientnet_b0_cbam1_pre1_bal0_hyb1_v6,convnext_tiny_cbam1_pre1_bal0_hyb1_v6,resnet18_cbam1_pre1_bal0_hyb1_v9_full --test-noise noise15 --noise-split noise_v8\\noise_split.json --i-confirm-final-hust"
+}

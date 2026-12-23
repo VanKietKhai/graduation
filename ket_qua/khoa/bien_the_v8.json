@@ -1,0 +1,106 @@
+{
+  "bien_the": "",
+  "group_resnet18": "resnet18_cbam1_pre1_bal0_hyb1_v8",
+  "ten": "A2: 50% nhieu that + 50% nhieu mau v8",
+  "diem": {
+    "": {
+      "group": "resnet18_cbam1_pre1_bal0_hyb1_v8",
+      "ten": "A2: 50% nhieu that + 50% nhieu mau v8",
+      "diem_val": 0.5562515901258209,
+      "tung_vong": {
+        "0": {
+          "epoch": 18,
+          "val_f1_ema": 0.6252355257051432,
+          "train_acc": 0.8963842147435898
+        },
+        "1": {
+          "epoch": 3,
+          "val_f1_ema": 0.3661784209144436,
+          "train_acc": 0.8415464743589743
+        },
+        "2": {
+          "epoch": 14,
+          "val_f1_ema": 0.6477871827707764,
+          "train_acc": 0.916366185897436
+        },
+        "3": {
+          "epoch": 5,
+          "val_f1_ema": 0.5246107748103573,
+          "train_acc": 0.8664362980769231
+        },
+        "4": {
+          "epoch": 6,
+          "val_f1_ema": 0.617446046428384,
+          "train_acc": 0.8699919871794872
+        }
+      }
+    },
+    "_env0": {
+      "group": "resnet18_cbam1_pre1_bal0_hyb1_v8_env0",
+      "ten": "A1: chi nhieu mau v8",
+      "diem_val": 0.5419833955938687,
+      "tung_vong": {
+        "0": {
+          "epoch": 5,
+          "val_f1_ema": 0.6040044012546751,
+          "train_acc": 0.8417467948717948
+        },
+        "1": {
+          "epoch": 0,
+          "val_f1_ema": 0.3455679047461982,
+          "train_acc": 0.58984375
+        },
+        "2": {
+          "epoch": 20,
+          "val_f1_ema": 0.6411159369398627,
+          "train_acc": 0.919571314102564
+        },
+        "3": {
+          "epoch": 11,
+          "val_f1_ema": 0.529059882387425,
+          "train_acc": 0.8879206730769231
+        },
+        "4": {
+          "epoch": 5,
+          "val_f1_ema": 0.5901688526411824,
+          "train_acc": 0.8551181891025641
+        }
+      }
+    },
+    "_env100": {
+      "group": "resnet18_cbam1_pre1_bal0_hyb1_v8_env100",
+      "ten": "A3: chi nhieu that",
+      "diem_val": 0.5438308074732017,
+      "tung_vong": {
+        "0": {
+          "epoch": 16,
+          "val_f1_ema": 0.6233007513139954,
+          "train_acc": 0.9069511217948718
+        },
+        "1": {
+          "epoch": 1,
+          "val_f1_ema": 0.3618590671910489,
+          "train_acc": 0.7935697115384616
+        },
+        "2": {
+          "epoch": 13,
+          "val_f1_ema": 0.6333475103756215,
+          "train_acc": 0.9287359775641024
+        },
+        "3": {
+          "epoch": 4,
+          "val_f1_ema": 0.5035333296796365,
+          "train_acc": 0.869140625
+        },
+        "4": {
+          "epoch": 11,
+          "val_f1_ema": 0.5971133788057058,
+          "train_acc": 0.905448717948718
+        }
+      }
+    }
+  },
+  "quy_tac": "max macro-F1 val EMA tai epoch chon (TB 5 vong); chenh < 0.005 = hoa, uu tien A2 > A1 > A3",
+  "created": "2026-12-16 22:51:46",
+  "code_sha256": "eba81b33160d7138388918c2a5e934c7f26c75bca8aed54b00bbc908e686b1f0"
+}
