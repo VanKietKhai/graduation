@@ -1,7 +1,7 @@
-"""Tong hop ablation bieu dien tin hieu (chi doc).
+"""Tong hop ablation wavelet cua CWT (chi doc).
 
 Giu nguyen cong thuc v8 (ResNet18, 5 vong, giao thuc 2), chi doi buoc cua so -> anh:
-  T0 morl (ResNet18 v8 da co) | T1 mexh | T2 cmor1.5-1.0 | T3 stft | T4 cnn1d
+  T0 morl (ResNet18 v8 da co) | T1 mexh | T2 cmor1.5-1.0
 Ket qua chi de bao cao, khong thay he cuoi va khong cham HUST.
 
 Chi so: Chi so 1, acc ban ghi deu bo va gop chung (sach..0 dB), macro-F1 0/-5/-10 dB, recall ball.
@@ -9,7 +9,7 @@ KTC 95% bootstrap ghep cap theo vong bi (tang = vong x bo, B = 2000, seed 2026) 
 |Delta| < .01 hoac KTC chua 0 thi ghi "tuong duong".
 
   python ablation_tf.py --runs result                    # -> result/ablation_tf/ablation_tf.md + .csv
-  python ablation_tf.py --runs result --bien-the mexh,cmor,stft,cnn1d
+  python ablation_tf.py --runs result --bien-the mexh
 
 Truoc khi tinh, kiem tra du 5 vong moi nhom, config dung va moi nhom cham cung cac cua so test.
 """
@@ -28,13 +28,10 @@ import engine
 LOW = ("0", "-5", "-10")
 SNR_ALL = ("clean", "10", "5", "0", "-5", "-10")
 TOL = 0.01
-NAMES = {"morl": "T0 CWT morl (v8 da khoa)", "mexh": "T1 CWT mexh", "cmor": "T2 CWT cmor1.5-1.0", "stft": "T3 STFT",
-         "cnn1d": "T4 CNN 1D"}
+NAMES = {"morl": "T0 CWT morl (v8 da khoa)", "mexh": "T1 CWT mexh", "cmor": "T2 CWT cmor1.5-1.0"}
 
 
 def group_name(backbone: str, tf: str) -> str:
-    if tf == "cnn1d":
-        return "cnn1d_cbam0_pre0_bal0_hyb1_v8"
     return f"{backbone}_cbam1_pre1_bal0_hyb1_v8" + ("" if tf == "morl" else f"_tf-{tf}")
 
 
@@ -52,11 +49,10 @@ def load_group(tf: str, rounds: dict[int, Path]) -> pd.DataFrame:
     parts, shas = [], set()
     for r, d in sorted(rounds.items()):
         c = json.loads((d / "config.json").read_text(encoding="utf-8"))
-        want = "raw" if tf == "cnn1d" else tf
         if c.get("recipe") != "v8" or int(c.get("round", -9)) != r or c.get("seed") != 2026 or c.get("trial"):
             raise SystemExit(f"{d.name}: khong phai lan chay v8 chinh thuc vong {r} seed 2026 (recipe {c.get('recipe')}, seed {c.get('seed')})")
-        if c.get("bieu_dien", "morl") != want:
-            raise SystemExit(f"{d.name}: config bieu_dien = {c.get('bieu_dien', 'morl')}, ten nhom noi {want}")
+        if c.get("bieu_dien", "morl") != tf:
+            raise SystemExit(f"{d.name}: config bieu_dien = {c.get('bieu_dien', 'morl')}, ten nhom noi {tf}")
         shas.add(c.get("noise_split_sha256"))
         p = pd.read_csv(d / "preds_test_p2.csv.gz", dtype={"snr": str})
         met = json.loads((d / "metrics_test_p2.json").read_text(encoding="utf-8"))
@@ -190,7 +186,7 @@ def analyse(data: dict[str, pd.DataFrame], nboot: int = 2000, seed: int = 2026) 
 def to_markdown(T: pd.DataFrame, info: dict, missing: list[str]) -> str:
     lab = {"chi_so_1": "Chi so 1", "ban_ghi_deu_bo": "Ban ghi deu bo (sach..0 dB)", "ban_ghi_gop": "Ban ghi gop chung",
            "f1_snr_thap": "Macro-F1 0/-5/-10 dB", "recall_ball": "Recall ball"}
-    out = ["# Ablation bieu dien tin hieu (sau HUST, chi bao cao)", "",
+    out = ["# Ablation wavelet cua CWT (sau HUST, chi bao cao)", "",
            f"{info.get('backbone', 'resnet18')}, cong thuc v8, 5 vong, giao thuc 2 (Noise15). Bootstrap ghep cap theo vong bi: {info['n_vong_bi']} vong bi, "
            f"B = {info['nboot']}, seed {info['seed']}, tang (vong, bo). Ban chia nhieu {str(info['noise_split_sha256'])[:16]}...", "",
            f"Luat: |Delta| < {TOL} hoac KTC 95% chua 0 -> tuong duong. Khong thay he cuoi, khong cham HUST.", ""]
@@ -211,7 +207,7 @@ def main(argv=None) -> tuple[pd.DataFrame, dict]:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--runs", default="result", help="thu muc chua cac run (chi doc)")
     ap.add_argument("--backbone", default="resnet18")
-    ap.add_argument("--bien-the", default="mexh,cmor,stft", help="cac bien the so voi T0 morl (them cnn1d neu da chay)")
+    ap.add_argument("--bien-the", default="mexh,cmor", help="cac bien the so voi T0 morl")
     ap.add_argument("--nboot", type=int, default=2000)
     ap.add_argument("--seed", type=int, default=2026)
     ap.add_argument("--out", default=None, help="mac dinh <runs>/ablation_tf")

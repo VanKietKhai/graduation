@@ -187,24 +187,16 @@ def coef_to_image(coef, size: int = IMG):
 def windows_to_images(w, cwt: MorletCWT, already_normalized: bool = False):
     """Lo cua so 1D -> anh [B,3,224,224]. z-score o day neu chua lam. cwt: MorletCWT hoac ket qua cua make_tf."""
     import torch
-    x = torch.as_tensor(np.asarray(w) if not isinstance(w, torch.Tensor) else w, dtype=cwt.dtype, device=_tf_device(cwt))
+    x = torch.as_tensor(np.asarray(w) if not isinstance(w, torch.Tensor) else w, dtype=cwt.dtype, device=cwt.Hf.device)
     if not already_normalized:
         x = (x - x.mean(dim=-1, keepdim=True)) / (x.std(dim=-1, unbiased=False, keepdim=True) + 1e-8)
-    if getattr(cwt, "raw", False):                 # CNN 1D: khong tao anh
-        return x[:, None, :]
     return coef_to_image(cwt(x))
 
 
 # ---------------------------------------------------------------- ablation bieu dien
 # Chi thay buoc cua so -> he so thoi gian-tan so; coef_to_image giu nguyen.
-TF_NAMES = ("morl", "mexh", "cmor", "stft", "raw")      # raw: cua so 1D cho CNN 1D
+TF_NAMES = ("morl", "mexh", "cmor")
 CMOR = "cmor1.5-1.0"                     # Morlet phuc: bang thong 1.5, tan so trung tam 1.0
-STFT_NFFT, STFT_HOP = 256, 16            # cua so Hann 256 mau (~21 ms), buoc 16 mau
-
-
-def _tf_device(tf):
-    dev = getattr(tf, "device", None)
-    return dev if dev is not None else tf.Hf.device
 
 
 class WaveletCWT(MorletCWT):
@@ -273,55 +265,6 @@ class WaveletCWT(MorletCWT):
         return torch.sqrt(outs[0] ** 2 + outs[1] ** 2)        # |W| cua wavelet phuc  [B, S, n]
 
 
-class STFTTF:
-    """STFT cua so Hann STFT_NFFT mau, buoc STFT_HOP, |X| tai cac bin 50-5400 Hz (truc tan tuyen tinh),
-    hang 0 = tan so cao nhat. x [B, 2048] -> [B, so bin, so khung]."""
-
-    def __init__(self, n: int = WIN, device="cpu", dtype=None, nfft: int = STFT_NFFT, hop: int = STFT_HOP):
-        import torch
-        self.torch = torch
-        self.n, self.nfft, self.hop = n, nfft, hop
-        self.dtype = dtype or torch.float32
-        f = np.fft.rfftfreq(nfft, 1.0 / FS)
-        keep = np.where((f >= F_MIN) & (f <= F_MAX))[0]
-        self.freqs = f[keep][::-1].copy()
-        self.rows = torch.as_tensor(keep[::-1].copy(), dtype=torch.long, device=device)
-        self.window = torch.hann_window(nfft, periodic=True, dtype=self.dtype, device=device)
-        self.device = self.window.device
-
-    def to(self, device):
-        self.rows, self.window = self.rows.to(device), self.window.to(device)
-        self.device = self.window.device
-        return self
-
-    def __call__(self, x):
-        torch = self.torch
-        x = torch.as_tensor(x, dtype=self.dtype, device=self.device)
-        if x.dim() == 1:
-            x = x[None]
-        Z = torch.stft(x, self.nfft, hop_length=self.hop, window=self.window, center=True, pad_mode="reflect",
-                       return_complex=True)                                   # [B, nfft/2+1, khung]
-        return Z.abs().index_select(1, self.rows)
-
-
-class RawTF:
-    """Dung cho CNN 1D: windows_to_images tra thang cua so z-score [B, 1, 2048]."""
-    raw = True
-
-    def __init__(self, device="cpu", dtype=None):
-        import torch
-        self.dtype = dtype or torch.float32
-        self.device = torch.device(device)
-
-    def to(self, device):
-        import torch
-        self.device = torch.device(device)
-        return self
-
-    def __call__(self, x):
-        return x
-
-
 def make_tf(name: str = WAVELET, device="cpu", dtype=None):
     """Tao bien doi thoi gian-tan so theo ten (mac dinh 'morl' = MorletCWT)."""
     if name == "morl":
@@ -330,8 +273,4 @@ def make_tf(name: str = WAVELET, device="cpu", dtype=None):
         return WaveletCWT("mexh", device=device, dtype=dtype)
     if name == "cmor":
         return WaveletCWT(CMOR, device=device, dtype=dtype)
-    if name == "stft":
-        return STFTTF(device=device, dtype=dtype)
-    if name == "raw":
-        return RawTF(device=device, dtype=dtype)
     raise ValueError(f"bieu dien khong ho tro: {name} (chon {TF_NAMES})")

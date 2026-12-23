@@ -19,8 +19,7 @@ Cong thuc (--recipe), moi ban ke thua ban truoc:
        can --hybrid on va --noise-split
   v9   v8 + keo gian tin hieu ve --ref-rpm truoc CWT, --bang-tan full|cat
 
-Ablation: --bieu-dien mexh|cmor|stft thay CWT Morlet (ten nhom them _tf-<ten>);
---backbone cnn1d chay CNN 1D tren cua so tho (can --recipe v8 --hybrid on --cbam off --pretrained off).
+Ablation: --bieu-dien mexh|cmor doi wavelet cua CWT (ten nhom them _tf-<ten>).
 
 HUST khong duoc doc o day, cham rieng bang score_hust.py.
 """
@@ -43,7 +42,7 @@ def get_args(argv=None):
     ap.add_argument("--store", required=True, help="thu muc store_v41")
     ap.add_argument("--pipeline", default=None, help="thu muc pipeline (mac dinh ../pipeline)")
     ap.add_argument("--out", default="runs")
-    ap.add_argument("--backbone", default="resnet18", choices=["resnet18", "efficientnet_b0", "convnext_tiny", "resnet50", "cnn1d"])
+    ap.add_argument("--backbone", default="resnet18", choices=["resnet18", "efficientnet_b0", "convnext_tiny", "resnet50"])
     ap.add_argument("--round", type=int, required=True, choices=range(-1, 5),
                     help="0-4: vong CV; -1: train toan bo cv cua --train-sets, khong val (moc doi chung 6.2)")
     ap.add_argument("--train-sets", default="all", help="all hoac danh sach con cua cwru,mfpt,pu,ottawa (vd: cwru)")
@@ -58,8 +57,8 @@ def get_args(argv=None):
     ap.add_argument("--ref-rpm", type=float, default=900.0, help="v9: toc do chuan (vong/phut) de keo gian truoc CWT")
     ap.add_argument("--bang-tan", default=None, choices=["full", "cat"],
                     help="v9: full = giu dai tan sau keo gian (B1); cat = loc thong thap 2,47 kHz (B2)")
-    ap.add_argument("--bieu-dien", default="morl", choices=["morl", "mexh", "cmor", "stft"],
-                    help="ablation bieu dien (chi voi --recipe v8): morl = mac dinh (CWT Morlet), mexh/cmor = CWT wavelet khac, stft")
+    ap.add_argument("--bieu-dien", default="morl", choices=["morl", "mexh", "cmor"],
+                    help="ablation bieu dien (chi voi --recipe v8): morl = mac dinh (CWT Morlet), mexh/cmor = CWT wavelet khac")
     ap.add_argument("--p2v", default="on", choices=["on", "off"], help="v8: cham them fold test voi nhieu kho val (bang phu)")
     ap.add_argument("--cbam", default="on", choices=["on", "off"])
     ap.add_argument("--pretrained", default="on", choices=["on", "off"])
@@ -103,10 +102,6 @@ def get_args(argv=None):
             raise SystemExit("--p-env phai trong [0, 1]")
     elif a.p_env != 0.5 or a.noise_split:
         raise SystemExit("--p-env / --noise-split chi dung voi --recipe v8 / v9")
-    if a.backbone == "cnn1d":
-        if a.recipe != "v8" or a.hybrid != "on" or a.cbam != "off" or a.pretrained != "off" or a.bieu_dien != "morl":
-            raise SystemExit("--backbone cnn1d (ablation T4) can --recipe v8 --hybrid on --cbam off --pretrained off, khong kem --bieu-dien")
-        a.bieu_dien = "raw"
     if a.bieu_dien != "morl" and a.recipe != "v8":
         raise SystemExit("--bieu-dien khac morl chi dung voi --recipe v8 (ablation bieu dien tren cong thuc v8)")
     if a.recipe == "v9":
@@ -191,7 +186,7 @@ def group_base(a) -> str:
 def tf_suffix(a) -> str:
     """Hau to ten nhom cho ablation bieu dien (morl giu ten cu)."""
     t = getattr(a, "bieu_dien", "morl")
-    return "" if t in ("morl", "raw") else f"_tf-{t}"
+    return "" if t == "morl" else f"_tf-{t}"
 
 
 def run_name(a) -> str:
@@ -366,8 +361,7 @@ def main(argv=None) -> Path:
             with torch.no_grad():
                 img = windows_to_images(x, cwt, already_normalized=True)
                 if v5:
-                    img = (engine.time_mask_1d(img, spec_gen) if img.dim() == 3        # cnn1d
-                           else engine.spec_augment(img, spec_gen))
+                    img = engine.spec_augment(img, spec_gen)
             with torch.autocast(dev.type, dtype=torch.float16, enabled=amp):
                 logits = engine.forward(model, img, x, rpm)
                 loss = crit(logits, y)

@@ -1533,22 +1533,22 @@ def t_p3_hust(tmp: Path, split: str, out8: Path) -> None:
 
 
 def t_tf(tmp: Path, store: Path, split: str) -> None:
-    """Ablation bieu dien: --bieu-dien mexh/cmor/stft tren cong thuc v8, ten nhom _tf-<ten>, evaluate doc lai
+    """Ablation bieu dien: --bieu-dien mexh/cmor tren cong thuc v8, ten nhom _tf-<ten>, evaluate doc lai
     dung bieu dien tu config, score_hust tu choi, ablation_tf.py tinh dung uoc luong diem va KTC ghep cap."""
     print("\n[ablation bieu dien] --bieu-dien, ten nhom, evaluate theo config, ablation_tf.py")
     import ablation_tf as AT
     import evaluate as E
     import train
     base = ["--store", "x", "--hybrid", "on", "--recipe", "v8", "--noise-split", split, "--seed", "2026", "--round", "2"]
-    names = {t: train.run_name(train.get_args(base + ["--bieu-dien", t])) for t in ("morl", "mexh", "cmor", "stft")}
+    names = {t: train.run_name(train.get_args(base + ["--bieu-dien", t])) for t in ("morl", "mexh", "cmor")}
     check("ten nhom: morl giu nguyen ten v8, bien the them _tf-<ten>",
           names == {"morl": "resnet18_cbam1_pre1_bal0_hyb1_v8_r2", "mexh": "resnet18_cbam1_pre1_bal0_hyb1_v8_tf-mexh_r2",
-                    "cmor": "resnet18_cbam1_pre1_bal0_hyb1_v8_tf-cmor_r2", "stft": "resnet18_cbam1_pre1_bal0_hyb1_v8_tf-stft_r2"}, str(names))
+                    "cmor": "resnet18_cbam1_pre1_bal0_hyb1_v8_tf-cmor_r2"}, str(names))
     check("mac dinh --bieu-dien la morl", train.get_args(base).bieu_dien == "morl")
     bad = 0
     for args in (["--store", "x", "--round", "0", "--hybrid", "on", "--recipe", "v6", "--bieu-dien", "mexh"],
                  ["--store", "x", "--round", "0", "--hybrid", "on", "--recipe", "v9", "--bang-tan", "full", "--noise-split", split,
-                  "--bieu-dien", "stft"],
+                  "--bieu-dien", "cmor"],
                  base + ["--bieu-dien", "haar"]):
         try:
             train.get_args(args)
@@ -1561,10 +1561,10 @@ def t_tf(tmp: Path, store: Path, split: str) -> None:
               "--samples", "48", "--batch", "16", "--eval-batch", "64", "--workers", "0", "--min-epochs", "1",
               "--val-snr", "clean,0", "--test-snr", "clean,-5", "--hybrid", "on", "--seed", "2026", "--noise-split", split,
               "--recipe", "v8", "--round", "0", "--epochs", "1", "--p2v", "off"]
-    out = train.main(common + ["--bieu-dien", "stft"])
+    out = train.main(common + ["--bieu-dien", "cmor"])
     cfg = json.loads((out / "config.json").read_text())
-    check("train --bieu-dien stft: ten _v8_tf-stft, config ghi bieu_dien, co file giao thuc 2",
-          out.name == "resnet18_cbam1_pre0_bal0_hyb1_v8_tf-stft_r0_thu" and cfg["bieu_dien"] == "stft"
+    check("train --bieu-dien cmor: ten _v8_tf-cmor, config ghi bieu_dien, co file giao thuc 2",
+          out.name == "resnet18_cbam1_pre0_bal0_hyb1_v8_tf-cmor_r0_thu" and cfg["bieu_dien"] == "cmor"
           and (out / "preds_test_p2.csv.gz").is_file(), out.name)
     cp = tmp / "tf_eval" / out.name
     shutil.copytree(out, cp, ignore=shutil.ignore_patterns("preds_test_p2*", "metrics_test_p2*"))
@@ -1578,7 +1578,7 @@ def t_tf(tmp: Path, store: Path, split: str) -> None:
     e1 = lech(p0, p1)
     # CPU fp32 lech ~0; GPU chay AMP fp16 + cudnn.benchmark nen lech ~1e-3..1e-2, vi vay nguong theo thiet bi.
     tol = 2e-2 if torch.cuda.is_available() else 1e-4
-    check(f"evaluate.py dung lai bieu dien STFT tu config: xac suat trung lan cham trong train (cung lo 64, nguong {tol:g})",
+    check(f"evaluate.py dung lai bieu dien cmor tu config: xac suat trung lan cham trong train (cung lo 64, nguong {tol:g})",
           e1 < tol, f"(lech {e1:.1e})")
     c2 = json.loads((cp / "config.json").read_text()); c2["bieu_dien"] = "morl"
     (cp / "config.json").write_text(json.dumps(c2))
@@ -1588,39 +1588,6 @@ def t_tf(tmp: Path, store: Path, split: str) -> None:
     p2 = pd.read_csv(cp / "preds_test_p2.csv.gz", dtype={"snr": str})
     e2 = lech(p0, p2)
     check("doi bieu_dien trong config -> xac suat doi han (evaluate thuc su doc config)", e2 > max(10 * e1, 3 * tol), f"(lech {e2:.1e}, lech cung config {e1:.1e})")
-
-    # T4: CNN 1D tren cua so z-score + 53 dac trung
-    a1d = train.get_args(base + ["--backbone", "cnn1d", "--cbam", "off", "--pretrained", "off"])
-    check("cnn1d: ten nhom cnn1d_cbam0_pre0_bal0_hyb1_v8, bieu dien raw",
-          train.run_name(a1d) == "cnn1d_cbam0_pre0_bal0_hyb1_v8_r2" and a1d.bieu_dien == "raw", train.run_name(a1d))
-    bad = 0
-    for extra in (["--backbone", "cnn1d"], ["--backbone", "cnn1d", "--cbam", "off", "--pretrained", "off", "--bieu-dien", "stft"]):
-        try:
-            train.get_args(base + extra)
-        except SystemExit:
-            bad += 1
-    check("cnn1d con CBAM/ImageNet hoac kem --bieu-dien -> tu choi", bad == 2)
-    m1 = build_model("cnn1d", False, False, hybrid=True)
-    xx = torch.randn(3, C.WIN)
-    im = C.windows_to_images(xx, C.make_tf("raw"), already_normalized=True)
-    check("cnn1d: dau vao [B,1,2048] (khong tao anh), dau ra 4 lop, moi tham so la tham so moi",
-          tuple(im.shape) == (3, 1, C.WIN) and torch.equal(im[:, 0], xx) and tuple(m1(im, xx, torch.full((3,), 1500.0)).shape) == (3, 4)
-          and len(m1.new_parameters()) == len(list(m1.parameters())))
-    g = torch.Generator().manual_seed(0)
-    tm = engine.time_mask_1d(im, g, p=1.0)
-    check("che doan thoi gian 1D: chi doi 1 doan lien tuc moi cua so, toi da 10% do dai",
-          all(int((tm[b] != im[b]).sum()) <= 0.1 * C.WIN + 1 for b in range(3)))
-    o1 = train.main(common[:common.index("--backbone")] + ["--backbone", "cnn1d", "--cbam", "off"]
-                    + common[common.index("--backbone") + 2:])
-    c1d = json.loads((o1 / "config.json").read_text())
-    cp1 = tmp / "tf_eval" / o1.name
-    shutil.copytree(o1, cp1, ignore=shutil.ignore_patterns("preds_test_p2*", "metrics_test_p2*"))
-    E.main(["--store", str(store), "--run", str(cp1), "--workers", "0", "--batch", "64", "--noise", "noise15", "--noise-split", split])
-    q0 = pd.read_csv(o1 / "preds_test_p2.csv.gz", dtype={"snr": str})
-    q1 = pd.read_csv(cp1 / "preds_test_p2.csv.gz", dtype={"snr": str})
-    check("train cnn1d: ten _r0_thu, config bieu_dien raw; evaluate.py tai tao dung du doan",
-          o1.name == "cnn1d_cbam0_pre0_bal0_hyb1_v8_r0_thu" and c1d["bieu_dien"] == "raw"
-          and lech(q0, q1) < tol, f"{o1.name} (lech {lech(q0, q1):.1e})")
 
     # ablation_tf.py: du lieu gia lap 5 vong, uoc luong diem = cach tinh chinh thuc, KTC ghep cap
     rng = np.random.default_rng(3)
@@ -1644,7 +1611,7 @@ def t_tf(tmp: Path, store: Path, split: str) -> None:
     d1.loc[flip, "pred"] = d1.loc[flip, "label_id"]
     for k, c in enumerate(C.CLASSES):
         d1[f"p_{c}"] = np.where(d1.pred == k, 0.7, 0.1)
-    T, info = AT.analyse({"morl": d0, "mexh": d1, "stft": d0.copy()}, nboot=200, seed=1)
+    T, info = AT.analyse({"morl": d0, "mexh": d1, "cmor": d0.copy()}, nboot=200, seed=1)
     c1 = np.mean([np.mean([engine.macro_f1(g.label_id.values, g.pred.values) for _, g in x.groupby("snr")])
                   for _, x in d0.groupby("round")])
     import chi_so_ban_ghi as BG
@@ -1656,8 +1623,8 @@ def t_tf(tmp: Path, store: Path, split: str) -> None:
     t = T.set_index(["bien_the", "chi_so"])
     check("ablation_tf: bien the tot hon -> Delta > 0, KTC > 0; bien the y het -> Delta = 0, tuong duong",
           t.loc[("mexh", "chi_so_1"), "delta_vs_T0"] > 0.01 and t.loc[("mexh", "chi_so_1"), "ci_thap"] > 0
-          and t.loc[("mexh", "chi_so_1"), "ket_luan"] == "tot hon" and t.loc[("stft", "chi_so_1"), "delta_vs_T0"] == 0
-          and t.loc[("stft", "ban_ghi_deu_bo"), "ket_luan"] == "tuong duong" and info["n_vong_bi"] == 40)
+          and t.loc[("mexh", "chi_so_1"), "ket_luan"] == "tot hon" and t.loc[("cmor", "chi_so_1"), "delta_vs_T0"] == 0
+          and t.loc[("cmor", "ban_ghi_deu_bo"), "ket_luan"] == "tuong duong" and info["n_vong_bi"] == 40)
     try:
         AT.analyse({"morl": d0, "mexh": d1.iloc[:-1].copy()}, nboot=10); ok = False
     except SystemExit:

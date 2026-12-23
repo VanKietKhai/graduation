@@ -607,7 +607,7 @@ class _FakePool:
 
 
 def t_tf() -> None:
-    """Ablation bieu dien: mexh / cmor khop pywt.cwt, STFT dung dai tan, 'morl' qua make_tf = MorletCWT."""
+    """Ablation bieu dien: mexh / cmor khop pywt.cwt, 'morl' qua make_tf = MorletCWT."""
     import torch
     print("10. Ablation bieu dien (make_tf)")
     rng = np.random.default_rng(11)
@@ -632,15 +632,6 @@ def t_tf() -> None:
         check(f"{name} cung dai tan 50-5400 Hz", np.allclose(f, [C.F_MAX, C.F_MIN]))
         img = C.windows_to_images(X.astype(np.float32), C.make_tf(name), already_normalized=True)
         check(f"{name} anh 3x224x224 trong [0,1]", tuple(img.shape) == (3, 3, 224, 224) and 0 <= float(img.min()) and float(img.max()) <= 1)
-    s = C.make_tf("stft")
-    z = s(X.astype(np.float32))
-    check("stft dai tan trong 50-5400 Hz, hang 0 = tan cao", s.freqs.min() >= C.F_MIN and s.freqs.max() <= C.F_MAX
-          and s.freqs[0] > s.freqs[-1] and z.shape[1] == s.freqs.size)
-    t = np.arange(C.WIN) / C.FS
-    k = int(np.argmax(C.make_tf("stft")(np.sin(2 * np.pi * 3000 * t)[None].astype(np.float32))[0].mean(-1).numpy()))
-    check("stft: dinh hinh sin 3 kHz dung hang", abs(s.freqs[k] - 3000) <= C.FS / C.STFT_NFFT)
-    img = C.windows_to_images(X.astype(np.float32), s, already_normalized=True)
-    check("stft anh 3x224x224 trong [0,1]", tuple(img.shape) == (3, 3, 224, 224) and 0 <= float(img.min()) and float(img.max()) <= 1)
     try:
         C.make_tf("haar"); ok = False
     except ValueError:
