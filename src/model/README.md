@@ -79,6 +79,28 @@ Chi tiết: [`docs/huong_dan/HUONG_DAN_HUST.md`](../../docs/huong_dan/HUONG_DAN_
 |---|---|
 | `selftest_model.py` | 285 kiểm tra trên CPU với kho giả lập (gồm luồng HUST H1 → score_hust → H3). Chạy: `python selftest_model.py` |
 
+## 9. Thí nghiệm cải tiến sau HUST (`tn_*.py`, kết quả ghi vào `result_tn/`)
+
+Chỉ báo cáo, không đổi hệ cuối (HUST .730 vẫn là số chính). Chọn mọi thứ trên HUST 6204/6205; 6206–6208 chỉ chấm một lần ở cuối.
+Các file này giữ nguyên từng byte như bản trên laptop vì SHA của `tn_quy_tac.py` và file chấm đã ghi trong đăng ký trước (`.gitattributes`: `src/model/tn_*.py -text`). Không định dạng lại.
+
+| File | Việc |
+|---|---|
+| `tn_chung.py` | Hàm dùng chung cho GD1–GD7; chỉ đọc kết quả cũ, ghi vào `result_tn/` |
+| `tn_quy_tac.py` | GD0: khóa quyết định và luật chọn trước khi đo điểm dev nào |
+| `tn_dev_hust.py` | GD1: cache dev 6204/6205 và fold val trong miền (không đọc 6206–6208) |
+| `tn_dung_cache.py` | Thay cache dev bằng bản tính hai lần để đối chiếu |
+| `tn_danh_gia.py` | Ngữ cảnh đo, điểm và luật chọn, dùng chung cho GD2, GD3, GD5, GD7 |
+| `tn_gop.py` | GD2: thử cách gộp CNN + P3 (G0/G1/G2) |
+| `tn_hai_tang.py` | GD3: P3 hai tầng và độ nhạy rpm |
+| `tn_adabn.py` | GD4: AdaBN và thích nghi thống kê đặc trưng (không đọc nhãn) |
+| `tn_ball.py` | GD5: hiệu chỉnh logit theo tỷ lệ lớp (τ), chọn τ = 0,5 |
+| `tn_cham_cuoi.py` | GD7: chấm 6206–6208 đúng một lần. **Đã chấm xong, không chạy lại** |
+| `tn_tau_trong_mien.py` | Đo τ = 0,5 trên fold test trong miền (giao thức 2), chỉ báo cáo |
+| `tn_kiem_demo_tau.py` | Kiểm tra demo (τ = 0,5) cho cùng quyết định với lần chấm GD7 trên mẫu HUST có sẵn |
+
+Các file tìm `result/`, `result_tn/` và `demo/` ngay cạnh mình (bố cục thư mục `code` trên laptop). Trong repo, demo nằm ở `src/demo`, nên chạy `tn_kiem_demo_tau.py` từ thư mục `code` của laptop.
+
 ## Kết quả mỗi lần chạy (`result/<backbone>_cbam1_pre1_bal0_hyb1_<phiên bản>_r<vòng>/`)
 
 `config.json` (tham số, SHA manifest/code/bản chia nhiễu) · `history.csv` · `best.pt` · `preds_test*.csv.gz` · `metrics_test*.json`

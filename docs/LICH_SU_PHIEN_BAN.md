@@ -21,6 +21,8 @@ Chỉ số: **Chỉ số 1** = macro-F1 cửa sổ, TB 6 SNR; **bản ghi** = ac
 
 | A + B (sau HUST) | Giảm phiếu P3 khi bản ghi bị nhiễu mạnh | `gop_theo_nhieu.py` | `HUONG_DAN_AB.md` | Báo nhầm 22,9% trên val (cho phép 10%) – **dừng, không mở test**; không đổi hệ cuối |
 | Ablation TF (sau HUST) | Chỉ đổi wavelet của CWT: mexh / cmor so với morl (ResNet18, công thức v8); chỉ báo cáo | `pipeline/cwt_core.py` (`make_tf`), `train.py`/`evaluate.py` (`--bieu-dien`), `ablation_tf.py` | `HUONG_DAN_ABLATION_TF.md` | mexh kém hơn morl; cmor chưa thấy khác biệt (BAO_CAO mục 12) |
+| Cải tiến sau HUST (τ) | GD0–GD7 trên dev 6204/6205; hiệu chỉnh logit CNN τ = 0,5 theo tỷ lệ lớp lúc train, chấm 6206–6208 một lần | `model/tn_*.py` | `src/model/README.md` mục 9 | HUST .730 → .827 (sau HUST, chỉ báo cáo; .730 vẫn là số chính). Trong miền test sạch..0 dB: R18 .775 / EFF .780 / CNX .789 (gần như không đổi). AdaBN không giúp |
+| Demo τ | Demo dùng CNN đã hiệu chỉnh τ = 0,5 rồi vẫn gộp 1:1 với P3; tỷ lệ lớp lấy từ `demo_models/ty_le_lop.json` (kiểm SHA với `best.pt`) | `demo/suy_luan.py`, `xuat_mo_hinh_demo.py` (`--chi-ty-le-lop`), `giao_dien/the_html.py` | `src/demo/README.md` | `--kiem-tra` chạy với τ = 0 nên vẫn so được với kết quả đã khóa |
 | Kiểm thử + registry | `tests/` (pytest bộ nhanh + bọc selftest), CI GitHub Actions, `docs/EXPERIMENT_REGISTRY.csv` điền từ báo cáo | `tests/*`, `.github/workflows/tests.yml` | `tests/README.md` | Không đổi kết quả |
 
 Hệ cuối dùng để chấm HUST: **v8 (CNN chính) + P3 (bổ trợ)**.
