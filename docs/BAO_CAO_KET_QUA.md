@@ -2,7 +2,7 @@
 
 **Bản đọc chính, gọn hơn: [TONG_KET_DU_AN.md](TONG_KET_DU_AN.md).** File này giữ toàn bộ phiên bản đã thử để tra cứu.
 
-Cập nhật: 23/12/2026. Nhánh code: `aip491-code-v9`. v9 đã thử (không nhận, xem mục 8). Hệ hiện tại **đã chấm HUST một lần** (mục 9).
+Cập nhật: 23/12/2026. Nhánh code: `aip491-code-v9`. v9 đã thử (không nhận, xem mục 8). Hệ v8 + P3 **đã chấm HUST một lần** sau khi chốt (mục 9); ngày 23/12 chấm thêm một lần cho τ = 0,5 và các biến thể (mục 14).
 
 ## 1. Tóm tắt
 
@@ -20,7 +20,7 @@ Cập nhật: 23/12/2026. Nhánh code: `aip491-code-v9`. v9 đã thử (không n
 | Train | 3/5 fold vòng bi của CWRU + MFPT + PU + Ottawa | Train CNN và P3 |
 | Val | 1 fold kế tiếp | Dừng sớm, chọn checkpoint, chọn biến thể |
 | Test (trong miền) | 1 fold còn lại = vòng bi chưa từng thấy | Chấm; xoay 5 vòng, mỗi vòng bi test đúng 1 lần (69 vòng bi) |
-| HUST (ngoài miền) | 6206–6208 chấm; 6204/6205 chỉ dùng bản ghi normal làm mốc khỏe | Hệ hiện tại chấm **một lần** trên bộ cuối cùng (18/12/2026, xem ghi chú ở mục 9) |
+| HUST (ngoài miền) | 6206–6208 chấm; 6204/6205 chỉ dùng bản ghi normal làm mốc khỏe | v8 + P3 chấm **một lần** sau khi chốt (18/12/2026); thêm một lần 23/12 cho τ (mục 14). Tính cả hệ cũ tháng 11: đã xem 3 lần |
 
 - **Chia theo vòng bi** (69 nhóm, mỗi nhóm nằm ở đúng 1 fold). Danh sách fold đã khóa SHA256 trong `src/pipeline/files_folds.csv`. Kho cửa sổ `manifest.csv` có SHA `ad38e16b…`.
 - **SNR:** sạch, 10, 5, 0, −5, −10 dB. Nhiễu trộn trên từng cửa sổ và cố định theo seed.
@@ -125,11 +125,11 @@ Gộp tốt hơn cả P3 riêng: +.048, KTC .031–.067. Xác suất bản ghi �
   - kho nhiễu có vai trò train/val/test và assert theo vai trò;
   - Noise15 chỉ được mở sau khi train và val đã xong;
   - phát hiện nhiễu trùng nội dung bằng NCC 2 tầng.
-- Các file khóa nằm trong `code\result` trên máy chạy: `selection.json`, `selection_v42.json`, `selection_v5.json`, `selection_v6.json`, `selection_v8.json`, `bien_the_v8.json`, `P3_KHOA.json`, `noise_split.json`. Sau khi chấm HUST (18/12/2026) có thêm `HUST_DA_CHAM.lock` và `P3_HUST_DA_CHAM.lock`; từ đó `score_hust.py` từ chối chấm lại.
+- Các file khóa nằm trong `code\result` trên máy chạy: `selection.json`, `selection_v42.json`, `selection_v5.json`, `selection_v6.json`, `selection_v8.json`, `bien_the_v8.json`, `P3_KHOA.json`, `noise_split.json`. Sau khi chấm HUST (18/12/2026) có thêm `HUST_DA_CHAM.lock` và `P3_HUST_DA_CHAM.lock`; từ đó `score_hust.py` từ chối chấm lại. Lần chấm thêm 23/12 (τ và các biến thể, mục 14) dùng khóa riêng `result_tn/TN_HUST_DA_CHAM.lock`.
 
 ## 7. Giới hạn cần ghi trung thực
 
-1. **Fold test đã được dùng lại** qua nhiều phiên bản (v4.1 → v8, P3). Ngưỡng nhận đều chốt trước, nhưng việc chọn hướng đi tiếp vẫn chịu ảnh hưởng từ số test đã thấy. HUST là tập duy nhất không dùng để chọn phiên bản của hệ hiện tại (xem ghi chú ở mục 9).
+1. **Fold test đã được dùng lại** qua nhiều phiên bản (v4.1 → v8, P3). Ngưỡng nhận đều chốt trước, nhưng việc chọn hướng đi tiếp vẫn chịu ảnh hưởng từ số test đã thấy. HUST 6206–6208 không dùng để chọn phiên bản v8 + P3: số .730 là lần chấm 18/12. Ngày 23/12 tập này được chấm thêm một lần cho τ (mục 14); tính cả hệ cũ tháng 11 là 3 lần xem (ghi chú ở mục 9).
 2. **Chỉ số theo bản ghi (đều bộ, sạch..0 dB) được chọn sau khi đã xem số v5.** Phải luôn báo kèm số gộp chung (≈ .74–.75) và Chỉ số 1.
 3. **Khoảng tin cậy còn rộng**, và có thể hẹp hơn thực tế:
    - chỉ có 69 vòng bi test;
@@ -151,9 +151,9 @@ Gộp tốt hơn cả P3 riêng: +.048, KTC .031–.067. Xác suất bản ghi �
 
 Hệ cuối giữ nguyên **v8 + P3**.
 
-## 9. HUST (máy khác, hệ hiện tại chấm một lần 18/12/2026)
+## 9. HUST (máy khác, hệ v8 + P3 chấm một lần 18/12/2026)
 
-**Ghi chú:** một hệ cũ của nhóm, trước khi làm lại từ đầu ngày 1/12, đã được đánh giá trên HUST vào tháng 11/2026 và có thí nghiệm thích nghi trên đó. Vì vậy HUST không hoàn toàn mới với nhóm. Điểm HUST không được dùng để chọn giữa v6 và v8: v8 được khóa ngày 17/12, trước lần chấm này.
+**Ghi chú:** ngày 23/12 tập này được chấm thêm một lần cho τ = 0,5 và các biến thể đã đăng ký trước (mục 14), nên tính cả hệ cũ thì 6206–6208 đã được xem 3 lần. Một hệ cũ của nhóm, trước khi làm lại từ đầu ngày 1/12, đã được đánh giá trên HUST vào tháng 11/2026 và có thí nghiệm thích nghi trên đó. Vì vậy HUST không hoàn toàn mới với nhóm. Điểm HUST không được dùng để chọn giữa v6 và v8: v8 được khóa ngày 17/12, trước lần chấm này.
 
 Giao thức 2 (nhiễu Noise15), 12 vòng bi 6206–6208, 170 bản ghi mỗi SNR. P3 được chốt trước (SHA256) lúc 01:08, trước khi `score_hust.py` mở HUST.
 Nền khỏe chính A = 30 bản ghi normal sạch 6204/6205 (không thuộc test). Chỉ báo cáo, không có ngưỡng.
@@ -262,6 +262,35 @@ Mục tiêu là để P3 không còn làm giảm điểm ở −10 dB (.626 xu�
 - Không nới ngưỡng 10% hay đổi mốc quyết định sau khi đã thấy kết quả. Muốn thử lại cần luật mới và dữ liệu mới.
 
 Nguồn: `result/ab_phieu_p3/ab_da_chot.json` và log bước `--chon` trên máy chạy (chưa đưa lên repo). Code: `src/model/gop_theo_nhieu.py`. [Kế hoạch](https://claude.ai/artifact/SGV6HFpcDt5B93xZ2pbL6k).
+
+## 14. Hiệu chỉnh τ = 0,5 và các biến thể (sau HUST, 23/12/2026)
+
+**Cải tiến sau, chỉ báo cáo. Số chính HUST vẫn là .730.** Giải thích đầy đủ: [GIAI_THICH_CAC_CON_SO.md](GIAI_THICH_CAC_CON_SO.md) mục 5–6, [HOI_DAP_DU_AN.md](HOI_DAP_DU_AN.md) câu 13–20.
+
+Nhân xác suất CNN từng lớp với (1 / tỉ lệ lớp lúc train)^τ, chuẩn hóa lại, rồi vẫn gộp 1:1 với P3. Ba giá trị đăng ký trước: 0, 0,5, 1. Luật khóa trước (`result_tn/quy_tac.json`): điểm chọn tăng ≥ .02, trong miền giảm ≤ .01, báo nhầm máy khỏe tăng ≤ .05. Chọn trên HUST 6204/6205 + fold val trong miền (TB 6 SNR, 3 mô hình); 6206–6208 chấm một lần ở cuối.
+
+| τ | 6204/6205 (chọn) | Trong miền, fold val | Quyết định |
+|---|---|---|---|
+| 0 | .711 | .736 | Mốc |
+| **0,5** | **.749** | **.736** | **Chọn** |
+| 1 | .665 | .725 | Loại |
+
+Kết quả (accuracy bản ghi, sạch..0 dB):
+
+| Mô hình | Trong miền CNN + P3 | + τ | HUST CNN + P3 | + τ |
+|---|---|---|---|---|
+| ResNet18 | .774 | .775 | .760 | .832 |
+| EfficientNet-B0 | .772 | .780 | .737 | .834 |
+| ConvNeXt-Tiny | .789 | .789 | .694 | .815 |
+| **TB** | **.778** | **.781** | **.730** | **.827** [.681, .957] |
+
+- HUST: Δ +.097 [+.016, +.150]; recall bi .340 → .936; vòng ngoài .750 → .685; vòng trong .844 → .817; bình thường .900 → .894 (báo nhầm máy khỏe 10,0% → 10,6%).
+- Nhiễu mạnh (CNN + P3): trong miền −5 dB .728 → .716, −10 dB .588 → .566; HUST −5 dB .645 → .692, −10 dB .608 → .620.
+- Biến thể bị loại (điểm 6204/6205 / fold val): đổi trọng số CNN 0,75 (.714 / .736, tăng quá ít); P3 hai tầng (.856 / .496, trong miền tụt mạnh); AdaBN (tốt nhất ở α = 0). Trên HUST 6206–6208 (chấm cùng lần, chỉ báo cáo): trọng số .75 đạt .784, CNN chỉ quyết khỏe/lỗi .713, hai tầng .787. AdaBN không được chấm trên HUST.
+- Giới hạn: 6206–6208 đã xem 3 lần và lỗi bỏ sót lỗi bi được phát hiện từ chính tập này; 6204/6205 chỉ 7 vòng bi (1 vòng bi lỗi bi). .827 cần xác nhận trên dữ liệu độc lập.
+- Demo dùng τ = 0,5 trước khi gộp; `suy_luan.py --kiem-tra` chạy với τ = 0 để so với kết quả đã khóa.
+
+Nguồn: `result_tn/` trên máy chạy (chưa đưa lên repo). Code: `src/model/tn_*.py`.
 
 ## Tài liệu gốc (Claude Docs)
 
