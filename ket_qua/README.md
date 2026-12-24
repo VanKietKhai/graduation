@@ -25,7 +25,7 @@ Hệ cuối: **CWT Morlet + CNN v8, ghép 1:1 với nhánh vật lý P3**. Các 
 | `hust/` | Đăng ký trước, kết quả, khoảng tin cậy và khóa HUST |
 | `bao_ve/` | `so_bao_ve.md`: precision/recall/F1 từng lớp, ma trận nhầm lẫn, độ trễ CPU |
 | `sau_hust/` | Thí nghiệm sau HUST (23/12): luật và kết quả giảm phiếu P3 khi nhiễu gần −10 dB (`quy_tac_giam_p3.json`, `giam_p3_chon.json`, `giam_p3_test.json`). Thư mục con `tau_adabn/`: file gốc của τ = 0,5 và AdaBN (luật khóa, đăng ký trước, khóa lần chấm, kết quả HUST, chọn τ, τ trong miền, AdaBN) |
-| `lich_su/` | Số gốc của v4.1, v4.2, v5, v6, v9 và các thí nghiệm phụ ([README](lich_su/README.md)) |
+| `lich_su/` | Số gốc của v4.1, v4.2, v5, v6, v7, v9, ablation và các thí nghiệm phụ ([README](lich_su/README.md)) |
 | `demo/` | Manifest gói demo, danh sách mẫu, kết quả tự kiểm tra (462 lượt so, trùng 100% với kết quả đã khóa) |
 
 Không kèm trọng số (`best.pt`), gói `demo_models/`, kho nhiễu và mẫu tín hiệu. Vì vậy chỉ clone repo thì chưa chạy được demo; cách tạo gói xem `src/demo/README.md`.

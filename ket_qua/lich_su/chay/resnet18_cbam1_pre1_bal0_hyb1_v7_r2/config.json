@@ -1,0 +1,212 @@
+{
+  "store": "/kaggle/input/datasets/<an>/datasetv4/store_v41",
+  "pipeline": null,
+  "out": "/kaggle/working/runs",
+  "backbone": "resnet18",
+  "round": 2,
+  "train_sets": [
+    "cwru",
+    "mfpt",
+    "pu",
+    "ottawa"
+  ],
+  "protocol": "bearing",
+  "hybrid": true,
+  "recipe": "v7",
+  "cbam": true,
+  "pretrained": true,
+  "balance": false,
+  "epochs": 25,
+  "min_epochs": 8,
+  "patience": 5,
+  "ma": 3,
+  "samples": 20000,
+  "batch": 64,
+  "eval_batch": 128,
+  "lr_backbone": 0.0001,
+  "lr_head": 0.001,
+  "wd": 0.05,
+  "label_smoothing": 0.1,
+  "dropout": 0.2,
+  "warmup": 1.0,
+  "val_snr": "10,0,-10",
+  "val_pu_cap": "on",
+  "test_snr": "clean,10,5,0,-5,-10",
+  "workers": 4,
+  "seed": 2026,
+  "time_limit_h": 10.29,
+  "resume": null,
+  "no_amp": false,
+  "val_noise": "colored",
+  "repeat_stats_epoch0": {
+    "draws": 20000,
+    "unique_windows": 20000,
+    "mean": 1.0,
+    "max": 1,
+    "share_windows_over_2": 0.0,
+    "per_class": {
+      "normal": {
+        "draws": 3417,
+        "unique": 3417,
+        "mean": 1.0,
+        "max": 1
+      },
+      "outer": {
+        "draws": 8627,
+        "unique": 8627,
+        "mean": 1.0,
+        "max": 1
+      },
+      "inner": {
+        "draws": 7414,
+        "unique": 7414,
+        "mean": 1.0,
+        "max": 1
+      },
+      "ball": {
+        "draws": 542,
+        "unique": 542,
+        "mean": 1.0,
+        "max": 1
+      }
+    },
+    "per_dataset_class": {
+      "mfpt/normal": {
+        "draws": 57,
+        "unique": 57,
+        "mean": 1.0,
+        "max": 1
+      },
+      "ottawa/normal": {
+        "draws": 392,
+        "unique": 392,
+        "mean": 1.0,
+        "max": 1
+      },
+      "pu/normal": {
+        "draws": 2968,
+        "unique": 2968,
+        "mean": 1.0,
+        "max": 1
+      },
+      "cwru/outer": {
+        "draws": 512,
+        "unique": 512,
+        "mean": 1.0,
+        "max": 1
+      },
+      "mfpt/outer": {
+        "draws": 58,
+        "unique": 58,
+        "mean": 1.0,
+        "max": 1
+      },
+      "ottawa/outer": {
+        "draws": 151,
+        "unique": 151,
+        "mean": 1.0,
+        "max": 1
+      },
+      "pu/outer": {
+        "draws": 7906,
+        "unique": 7906,
+        "mean": 1.0,
+        "max": 1
+      },
+      "cwru/inner": {
+        "draws": 255,
+        "unique": 255,
+        "mean": 1.0,
+        "max": 1
+      },
+      "mfpt/inner": {
+        "draws": 64,
+        "unique": 64,
+        "mean": 1.0,
+        "max": 1
+      },
+      "ottawa/inner": {
+        "draws": 194,
+        "unique": 194,
+        "mean": 1.0,
+        "max": 1
+      },
+      "pu/inner": {
+        "draws": 6901,
+        "unique": 6901,
+        "mean": 1.0,
+        "max": 1
+      },
+      "cwru/ball": {
+        "draws": 367,
+        "unique": 367,
+        "mean": 1.0,
+        "max": 1
+      },
+      "ottawa/ball": {
+        "draws": 175,
+        "unique": 175,
+        "mean": 1.0,
+        "max": 1
+      }
+    }
+  },
+  "selection_rule": "ema_balanced_nll_ma",
+  "ema_decay": 0.999,
+  "fault_feats": true,
+  "run_name": "resnet18_cbam1_pre1_bal0_hyb1_v7_r2",
+  "group": "resnet18_cbam1_pre1_bal0_hyb1_v7",
+  "trial": false,
+  "params": 11228938,
+  "manifest_sha256": "ad38e16b84401716225e24710ad420be5547377e261ab85dbca541ab8b7f0023",
+  "code_sha256": "569a9fe934623b60b9ae6e3aefd4c6db8d08a87207557581232256d441946ce0",
+  "torch": "2.11.0+cu130",
+  "python": "3.13.16",
+  "device": "Tesla T4",
+  "train": {
+    "windows": 73243,
+    "windows_per_class": {
+      "outer": 31522,
+      "inner": 27177,
+      "normal": 12441,
+      "ball": 2103
+    },
+    "bearings_per_class": {
+      "ball": 6,
+      "inner": 13,
+      "normal": 16,
+      "outer": 16
+    }
+  },
+  "val": {
+    "windows": 8219,
+    "windows_per_class": {
+      "outer": 2740,
+      "inner": 2505,
+      "normal": 2271,
+      "ball": 703
+    },
+    "bearings_per_class": {
+      "ball": 2,
+      "inner": 4,
+      "normal": 6,
+      "outer": 5
+    }
+  },
+  "val_full_windows": 24475,
+  "test": {
+    "windows": 21083,
+    "windows_per_class": {
+      "outer": 8412,
+      "inner": 7954,
+      "normal": 4485,
+      "ball": 232
+    },
+    "bearings_per_class": {
+      "ball": 1,
+      "inner": 4,
+      "normal": 6,
+      "outer": 5
+    }
+  }
+}

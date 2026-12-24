@@ -38,7 +38,7 @@ Cập nhật: 23/12/2026. Nhánh code: `aip491-code-v9`. v9 đã thử (không n
 
 Mỗi phiên bản có ngưỡng nhận chốt trước, chạy đúng một lần và được khóa bằng file `selection_*.json` có SHA256 của `best.pt`.
 
-File từng lần chạy của v4.1, v4.2, v5, v6: [`ket_qua/lich_su/`](../ket_qua/lich_su/README.md). v7 không còn file gốc trên máy chạy.
+File từng lần chạy của v4.1, v4.2, v5, v6, v7: [`ket_qua/lich_su/`](../ket_qua/lich_su/README.md).
 
 | Phiên bản | Thay đổi so với bản trước | Chỉ số 1 (R18 / EFF / CNX) | TB | Bản ghi đều bộ (TB) | Quyết định |
 |---|---|---|---|---|---|
@@ -104,7 +104,7 @@ Gộp tốt hơn cả P3 riêng: +.048, KTC .031–.067. Xác suất bản ghi �
 
 ## 5. Thí nghiệm đối chứng (ablation)
 
-File gốc của cấp 1 và v4.1 nhiễu trắng: [`ket_qua/lich_su/`](../ket_qua/lich_su/README.md). B1, B2, B3, B4 không còn file gốc trên máy chạy.
+File gốc của cấp 1, B1 đến B4 và v4.1 nhiễu trắng: [`ket_qua/lich_su/`](../ket_qua/lich_su/README.md).
 
 | Thí nghiệm | Kết quả | Ý nghĩa |
 |---|---|---|
@@ -113,7 +113,7 @@ File gốc của cấp 1 và v4.1 nhiễu trắng: [`ket_qua/lich_su/`](../ket_q
 | B1: bỏ CBAM (v5) | +.002 / +.013 / −.008 | CBAM không có tác dụng đo được. CBAM ở đây là CBAM chuẩn (chú ý kênh + không gian) có cổng γ; không có ràng buộc nào theo chu kỳ quay, nên mục tiêu ban đầu "CBAM tập trung vào chu kỳ 3 vòng quay" chưa được hiện thực |
 | B2: không dùng ImageNet (v5) | +.007 / −.002 / −.018 | Pretrain chỉ có ích cho ConvNeXt |
 | B3: bỏ cân bằng lớp (v5) | +.021 / +.034 / +.020, tăng ở 14/15 vòng | Thành nền của v6 (qua phiên bản mới chốt trước) |
-| B4: chỉ train CWRU, test 3 bộ khác | Chỉ số 1 .17–.18 | Một bộ dữ liệu không đủ để tổng quát |
+| B4: chỉ train CWRU, test 3 bộ khác | Chỉ số 1 .167 / .177 / .176 | Một bộ dữ liệu không đủ để tổng quát |
 | v4.1 chấm lại bằng nhiễu trắng | .502 / .475 / .496 (nhiễu môi trường .381 / .367 / .395) | Nhiễu môi trường khó hơn nhiều; số .797 của v3 cũ không so được |
 | Tái lập (ConvNeXt cấp 1 chạy 2 lần) | .5700 và .5696 | Dao động giữa các lần chạy khoảng .001–.01 |
 
@@ -143,7 +143,7 @@ File gốc của cấp 1 và v4.1 nhiễu trắng: [`ket_qua/lich_su/`](../ket_q
 5. **PU chiếm khoảng 88% số cửa sổ**, nên Chỉ số 1 và số gộp chung gần như là điểm của PU.
 6. **Vòng 2 và 3 vẫn dưới .75**, và ở −10 dB chỉ đạt khoảng .55.
 7. **Train P3 dùng PU đã giới hạn số cửa sổ** (pu_cap). Đây là điểm khác kế hoạch, đã được ghi lại.
-8. **Kết quả âm:** quy tắc checkpoint EMA/log-loss (v6) và v7 (+.0073, dưới ngưỡng).
+8. **Kết quả âm:** quy tắc checkpoint EMA/log-loss (v6) và v7 (+.0073, tăng 11/15 vòng, dưới ngưỡng).
 9. **5/130 file nhiễu có đoạn im lặng.** Các đoạn này bị loại khi rút, nên trọng số lấy mẫu theo file bị lệch nhẹ.
 
 ## 8. v9 (đã thử, không được nhận)

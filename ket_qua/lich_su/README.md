@@ -15,6 +15,11 @@ Chỉ số 1 = `macro_f1_mean_snr` trong file test, trung bình 5 vòng. Nhóm b
 | v5 | `_cbam1_pre1_bal1_hyb1_v5` | `metrics_test.json` | .546 / .515 / .546 |
 | v6 | `_cbam1_pre1_bal0_hyb1_v6` | `metrics_test.json` | .560 / .558 / .557 |
 | v6, giao thức 2 | như trên | `metrics_test_p2.json` | .562 / .551 / .557 |
+| v5 bỏ CBAM (B1) | `_cbam0_pre1_bal1_hyb1_v5` | `metrics_test.json` | .548 / .527 / .538 |
+| v5 bỏ ImageNet (B2) | `_cbam1_pre0_bal1_hyb1_v5` | `metrics_test.json` | .553 / .513 / .528 |
+| v5 bỏ cân bằng lớp (B3) | `_cbam1_pre1_bal0_hyb1_v5` | `metrics_test.json` | .567 / .549 / .565 |
+| v7 | `_cbam1_pre1_bal0_hyb1_v7` | `metrics_test.json` | .565 / .570 / .562 |
+| Chỉ train CWRU (B4), test 3 bộ khác | `_cbam1_pre1_bal1_hyb1_dscwru_rall` (1 lần chạy) | `metrics_test.json` | .167 / .177 / .176 |
 | v9b, đủ dải tần | `_cbam1_pre1_bal0_hyb1_v9_full` | `metrics_test_p2.json` | .560 / dừng sớm / dừng sớm |
 | v9b, cắt dải tần | `_cbam1_pre1_bal0_hyb1_v9_cat` | `metrics_test_p2.json` | .552 / – / – |
 
@@ -30,7 +35,3 @@ Chỉ số 1 = `macro_f1_mean_snr` trong file test, trung bình 5 vòng. Nhóm b
 | `ensemble_v8/` | Ghép 3 CNN v8 | 10 |
 | `ab_phieu_p3/` | Thử giảm phiếu P3, dừng ở val | 12 |
 | `thu_cnn_sau_hust/` | Hai lần thử cải thiện CNN sau HUST, không đạt | 14 |
-
-## Còn thiếu file gốc
-
-v7 (15 lần chạy), ablation trên v5 (bỏ CBAM, bỏ ImageNet, bỏ cân bằng lớp, 45 lần chạy) và chỉ train CWRU. Số của các mục này hiện chỉ có trong `docs/`.
