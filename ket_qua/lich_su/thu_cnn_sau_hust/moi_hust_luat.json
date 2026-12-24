@@ -1,0 +1,60 @@
+{
+ "hoc": "chi lop cuoi (fc) cua tung CNN v8, bat dau tu trong so cu; phan con lai dong bang",
+ "ham": "CE tren logit - log(pi train) (4 file moi can bang lop, con mo hinh giu ty le lop cu de tau giu nguyen nghia) + lam/2 * tong((W-W0)^2 * sd^2) + lam/2 * tong((b-b0)^2)",
+ "sd": "do lech chuan tung chieu cua vector tren file moi",
+ "lam": [
+  1.0,
+  0.1,
+  0.01
+ ],
+ "toi_uu": "LBFGS float64 CPU, tu trong so cu",
+ "nhieu_moi": "sach + 10..-10 dB, kieu v9tr (kho train), seed 2026, tron 1D truoc CWT",
+ "chay_thu": {
+  "A": {
+   "moi": [
+    "N50{x}",
+    "O50{x}",
+    "I50{x}",
+    "B50{x}"
+   ],
+   "do": "6204 N, O, I"
+  },
+  "B": {
+   "moi": [
+    "N40{x}",
+    "O40{x}",
+    "I40{x}",
+    "B50{x}"
+   ],
+   "do": "6205 N, O, I"
+  },
+  "x": [
+   0,
+   2,
+   4
+  ],
+  "nhieu_do": "v8val, seed 2026",
+  "P3": "nen khoe = N cua co vong bi dung de moi"
+ },
+ "diem": "accuracy ban ghi 22 cua so, TB 6 SNR, 3 CNN, 3 file moi, 2 phep thu; cnn = CNN rieng tau 0; he = CNN tau 0.5 + log p P3",
+ "rang_buoc": {
+  "cnn tang >=": 0.02,
+  "he giam <=": 0.0,
+  "bao nham may khoe cua he tang <=": 0.05
+ },
+ "chon": "trong cac lam dat het: cnn cao nhat, hoa 0.005 thi lam lon hon; khong lam nao dat thi DUNG, khong cham 6206-6208",
+ "test_cuoi": {
+  "moi": [
+   "N500",
+   "O500",
+   "I500",
+   "B500"
+  ],
+  "do": "6206-6208, Noise15 (p2), seed 42, 1 lan",
+  "P3": "nen khoe A nhu cu (N 6204 + 6205)",
+  "so_chinh": "sach..0 dB, he = CNN tau 0.5 + P3",
+  "so_phu": "cnn tau 0, cnn tau 0.5, tung SNR, recall tung lop, CI bootstrap theo vong bi"
+ },
+ "khai_bao": "day la lan thu 4 xem 6206-6208; ket qua chi tham khao, luon ghi kem 'co 4 file mau cua HUST'; khong do duoc lop ball o buoc chay thu",
+ "thoi_diem": "2026-12-24 01:16:51"
+}

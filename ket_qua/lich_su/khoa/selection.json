@@ -1,0 +1,172 @@
+{
+  "winner_backbone": "convnext_tiny",
+  "winner_group": "convnext_tiny_cbam1_pre1_bal1",
+  "rule": "ke hoach v4.1 muc 4.5",
+  "tol": 0.01,
+  "trail": [
+    "chi so chinh: dung dau convnext_tiny 0.3954; trong nguong 0.01: ['convnext_tiny']"
+  ],
+  "candidates": [
+    {
+      "group": "convnext_tiny_cbam1_pre1_bal1",
+      "backbone": "convnext_tiny",
+      "rounds": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "params": 27915562,
+      "main": 0.3954128451350166,
+      "main_std": 0.09375239760946957,
+      "per_round": [
+        0.38703595058884743,
+        0.5507477819006678,
+        0.32363487578196337,
+        0.39642873263402567,
+        0.31921688476957905
+      ],
+      "low": 0.2727020474241152,
+      "ball": 0.37160989641993336,
+      "oof_main": 0.4101635716191648,
+      "oof_low": 0.28883891348477625,
+      "oof_recall_mean_snr": [
+        0.5190735325969245,
+        0.4827607719181501,
+        0.3928247892035028,
+        0.3604893570331358
+      ],
+      "oof_per_snr": {
+        "clean": 0.5836446185653393,
+        "10": 0.5442022739149456,
+        "5": 0.4666177967803749,
+        "0": 0.3679700293183063,
+        "-5": 0.27066491003112747,
+        "-10": 0.22788180110489514
+      },
+      "best_pt_sha256": {
+        "0": "aaaa650a502fbf42b91c4c4cadc345859da483687b28dde6b02f00b8c5578d04",
+        "1": "8917c3befd257465fbde876d72aa8fcee3c3f4a175b8d495732dbbfdd4ce33e3",
+        "2": "3e369df0b608b82120b3f79422809029d51484761cb220b5d4444aede8a64e5e",
+        "3": "266359a1ad108974a78d1d7b1e4a1d10ab6aecac407f76a0c4736383b12f3e84",
+        "4": "b6538b421750fb93d6788f8d7af94a33a80d57dd3452b381d779d37776becaa3"
+      },
+      "run_dirs": {
+        "0": "result\\convnext_tiny_cbam1_pre1_bal1_r0",
+        "1": "result\\convnext_tiny_cbam1_pre1_bal1_r1",
+        "2": "result\\convnext_tiny_cbam1_pre1_bal1_r2",
+        "3": "result\\convnext_tiny_cbam1_pre1_bal1_r3",
+        "4": "result\\convnext_tiny_cbam1_pre1_bal1_r4"
+      }
+    },
+    {
+      "group": "efficientnet_b0_cbam1_pre1_bal1",
+      "backbone": "efficientnet_b0",
+      "rounds": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "params": 4230470,
+      "main": 0.36684463286748276,
+      "main_std": 0.07033617046090172,
+      "per_round": [
+        0.3823145646379092,
+        0.48201653477140677,
+        0.3158563247697016,
+        0.3430283680759581,
+        0.31100737208243817
+      ],
+      "low": 0.2365026805758937,
+      "ball": 0.3561505456749824,
+      "oof_main": 0.37717514599713603,
+      "oof_low": 0.24344028026870015,
+      "oof_recall_mean_snr": [
+        0.5594271171756552,
+        0.3626372483779737,
+        0.38462521195791033,
+        0.34041035769146366
+      ],
+      "oof_per_snr": {
+        "clean": 0.5680534531895656,
+        "10": 0.5279423360516472,
+        "5": 0.4367342459355033,
+        "0": 0.3132401069366161,
+        "-5": 0.22277014033161688,
+        "-10": 0.19431059353786753
+      },
+      "best_pt_sha256": {
+        "0": "4b3fea901b0f0ab4ce8996291ae93d6fc77ca71bf7ad65cb6efd03cb388cc76f",
+        "1": "768ee53c130c6c30fccfd8798215c395601b9288eeda5a5ccf45c94f58481263",
+        "2": "54849c014af44083635536cc7b8a273bc47683cdd53e0b13f9a86a4e49a5ddd5",
+        "3": "ceed94581cc58b9cb1ca64020ec2f59bec708fdf1364dc497ac2249a792e3201",
+        "4": "cdb567f7ce5898f35cfac7bd245b8795bdb95adcde4a1a3dc3e873ff00290dac"
+      },
+      "run_dirs": {
+        "0": "result\\efficientnet_b0_cbam1_pre1_bal1_r0",
+        "1": "result\\efficientnet_b0_cbam1_pre1_bal1_r1",
+        "2": "result\\efficientnet_b0_cbam1_pre1_bal1_r2",
+        "3": "result\\efficientnet_b0_cbam1_pre1_bal1_r3",
+        "4": "result\\efficientnet_b0_cbam1_pre1_bal1_r4"
+      }
+    },
+    {
+      "group": "resnet18_cbam1_pre1_bal1",
+      "backbone": "resnet18",
+      "rounds": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "params": 11219722,
+      "main": 0.3813967362291608,
+      "main_std": 0.06918167506321773,
+      "per_round": [
+        0.3935677614646432,
+        0.4952090049830908,
+        0.31776553426027593,
+        0.3552321136862295,
+        0.34520926675156477
+      ],
+      "low": 0.25932598497412107,
+      "ball": 0.3581754889669281,
+      "oof_main": 0.3949500967377068,
+      "oof_low": 0.2701208185307636,
+      "oof_recall_mean_snr": [
+        0.5245424518085336,
+        0.41070883935008046,
+        0.4291886367331768,
+        0.3397520298441958
+      ],
+      "oof_per_snr": {
+        "clean": 0.5804289507174005,
+        "10": 0.5360232474967925,
+        "5": 0.4428859266197568,
+        "0": 0.3439733399839611,
+        "-5": 0.25286130556872943,
+        "-10": 0.21352781003960025
+      },
+      "best_pt_sha256": {
+        "0": "ea9087c01957b9476a9bf84922b4e3159f68ca459acb52fce9af9f9801414410",
+        "1": "52de2cb5900594657e89121e826a362138ceebd25a60b34ffdd74e32456e0f3e",
+        "2": "661bbf811f9db893d79427a972dde18bfe20afeb6c3231315f8820f7a10a1817",
+        "3": "4f95c2b023f097eb9342407d7932e75843786dd606e397bb37d0b8c52ebd0184",
+        "4": "6c89c631570313a7f558e7dbadb5f505f04c963b01fbeca0fc259276d46a2191"
+      },
+      "run_dirs": {
+        "0": "result\\resnet18_cbam1_pre1_bal1_r0",
+        "1": "result\\resnet18_cbam1_pre1_bal1_r1",
+        "2": "result\\resnet18_cbam1_pre1_bal1_r2",
+        "3": "result\\resnet18_cbam1_pre1_bal1_r3",
+        "4": "result\\resnet18_cbam1_pre1_bal1_r4"
+      }
+    }
+  ],
+  "created": "2026-12-09 11:04:02",
+  "code_sha256": "778bd16f214544071ce5a9e92420f1a097db0b0ea3689165b5526756429790f1"
+}

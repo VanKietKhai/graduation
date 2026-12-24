@@ -1,0 +1,417 @@
+{
+  "bien_the": "H1",
+  "ten": "tru trung binh khoe cua may",
+  "diem_val_tb": {
+    "goc": 0.5521640882805112,
+    "H0": 0.5608227839266487,
+    "H1": 0.5660687625965084,
+    "H2": 0.5670105330142807
+  },
+  "tung_lan_chay": {
+    "resnet18_cbam1_pre1_bal0_hyb1_v8_r0": {
+      "group": "resnet18_cbam1_pre1_bal0_hyb1_v8",
+      "round": 0,
+      "val": {
+        "goc": 0.625172183357925,
+        "H0": 0.6614980989210303,
+        "H1": 0.673329889039089,
+        "H2": 0.675569912271599
+      },
+      "n_train": 60000,
+      "n_val": 24231,
+      "n_moc_tr": {
+        "cwru": 522,
+        "ottawa": 1728,
+        "pu": 4401,
+        "_gop": 6651
+      },
+      "n_moc_trv": {
+        "cwru": 522,
+        "mfpt": 621,
+        "ottawa": 3120,
+        "pu": 7107,
+        "_gop": 11370
+      },
+      "may_thieu_moc_khi_cham": []
+    },
+    "resnet18_cbam1_pre1_bal0_hyb1_v8_r1": {
+      "group": "resnet18_cbam1_pre1_bal0_hyb1_v8",
+      "round": 1,
+      "val": {
+        "goc": 0.3661870591037215,
+        "H0": 0.37105366951554924,
+        "H1": 0.3736229597618194,
+        "H2": 0.3711008739383946
+      },
+      "n_train": 60000,
+      "n_val": 22536,
+      "n_moc_tr": {
+        "ottawa": 1788,
+        "pu": 4554,
+        "_gop": 6342
+      },
+      "n_moc_trv": {
+        "cwru": 1227,
+        "ottawa": 3180,
+        "pu": 7254,
+        "_gop": 11661
+      },
+      "may_thieu_moc_khi_cham": [
+        "mfpt"
+      ]
+    },
+    "resnet18_cbam1_pre1_bal0_hyb1_v8_r2": {
+      "group": "resnet18_cbam1_pre1_bal0_hyb1_v8",
+      "round": 2,
+      "val": {
+        "goc": 0.6478178608172361,
+        "H0": 0.6592868556556213,
+        "H1": 0.6565655855412628,
+        "H2": 0.6585105001512159
+      },
+      "n_train": 60000,
+      "n_val": 24657,
+      "n_moc_tr": {
+        "mfpt": 231,
+        "ottawa": 1758,
+        "pu": 3342,
+        "_gop": 5331
+      },
+      "n_moc_trv": {
+        "mfpt": 231,
+        "ottawa": 3150,
+        "pu": 8763,
+        "_gop": 12144
+      },
+      "may_thieu_moc_khi_cham": [
+        "cwru"
+      ]
+    },
+    "resnet18_cbam1_pre1_bal0_hyb1_v8_r3": {
+      "group": "resnet18_cbam1_pre1_bal0_hyb1_v8",
+      "round": 3,
+      "val": {
+        "goc": 0.5245691017345765,
+        "H0": 0.5373217200262944,
+        "H1": 0.5332989828175195,
+        "H2": 0.5347797381349965
+      },
+      "n_train": 60000,
+      "n_val": 24702,
+      "n_moc_tr": {
+        "cwru": 504,
+        "mfpt": 237,
+        "ottawa": 1788,
+        "pu": 3501,
+        "_gop": 6030
+      },
+      "n_moc_trv": {
+        "cwru": 504,
+        "mfpt": 237,
+        "ottawa": 3180,
+        "pu": 6210,
+        "_gop": 10131
+      },
+      "may_thieu_moc_khi_cham": []
+    },
+    "resnet18_cbam1_pre1_bal0_hyb1_v8_r4": {
+      "group": "resnet18_cbam1_pre1_bal0_hyb1_v8",
+      "round": 4,
+      "val": {
+        "goc": 0.617446046428384,
+        "H0": 0.6076651469309731,
+        "H1": 0.6176076553745109,
+        "H2": 0.6210019460486338
+      },
+      "n_train": 60000,
+      "n_val": 24588,
+      "n_moc_tr": {
+        "cwru": 564,
+        "mfpt": 264,
+        "ottawa": 1680,
+        "pu": 4653,
+        "_gop": 7161
+      },
+      "n_moc_trv": {
+        "cwru": 564,
+        "mfpt": 264,
+        "ottawa": 3072,
+        "pu": 7365,
+        "_gop": 11265
+      },
+      "may_thieu_moc_khi_cham": []
+    },
+    "efficientnet_b0_cbam1_pre1_bal0_hyb1_v8_r0": {
+      "group": "efficientnet_b0_cbam1_pre1_bal0_hyb1_v8",
+      "round": 0,
+      "val": {
+        "goc": 0.6190636420809077,
+        "H0": 0.6209204743106518,
+        "H1": 0.6325567866867324,
+        "H2": 0.628479432984018
+      },
+      "n_train": 60000,
+      "n_val": 24231,
+      "n_moc_tr": {
+        "cwru": 522,
+        "ottawa": 1728,
+        "pu": 4401,
+        "_gop": 6651
+      },
+      "n_moc_trv": {
+        "cwru": 522,
+        "mfpt": 621,
+        "ottawa": 3120,
+        "pu": 7107,
+        "_gop": 11370
+      },
+      "may_thieu_moc_khi_cham": []
+    },
+    "efficientnet_b0_cbam1_pre1_bal0_hyb1_v8_r1": {
+      "group": "efficientnet_b0_cbam1_pre1_bal0_hyb1_v8",
+      "round": 1,
+      "val": {
+        "goc": 0.38279945645614166,
+        "H0": 0.39387366237938126,
+        "H1": 0.3914036885610168,
+        "H2": 0.40721954127214777
+      },
+      "n_train": 60000,
+      "n_val": 22536,
+      "n_moc_tr": {
+        "ottawa": 1788,
+        "pu": 4554,
+        "_gop": 6342
+      },
+      "n_moc_trv": {
+        "cwru": 1227,
+        "ottawa": 3180,
+        "pu": 7254,
+        "_gop": 11661
+      },
+      "may_thieu_moc_khi_cham": [
+        "mfpt"
+      ]
+    },
+    "efficientnet_b0_cbam1_pre1_bal0_hyb1_v8_r2": {
+      "group": "efficientnet_b0_cbam1_pre1_bal0_hyb1_v8",
+      "round": 2,
+      "val": {
+        "goc": 0.6252527146520955,
+        "H0": 0.634976414613777,
+        "H1": 0.636249089760878,
+        "H2": 0.6314636225853522
+      },
+      "n_train": 60000,
+      "n_val": 24657,
+      "n_moc_tr": {
+        "mfpt": 231,
+        "ottawa": 1758,
+        "pu": 3342,
+        "_gop": 5331
+      },
+      "n_moc_trv": {
+        "mfpt": 231,
+        "ottawa": 3150,
+        "pu": 8763,
+        "_gop": 12144
+      },
+      "may_thieu_moc_khi_cham": [
+        "cwru"
+      ]
+    },
+    "efficientnet_b0_cbam1_pre1_bal0_hyb1_v8_r3": {
+      "group": "efficientnet_b0_cbam1_pre1_bal0_hyb1_v8",
+      "round": 3,
+      "val": {
+        "goc": 0.5031559040798123,
+        "H0": 0.5018617757483491,
+        "H1": 0.4986517746159653,
+        "H2": 0.4856501119614854
+      },
+      "n_train": 60000,
+      "n_val": 24702,
+      "n_moc_tr": {
+        "cwru": 504,
+        "mfpt": 237,
+        "ottawa": 1788,
+        "pu": 3501,
+        "_gop": 6030
+      },
+      "n_moc_trv": {
+        "cwru": 504,
+        "mfpt": 237,
+        "ottawa": 3180,
+        "pu": 6210,
+        "_gop": 10131
+      },
+      "may_thieu_moc_khi_cham": []
+    },
+    "efficientnet_b0_cbam1_pre1_bal0_hyb1_v8_r4": {
+      "group": "efficientnet_b0_cbam1_pre1_bal0_hyb1_v8",
+      "round": 4,
+      "val": {
+        "goc": 0.5855904959300229,
+        "H0": 0.6107663131575342,
+        "H1": 0.6298271353397276,
+        "H2": 0.6235616540117698
+      },
+      "n_train": 60000,
+      "n_val": 24588,
+      "n_moc_tr": {
+        "cwru": 564,
+        "mfpt": 264,
+        "ottawa": 1680,
+        "pu": 4653,
+        "_gop": 7161
+      },
+      "n_moc_trv": {
+        "cwru": 564,
+        "mfpt": 264,
+        "ottawa": 3072,
+        "pu": 7365,
+        "_gop": 11265
+      },
+      "may_thieu_moc_khi_cham": []
+    },
+    "convnext_tiny_cbam1_pre1_bal0_hyb1_v8_r0": {
+      "group": "convnext_tiny_cbam1_pre1_bal0_hyb1_v8",
+      "round": 0,
+      "val": {
+        "goc": 0.6665422687243222,
+        "H0": 0.6965765788360375,
+        "H1": 0.7068614100354695,
+        "H2": 0.7076969897561026
+      },
+      "n_train": 60000,
+      "n_val": 24231,
+      "n_moc_tr": {
+        "cwru": 522,
+        "ottawa": 1728,
+        "pu": 4401,
+        "_gop": 6651
+      },
+      "n_moc_trv": {
+        "cwru": 522,
+        "mfpt": 621,
+        "ottawa": 3120,
+        "pu": 7107,
+        "_gop": 11370
+      },
+      "may_thieu_moc_khi_cham": []
+    },
+    "convnext_tiny_cbam1_pre1_bal0_hyb1_v8_r1": {
+      "group": "convnext_tiny_cbam1_pre1_bal0_hyb1_v8",
+      "round": 1,
+      "val": {
+        "goc": 0.35976630725830283,
+        "H0": 0.3838042416151957,
+        "H1": 0.39155974303528,
+        "H2": 0.38579127919427725
+      },
+      "n_train": 60000,
+      "n_val": 22536,
+      "n_moc_tr": {
+        "ottawa": 1788,
+        "pu": 4554,
+        "_gop": 6342
+      },
+      "n_moc_trv": {
+        "cwru": 1227,
+        "ottawa": 3180,
+        "pu": 7254,
+        "_gop": 11661
+      },
+      "may_thieu_moc_khi_cham": [
+        "mfpt"
+      ]
+    },
+    "convnext_tiny_cbam1_pre1_bal0_hyb1_v8_r2": {
+      "group": "convnext_tiny_cbam1_pre1_bal0_hyb1_v8",
+      "round": 2,
+      "val": {
+        "goc": 0.6477207257313736,
+        "H0": 0.6519426617317694,
+        "H1": 0.6534843535254592,
+        "H2": 0.6541838496026073
+      },
+      "n_train": 60000,
+      "n_val": 24657,
+      "n_moc_tr": {
+        "mfpt": 231,
+        "ottawa": 1758,
+        "pu": 3342,
+        "_gop": 5331
+      },
+      "n_moc_trv": {
+        "mfpt": 231,
+        "ottawa": 3150,
+        "pu": 8763,
+        "_gop": 12144
+      },
+      "may_thieu_moc_khi_cham": [
+        "cwru"
+      ]
+    },
+    "convnext_tiny_cbam1_pre1_bal0_hyb1_v8_r3": {
+      "group": "convnext_tiny_cbam1_pre1_bal0_hyb1_v8",
+      "round": 3,
+      "val": {
+        "goc": 0.49087204413697444,
+        "H0": 0.4988911486853806,
+        "H1": 0.4954786028378608,
+        "H2": 0.4938980878834733
+      },
+      "n_train": 60000,
+      "n_val": 24702,
+      "n_moc_tr": {
+        "cwru": 504,
+        "mfpt": 237,
+        "ottawa": 1788,
+        "pu": 3501,
+        "_gop": 6030
+      },
+      "n_moc_trv": {
+        "cwru": 504,
+        "mfpt": 237,
+        "ottawa": 3180,
+        "pu": 6210,
+        "_gop": 10131
+      },
+      "may_thieu_moc_khi_cham": []
+    },
+    "convnext_tiny_cbam1_pre1_bal0_hyb1_v8_r4": {
+      "group": "convnext_tiny_cbam1_pre1_bal0_hyb1_v8",
+      "round": 4,
+      "val": {
+        "goc": 0.6205055137158716,
+        "H0": 0.5819029967721853,
+        "H1": 0.6005337820150348,
+        "H2": 0.6262504554181377
+      },
+      "n_train": 60000,
+      "n_val": 24588,
+      "n_moc_tr": {
+        "cwru": 564,
+        "mfpt": 264,
+        "ottawa": 1680,
+        "pu": 4653,
+        "_gop": 7161
+      },
+      "n_moc_trv": {
+        "cwru": 564,
+        "mfpt": 264,
+        "ottawa": 3072,
+        "pu": 7365,
+        "_gop": 11265
+      },
+      "may_thieu_moc_khi_cham": []
+    }
+  },
+  "quy_tac": "max macro-F1 val (TB SNR val, TB 15 lan chay); hoa < 0.005, uu tien H1 > H2 > H0",
+  "noise_split_sha256": "a1a4cf3346ae678c72a1a8adefafc72f11fdec4a497d050d55935b1a6075dd83",
+  "n_train_win": 10000,
+  "lam": 0.001,
+  "created": "2026-12-17 17:50:42",
+  "code_sha256": "eada68d6765d0578109a65cd541a089648bb3b30185734bb0b5550858b5d9c4d"
+}

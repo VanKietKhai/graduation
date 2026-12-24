@@ -1,0 +1,269 @@
+{
+  "winner_v42_group": "efficientnet_b0_cbam1_pre1_bal1_hyb1",
+  "winner_v42_backbone": "efficientnet_b0",
+  "final_group": "efficientnet_b0_cbam1_pre1_bal1_hyb1",
+  "final_backbone": "efficientnet_b0",
+  "rule": "ke hoach v4.2 (ghi truoc)",
+  "tol": 0.01,
+  "trail": [
+    "chi so chinh: dung dau efficientnet_b0 0.4325; trong nguong 0.01: ['efficientnet_b0']",
+    "so voi thang v4.1 convnext_tiny_cbam1_pre1_bal1 0.3954: chenh +0.0371 -> mo hinh cuoi efficientnet_b0_cbam1_pre1_bal1_hyb1"
+  ],
+  "hybrid_vs_cwt": {
+    "resnet18": {
+      "cwt": 0.3813967362291608,
+      "hybrid": 0.42023424277168653,
+      "diff": 0.03883750654252571,
+      "diff_per_round": [
+        0.04516994023921339,
+        0.08971648051446773,
+        0.007156646674291611,
+        0.049044281424194314,
+        0.0031001838604615695
+      ],
+      "helps": true
+    },
+    "efficientnet_b0": {
+      "cwt": 0.36684463286748276,
+      "hybrid": 0.43250630041432025,
+      "diff": 0.0656616675468375,
+      "diff_per_round": [
+        0.07339146579711059,
+        0.07341796774635062,
+        0.021626850615503235,
+        0.07855651937150943,
+        0.08131553420371357
+      ],
+      "helps": true
+    },
+    "convnext_tiny": {
+      "cwt": 0.3954128451350166,
+      "hybrid": 0.407629065234073,
+      "diff": 0.012216220099056374,
+      "diff_per_round": [
+        0.04415126108447187,
+        0.011295974131887432,
+        -0.0036820038828440094,
+        -0.0401795369858966,
+        0.04949540614766301
+      ],
+      "helps": true
+    }
+  },
+  "candidates": [
+    {
+      "group": "resnet18_cbam1_pre1_bal1_hyb1",
+      "backbone": "resnet18",
+      "rounds": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "params": 11227146,
+      "main": 0.42023424277168653,
+      "main_std": 0.10244242429760211,
+      "per_round": [
+        0.43873770170385656,
+        0.5849254854975585,
+        0.32492218093456754,
+        0.4042763951104238,
+        0.34830945061202634
+      ],
+      "low": 0.29432439945848304,
+      "ball": 0.351870081044494,
+      "oof_main": 0.4344797600334556,
+      "oof_low": 0.3045884181076689,
+      "oof_recall_mean_snr": [
+        0.6337651613601906,
+        0.41328744523928346,
+        0.4504850835830372,
+        0.33596664472240506
+      ],
+      "oof_per_snr": {
+        "clean": 0.6110817037562217,
+        "10": 0.575788765596061,
+        "5": 0.5062428365254442,
+        "0": 0.389099087099089,
+        "-5": 0.2865995654069298,
+        "-10": 0.23806660181698783
+      },
+      "best_pt_sha256": {
+        "0": "c87a07f14076e741a3fe04f4715e737fff03fffd31c7fbfe7d76fd004e9f83d3",
+        "1": "3b926286b7193a0d6469c068180a4f10d4518d9cbf774bf70c2a1d7b40a508bf",
+        "2": "db962dd5a017eddd5aee832a335cb2d3eef9e2517516f9e9bb6620752c675055",
+        "3": "bb9f80acf2abb33ac2945c1c47a142692faa04651142020bb7aceb1b235e7feb",
+        "4": "4146f5e22f62977f79f3226133edb486d54fa011c1ecad04f6794426be82b5bd"
+      },
+      "run_dirs": {
+        "0": "result\\resnet18_cbam1_pre1_bal1_hyb1_r0",
+        "1": "result\\resnet18_cbam1_pre1_bal1_hyb1_r1",
+        "2": "result\\resnet18_cbam1_pre1_bal1_hyb1_r2",
+        "3": "result\\resnet18_cbam1_pre1_bal1_hyb1_r3",
+        "4": "result\\resnet18_cbam1_pre1_bal1_hyb1_r4"
+      }
+    },
+    {
+      "group": "efficientnet_b0_cbam1_pre1_bal1_hyb1",
+      "backbone": "efficientnet_b0",
+      "rounds": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "params": 4237894,
+      "main": 0.43250630041432025,
+      "main_std": 0.08126030251692397,
+      "per_round": [
+        0.4557060304350198,
+        0.5554345025177574,
+        0.33748317538520484,
+        0.4215848874474675,
+        0.39232290628615174
+      ],
+      "low": 0.30344493591925653,
+      "ball": 0.41852322776257755,
+      "oof_main": 0.44444332667601033,
+      "oof_low": 0.311397023155018,
+      "oof_recall_mean_snr": [
+        0.5966333658219622,
+        0.43842192092275273,
+        0.4618669330174289,
+        0.4007022163704191
+      ],
+      "oof_per_snr": {
+        "clean": 0.6291450594005481,
+        "10": 0.58826710291805,
+        "5": 0.5150567282724099,
+        "0": 0.4014085711967641,
+        "-5": 0.28920991411729124,
+        "-10": 0.2435725841509986
+      },
+      "best_pt_sha256": {
+        "0": "921644a86e4e4a463026375af3a3507befe1ee77e46dd986970a9c3f944b790a",
+        "1": "108b3cc185b768ea3ec48141001fac8df9530bb77d8f3c23deb663d494a5d937",
+        "2": "1aa25980c2c84aabefa64bc592950bcfd53ca2d0e327bc038597efe629472680",
+        "3": "ebcec1cb26478d81a45af0c1100c7b18b6852ba26a8209262c9e12d1657715c8",
+        "4": "f25312542e68e314f0868cc390bd1d12a92fd0378f1457d5dcaf2a70ec640de4"
+      },
+      "run_dirs": {
+        "0": "result\\efficientnet_b0_cbam1_pre1_bal1_hyb1_r0",
+        "1": "result\\efficientnet_b0_cbam1_pre1_bal1_hyb1_r1",
+        "2": "result\\efficientnet_b0_cbam1_pre1_bal1_hyb1_r2",
+        "3": "result\\efficientnet_b0_cbam1_pre1_bal1_hyb1_r3",
+        "4": "result\\efficientnet_b0_cbam1_pre1_bal1_hyb1_r4"
+      }
+    },
+    {
+      "group": "convnext_tiny_cbam1_pre1_bal1_hyb1",
+      "backbone": "convnext_tiny",
+      "rounds": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "params": 27922986,
+      "main": 0.407629065234073,
+      "main_std": 0.09518456308357959,
+      "per_round": [
+        0.4311872116733193,
+        0.5620437560325552,
+        0.31995287189911936,
+        0.35624919564812907,
+        0.36871229091724206
+      ],
+      "low": 0.282888574927443,
+      "ball": 0.43302552966507674,
+      "oof_main": 0.42567231307839176,
+      "oof_low": 0.2978444710441168,
+      "oof_recall_mean_snr": [
+        0.5882675438596491,
+        0.40826886818610325,
+        0.4445076769413021,
+        0.4309304366908054
+      ],
+      "oof_per_snr": {
+        "clean": 0.6008320598344752,
+        "10": 0.5669785322909712,
+        "5": 0.49268987321255425,
+        "0": 0.38490518555507386,
+        "-5": 0.27897977556213466,
+        "-10": 0.2296484520151419
+      },
+      "best_pt_sha256": {
+        "0": "707d7d5ce1d102026a5c54245312be38c14edd5342bffd26f5b914101bd2fe99",
+        "1": "c994607d168353e22ae3afd3c0c686024e663e795f5222267a5c13f2d112cc7a",
+        "2": "d10f90ba427fa28f1fd54b8c9a517520f2c2a0f61abd514725b1475f9713370c",
+        "3": "6e12f1fc7013efb3cd1e5690d232bed5dc8370242de9cee60890a1647f2b86c3",
+        "4": "a63c6e07f814ae35d54613f48aa9405c84800fe7f0984378ffbf2d1270ad6dd3"
+      },
+      "run_dirs": {
+        "0": "result\\convnext_tiny_cbam1_pre1_bal1_hyb1_r0",
+        "1": "result\\convnext_tiny_cbam1_pre1_bal1_hyb1_r1",
+        "2": "result\\convnext_tiny_cbam1_pre1_bal1_hyb1_r2",
+        "3": "result\\convnext_tiny_cbam1_pre1_bal1_hyb1_r3",
+        "4": "result\\convnext_tiny_cbam1_pre1_bal1_hyb1_r4"
+      }
+    }
+  ],
+  "v41_winner": {
+    "group": "convnext_tiny_cbam1_pre1_bal1",
+    "backbone": "convnext_tiny",
+    "rounds": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "params": 27915562,
+    "main": 0.3954128451350166,
+    "main_std": 0.09375239760946957,
+    "per_round": [
+      0.38703595058884743,
+      0.5507477819006678,
+      0.32363487578196337,
+      0.39642873263402567,
+      0.31921688476957905
+    ],
+    "low": 0.2727020474241152,
+    "ball": 0.37160989641993336,
+    "oof_main": 0.4101635716191648,
+    "oof_low": 0.28883891348477625,
+    "oof_recall_mean_snr": [
+      0.5190735325969245,
+      0.4827607719181501,
+      0.3928247892035028,
+      0.3604893570331358
+    ],
+    "oof_per_snr": {
+      "clean": 0.5836446185653393,
+      "10": 0.5442022739149456,
+      "5": 0.4666177967803749,
+      "0": 0.3679700293183063,
+      "-5": 0.27066491003112747,
+      "-10": 0.22788180110489514
+    },
+    "best_pt_sha256": {
+      "0": "aaaa650a502fbf42b91c4c4cadc345859da483687b28dde6b02f00b8c5578d04",
+      "1": "8917c3befd257465fbde876d72aa8fcee3c3f4a175b8d495732dbbfdd4ce33e3",
+      "2": "3e369df0b608b82120b3f79422809029d51484761cb220b5d4444aede8a64e5e",
+      "3": "266359a1ad108974a78d1d7b1e4a1d10ab6aecac407f76a0c4736383b12f3e84",
+      "4": "b6538b421750fb93d6788f8d7af94a33a80d57dd3452b381d779d37776becaa3"
+    },
+    "run_dirs": {
+      "0": "result\\convnext_tiny_cbam1_pre1_bal1_r0",
+      "1": "result\\convnext_tiny_cbam1_pre1_bal1_r1",
+      "2": "result\\convnext_tiny_cbam1_pre1_bal1_r2",
+      "3": "result\\convnext_tiny_cbam1_pre1_bal1_r3",
+      "4": "result\\convnext_tiny_cbam1_pre1_bal1_r4"
+    }
+  },
+  "created": "2026-12-10 22:14:10",
+  "code_sha256": "9150719c7dcf4f2a76271e02987bdf26fc93e72351e93242440cc30fce1402d1"
+}

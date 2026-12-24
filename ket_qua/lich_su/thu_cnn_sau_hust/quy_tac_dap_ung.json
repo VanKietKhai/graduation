@@ -1,0 +1,103 @@
+{
+ "thay_doi": "chi them bien doi dap ung tan so ngau nhien tren tin hieu 1D luc train (xac suat 0.5, 9 moc 50-6000 Hz, moi moc deu trong +-G dB); con lai y nguyen v8, seed 2026, 5 vong",
+ "ung_vien_G_dB": [
+  6,
+  12
+ ],
+ "can_cu_G": "chenh pho 9 dai giua 2 may, ban ghi khoe role cv: trung vi 4.2, phan vi 75 7.9, phan vi 90 13.1 dB",
+ "diem": {
+  "cnn": "CNN rieng, tau 0",
+  "he": "CNN tau 0.5 + log p P3 1:1",
+  "dev": "TB(D1, D2) tren 6204/6205, TB 6 SNR, nhieu v8val",
+  "val": "fold val 5 vong, can bang bo du lieu, TB 6 SNR"
+ },
+ "rang_buoc": {
+  "dev cnn tang >=": 0.02,
+  "dev he giam <=": 0.0,
+  "val cnn giam <=": 0.01,
+  "val he giam <=": 0.01,
+  "bao nham he tren dev tang <=": 0.05
+ },
+ "chon": "trong cac G dat het rang buoc: dev cnn cao nhat; hoa 0.005 thi G nho hon; khong G nao dat thi giu v8, khong thu them G khac",
+ "khong_lam": "khong cham HUST 6206-6208; khong nhin fold test trong mien khi chon",
+ "han_che": "chi 1 seed; 6204/6205 da dung de chon nhieu lan; ket qua dat van can du lieu moi (gian 608) de xac nhan",
+ "moc_v8": {
+  "cnn": {
+   "dev": 0.5301,
+   "D1": 0.575,
+   "D2": 0.4852,
+   "dev_snr": [
+    0.4722,
+    0.4611,
+    0.4611,
+    0.5,
+    0.5889,
+    0.6972
+   ],
+   "bao_nham": 0.6611,
+   "recall_dev": {
+    "D1": [
+     0.3,
+     1.0,
+     1.0,
+     0.0
+    ],
+    "D2": [
+     0.378,
+     0.078,
+     1.0,
+     NaN
+    ]
+   },
+   "val": 0.6969,
+   "val_snr": [
+    0.7104,
+    0.7086,
+    0.717,
+    0.7093,
+    0.6905,
+    0.6454
+   ],
+   "val_recall_ball": 0.75
+  },
+  "he": {
+   "dev": 0.7806,
+   "D1": 0.6611,
+   "D2": 0.9,
+   "dev_snr": [
+    0.875,
+    0.8639,
+    0.875,
+    0.8083,
+    0.6667,
+    0.5944
+   ],
+   "bao_nham": 0.5944,
+   "recall_dev": {
+    "D1": [
+     0.022,
+     0.989,
+     1.0,
+     0.633
+    ],
+    "D2": [
+     0.789,
+     0.978,
+     0.933,
+     NaN
+    ]
+   },
+   "val": 0.7384,
+   "val_snr": [
+    0.8062,
+    0.7996,
+    0.7986,
+    0.768,
+    0.7069,
+    0.551
+   ],
+   "val_recall_ball": 0.6322
+  }
+ },
+ "thoi_diem": "2026-12-23 23:57:42"
+}

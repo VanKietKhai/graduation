@@ -1,0 +1,94 @@
+{
+  "store": "/kaggle/input/datasets/<an>/datahtht/store_v41",
+  "pipeline": null,
+  "out": "/kaggle/working/runs",
+  "backbone": "efficientnet_b0",
+  "round": 0,
+  "train_sets": [
+    "cwru",
+    "mfpt",
+    "pu",
+    "ottawa"
+  ],
+  "protocol": "bearing",
+  "hybrid": true,
+  "cbam": true,
+  "pretrained": true,
+  "balance": true,
+  "epochs": 25,
+  "min_epochs": 8,
+  "patience": 5,
+  "ma": 3,
+  "samples": 20000,
+  "batch": 64,
+  "eval_batch": 128,
+  "lr_backbone": 0.0001,
+  "lr_head": 0.001,
+  "wd": 0.05,
+  "label_smoothing": 0.1,
+  "dropout": 0.2,
+  "warmup": 1.0,
+  "val_snr": "10,0,-10",
+  "val_pu_cap": "on",
+  "test_snr": "clean,10,5,0,-5,-10",
+  "workers": 4,
+  "seed": 42,
+  "time_limit_h": 11.2,
+  "resume": null,
+  "no_amp": false,
+  "run_name": "efficientnet_b0_cbam1_pre1_bal1_hyb1_r0",
+  "group": "efficientnet_b0_cbam1_pre1_bal1_hyb1",
+  "trial": false,
+  "params": 4237894,
+  "manifest_sha256": "ad38e16b84401716225e24710ad420be5547377e261ab85dbca541ab8b7f0023",
+  "code_sha256": "9150719c7dcf4f2a76271e02987bdf26fc93e72351e93242440cc30fce1402d1",
+  "torch": "2.11.0+cu130",
+  "python": "3.13.16",
+  "device": "Tesla T4",
+  "train": {
+    "windows": 23965,
+    "windows_per_class": {
+      "outer": 9141,
+      "inner": 7775,
+      "normal": 5411,
+      "ball": 1638
+    },
+    "bearings_per_class": {
+      "ball": 5,
+      "inner": 13,
+      "normal": 17,
+      "outer": 15
+    }
+  },
+  "val": {
+    "windows": 8077,
+    "windows_per_class": {
+      "outer": 3296,
+      "inner": 2509,
+      "normal": 1573,
+      "ball": 699
+    },
+    "bearings_per_class": {
+      "ball": 2,
+      "inner": 4,
+      "normal": 6,
+      "outer": 5
+    }
+  },
+  "val_full_windows": 24363,
+  "test": {
+    "windows": 24415,
+    "windows_per_class": {
+      "inner": 11082,
+      "outer": 8550,
+      "normal": 4082,
+      "ball": 701
+    },
+    "bearings_per_class": {
+      "ball": 2,
+      "inner": 4,
+      "normal": 5,
+      "outer": 6
+    }
+  }
+}

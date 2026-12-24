@@ -1,0 +1,77 @@
+{
+  "bien_the": "full",
+  "group_resnet18": "resnet18_cbam1_pre1_bal0_hyb1_v9_full",
+  "ten": "B1: keo ve 900 v/ph, giu dai tan",
+  "diem": {
+    "cat": {
+      "group": "resnet18_cbam1_pre1_bal0_hyb1_v9_cat",
+      "ten": "B2: keo ve 900 v/ph + loc 2,47 kHz",
+      "diem_val": 0.5380088824837679,
+      "tung_vong": {
+        "0": {
+          "epoch": 18,
+          "val_f1_ema": 0.6467444110022819,
+          "train_acc": 0.8390925480769231
+        },
+        "1": {
+          "epoch": 0,
+          "val_f1_ema": 0.3123602667190124,
+          "train_acc": 0.5529847756410257
+        },
+        "2": {
+          "epoch": 9,
+          "val_f1_ema": 0.5997387070598168,
+          "train_acc": 0.8471053685897436
+        },
+        "3": {
+          "epoch": 15,
+          "val_f1_ema": 0.5751978998463675,
+          "train_acc": 0.8586237980769231
+        },
+        "4": {
+          "epoch": 4,
+          "val_f1_ema": 0.556003127791361,
+          "train_acc": 0.78515625
+        }
+      }
+    },
+    "full": {
+      "group": "resnet18_cbam1_pre1_bal0_hyb1_v9_full",
+      "ten": "B1: keo ve 900 v/ph, giu dai tan",
+      "diem_val": 0.5595312799350227,
+      "tung_vong": {
+        "0": {
+          "epoch": 16,
+          "val_f1_ema": 0.6855091266652282,
+          "train_acc": 0.8865184294871795
+        },
+        "1": {
+          "epoch": 0,
+          "val_f1_ema": 0.3403005212941494,
+          "train_acc": 0.5751201923076923
+        },
+        "2": {
+          "epoch": 11,
+          "val_f1_ema": 0.6199024055896825,
+          "train_acc": 0.904747596153846
+        },
+        "3": {
+          "epoch": 9,
+          "val_f1_ema": 0.5711349177245993,
+          "train_acc": 0.8764523237179487
+        },
+        "4": {
+          "epoch": 0,
+          "val_f1_ema": 0.5808094284014536,
+          "train_acc": 0.5750701121794872
+        }
+      }
+    }
+  },
+  "di_tiep": true,
+  "moc_val_v8_resnet18": 0.5562515901258209,
+  "nhom_v8": "resnet18_cbam1_pre1_bal0_hyb1_v8",
+  "quy_tac": "max macro-F1 val EMA (TB 5 vong); chenh < 0.005 = hoa, uu tien B2 (cat) > B1 (full); di tiep khi diem val >= val ResNet18 v8",
+  "created": "2026-12-17 22:33:41",
+  "code_sha256": "eada68d6765d0578109a65cd541a089648bb3b30185734bb0b5550858b5d9c4d"
+}

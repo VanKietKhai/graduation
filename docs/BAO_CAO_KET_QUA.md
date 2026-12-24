@@ -38,6 +38,8 @@ Cập nhật: 23/12/2026. Nhánh code: `aip491-code-v9`. v9 đã thử (không n
 
 Mỗi phiên bản có ngưỡng nhận chốt trước, chạy đúng một lần và được khóa bằng file `selection_*.json` có SHA256 của `best.pt`.
 
+File từng lần chạy của v4.1, v4.2, v5, v6: [`ket_qua/lich_su/`](../ket_qua/lich_su/README.md). v7 không còn file gốc trên máy chạy.
+
 | Phiên bản | Thay đổi so với bản trước | Chỉ số 1 (R18 / EFF / CNX) | TB | Bản ghi đều bộ (TB) | Quyết định |
 |---|---|---|---|---|---|
 | v4.1 | CWT + GatedCBAM, lấy mẫu cân bằng, train nhiễu trắng | .381 / .367 / .395 | .381 | – | Khóa `selection.json` |
@@ -101,6 +103,8 @@ Gộp tốt hơn cả P3 riêng: +.048, KTC .031–.067. Xác suất bản ghi �
 **Theo vòng** (v6+P3): .830 / .868 / .709 / .722 / .762. Vòng 2 và 3 vẫn dưới .75.
 
 ## 5. Thí nghiệm đối chứng (ablation)
+
+File gốc của cấp 1 và v4.1 nhiễu trắng: [`ket_qua/lich_su/`](../ket_qua/lich_su/README.md). B1, B2, B3, B4 không còn file gốc trên máy chạy.
 
 | Thí nghiệm | Kết quả | Ý nghĩa |
 |---|---|---|
@@ -237,7 +241,7 @@ Mục tiêu là để P3 không còn làm giảm điểm ở −10 dB (.626 xu�
 - Điểm val của B là điểm trên chính tập dùng để chọn w, nên lạc quan và không phải bằng chứng B tốt hơn. Vòng 1 không muốn giảm phiếu P3.
 - Không nới ngưỡng 10% hay đổi mốc quyết định sau khi đã thấy kết quả. Muốn thử lại cần luật mới và dữ liệu mới.
 
-Nguồn: `result/ab_phieu_p3/ab_da_chot.json` và log bước `--chon` trên máy chạy (chưa đưa lên repo). Code: `src/model/gop_theo_nhieu.py`. [Kế hoạch](https://claude.ai/artifact/SGV6HFpcDt5B93xZ2pbL6k).
+Nguồn: [`ket_qua/lich_su/ab_phieu_p3/`](../ket_qua/lich_su/ab_phieu_p3/). Code: `src/model/gop_theo_nhieu.py`. [Kế hoạch](https://claude.ai/artifact/SGV6HFpcDt5B93xZ2pbL6k).
 
 ## 13. Hiệu chỉnh τ = 0,5 và các biến thể (sau HUST, 23/12/2026)
 
@@ -274,6 +278,21 @@ Nguồn, trong [`ket_qua/sau_hust/tau_adabn/`](../ket_qua/sau_hust/tau_adabn/):
 - GPU laptop đôi khi trả kết quả sai, chưa rõ nguyên nhân. Vì vậy các phép đo CNN trên HUST được tính hai lần và đối chiếu; thống kê AdaBN và cache CNN trong miền chỉ tính một lần.
 
 Code: `src/model/tn_*.py`.
+
+## 14. Hai lần thử cải thiện CNN (sau HUST, 23–24/12/2026)
+
+**Cả hai không đạt luật đặt trước, hệ cuối không đổi.** Không chấm HUST 6206–6208 cho hai lần thử này. Điểm là accuracy bản ghi, trung bình 6 SNR; hệ ghép ở đây đã có τ = 0,5.
+
+| Cách thử | CNN riêng trên 6204/6205 | Hệ ghép | Vì sao loại |
+|---|---|---|---|
+| Học lại lớp cuối với 4 file HUST (cấu hình tốt nhất) | .655 → .750 | .779 → .742 | Hệ ghép giảm |
+| Tăng giảm dải tần ngẫu nhiên khi train, ±6 dB (ResNet18) | .530 → .468 | .781 → .781 | CNN giảm |
+| Như trên, ±12 dB | .530 → .429 | .781 → .769 | CNN và hệ ghép đều giảm |
+
+- Hai cách dùng phép chia khác nhau nên mốc v8 khác nhau (.655 và .530), không so ngang được.
+- Với dải tần ngẫu nhiên, điểm val trong miền nhích từ .697 lên .711 và .714, nhưng CNN báo nhầm máy khỏe HUST nhiều hơn: 66% lên 83% và 97%. Điểm trong miền tăng không có nghĩa là tốt hơn trên máy lạ.
+
+Nguồn: [`ket_qua/lich_su/thu_cnn_sau_hust/`](../ket_qua/lich_su/thu_cnn_sau_hust/). Code chạy chỉ có trên máy chạy.
 
 ## Tài liệu gốc (Claude Docs)
 

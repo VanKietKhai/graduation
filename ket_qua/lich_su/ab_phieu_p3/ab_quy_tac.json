@@ -1,0 +1,30 @@
+{
+ "phuong_an_chinh": "B",
+ "luoi_w": [
+  0.0,
+  0.25,
+  0.5,
+  0.75,
+  1.0
+ ],
+ "hoa": 0.005,
+ "nhieu_manh": [
+  "-5",
+  "-10"
+ ],
+ "lam": 0.01,
+ "seed": 2026,
+ "chon": "moi vong tu chon tren fold val cua minh; accuracy ban ghi deu bo, TB 6 SNR va 3 CNN; hoa thi lay w lon hon",
+ "cong_dung": {
+  "auc_-10_vs_sach..0 (TB 5 vong) >=": 0.85,
+  "ty_le sach..0 co q > .5 (TB 5 vong) <=": 0.1
+ },
+ "luat": {
+  "dat_-10 >=": 0.621,
+  "ghi_nhan_-10 >=": 0.598,
+  "giu_sach..0 >=": 0.773,
+  "giu_-5 >=": 0.718
+ },
+ "ghi_chu": "phan tich bo sung, dat nguong sau khi da biet diem test cua he 1:1; khong doi he cuoi; HUST chi bao cao",
+ "thoi_diem": "2026-12-23 13:24:33"
+}

@@ -1,0 +1,13 @@
+{
+ "quy_tac": "a_m = log_softmax(TB log p 22 cua so CNN m); ensemble = TB deu 3 a_m; ensemble + P3 = ensemble + log p_P3 (1:1); so voi TB 3 mo hinh ghep rieng; trong so co dinh, khong do, khong chon tap con; chi bao cao",
+ "nhom": [
+  "resnet18_cbam1_pre1_bal0_hyb1_v8",
+  "efficientnet_b0_cbam1_pre1_bal0_hyb1_v8",
+  "convnext_tiny_cbam1_pre1_bal0_hyb1_v8"
+ ],
+ "bootstrap": {
+  "B": 2000,
+  "seed": 2026
+ },
+ "thoi_diem": "2026-12-18 01:56:25"
+}
