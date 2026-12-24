@@ -1,0 +1,69 @@
+{
+ "thoi_diem": "2026-12-23 18:27:08",
+ "bien_the": {
+  "G0": {
+   "loai": "g1",
+   "w": 1.0
+  },
+  "G1": {
+   "loai": "g1",
+   "w": 0.75
+  },
+  "G2": {
+   "loai": "g2"
+  },
+  "2T": {
+   "loai": "2t",
+   "t2": "b",
+   "nen": "N",
+   "q": 1.0
+  },
+  "tau": {
+   "loai": "tau",
+   "tau": 0.5
+  }
+ },
+ "nhan_tren_dev": {
+  "G1": false,
+  "G2": false,
+  "2T": false,
+  "tau": true
+ },
+ "diem_dev": {
+  "G1": 0.7137345679012346,
+  "G2": 0.6226851851851851,
+  "2T": 0.8560185185185186,
+  "tau": 0.749074074074074,
+  "G0": 0.7108024691358026
+ },
+ "he_chinh_thuc": "tau",
+ "tham_chieu": [
+  "CNN rieng",
+  "P3 A",
+  "P3 B",
+  "G0 nen B",
+  "Luat vat ly"
+ ],
+ "chi_so": "accuracy ban ghi 22 cua so, TB 3 CNN: TB sach..0 dB (noi tiep 0.730), -5, -10; recall tung lop; bao nham normal",
+ "nhieu": "Noise15, kieu p2, seed 42",
+ "khai_bao": "6206-6208 da bi xem 2 lan truoc va phan tich 23/12 da nhin; lan cham nay la lan 3",
+ "sha_code": {
+  "tn_adabn.py": "a7ab39893878be037814434cd04865a4efaa296d78faac248a767146b2fd85d6",
+  "tn_ball.py": "7e241f39c6edbf7a98b6d052efae7d6950cf26068a34da7f6601d169d60ee6f5",
+  "tn_cham_cuoi.py": "d7b45c7e2d4711574ffb97b3778653ecdb2d3d23440a5e87511873763b4a5c26",
+  "tn_chung.py": "33e7ecdb3c6e49c55027af2ff49d164b7a1709b881907bfa80e7801e442a4bf7",
+  "tn_danh_gia.py": "afb05d61906baeeaf345349fd2aa3947142c23a076f60e2f207e41aa59a828a2",
+  "tn_dev_hust.py": "3a4a179822736d4f32ffa80e77b378cc1a9ae7305979f9088c8f5c827ae8ebe5",
+  "tn_dung_cache.py": "0fc8125d7002c92eec536c67fec7ba89b31201e16c1729e1a24283ada0d06940",
+  "tn_gop.py": "4df0bf648f00ae6cb78a1503f5e81512ea8c775d18e8e96f37ccdea752be8795",
+  "tn_hai_tang.py": "343cecfaff9f04b047d100c4cc1d6f5fe75b873e67cca3795fc20e475ccf2801",
+  "tn_quy_tac.py": "0e1f0d7ca63c59f0a25227df268d9776c25eca02d09e0d09f90a4ef4501d3b3f"
+ },
+ "sha_quy_tac": "410f336815e97c0a513d3f9350cb834d5e1368d2ac59f91cfc2a51ae6af89487",
+ "sha_ket_qua_dev": {
+  "gd2_gop": "2e63dbb40c60ca4bb0f5748e948becb2152cb0f271fc6e0f481fadfbfb92d2aa",
+  "gd3_hai_tang": "b111233a3ccf62bc1555f86b3ebdbb27357accf33f5f4c04e5ee08de3f2c226c",
+  "gd4_adabn": "46935d3f727f21edbd55ba4c2430625f9ff1e80cab959188cc864d675f950f4c",
+  "gd5_ball": "d1d31459432bb874e5f79dacb3a94df345c8766e1e84aeffa752fa4e698e1fb0"
+ }
+}

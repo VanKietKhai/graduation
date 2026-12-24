@@ -266,7 +266,14 @@ Kết quả (accuracy bản ghi, sạch..0 dB):
 - Giới hạn: 6206–6208 đã xem 3 lần và lỗi bỏ sót lỗi bi được phát hiện từ chính tập này; 6204/6205 chỉ 7 vòng bi (1 vòng bi lỗi bi). .827 cần xác nhận trên dữ liệu độc lập.
 - Demo dùng τ = 0,5 trước khi gộp; `suy_luan.py --kiem-tra` chạy với τ = 0 để so với kết quả đã khóa.
 
-Nguồn: `result_tn/` trên máy chạy (chưa đưa lên repo). Code: `src/model/tn_*.py`.
+Nguồn, trong [`ket_qua/sau_hust/tau_adabn/`](../ket_qua/sau_hust/tau_adabn/):
+
+- HUST: `ket_qua_hust.csv`, `ket_qua_hust.md`. Khóa lần chấm: `TN_HUST_DA_CHAM.lock`. Đăng ký trước: `dang_ky_truoc.json`, `quy_tac.json`.
+- Chọn τ: `gd5_ball.json`. τ trên fold test trong miền: `tau_trong_mien.csv`. AdaBN: `gd4_adabn.json`.
+- Dự đoán từng bản ghi (`du_doan_hust.pkl`, 50 MB) chỉ có trên máy chạy; SHA256 ghi trong file khóa.
+- GPU laptop đôi khi trả kết quả sai, chưa rõ nguyên nhân. Vì vậy các phép đo CNN trên HUST được tính hai lần và đối chiếu; thống kê AdaBN và cache CNN trong miền chỉ tính một lần.
+
+Code: `src/model/tn_*.py`.
 
 ## Tài liệu gốc (Claude Docs)
 

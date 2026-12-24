@@ -175,7 +175,7 @@ Không. v9 chạy được mà không cần sửa code, nhưng ResNet18 đã ch�
 
 ### 16. AdaBN có giúp CNN trên máy lạ không?
 
-Không đủ để dùng. Trên 6204/6205, CNN riêng chỉ nhích từ 0,530 lên 0,551 (ResNet18) và từ 0,461 lên 0,476 (EfficientNet-B0). Khi gộp với P3, kết quả tốt nhất là không áp dụng AdaBN. ConvNeXt dùng LayerNorm nên không áp dụng được. Tác động lên 6206–6208 chưa đo.
+Không đủ để dùng. Trên 6204/6205, CNN riêng chỉ nhích từ 0,530 lên 0,551 (ResNet18) và từ 0,461 lên 0,476 (EfficientNet-B0). Khi gộp với P3, kết quả tốt nhất là không áp dụng AdaBN. ConvNeXt dùng LayerNorm nên không áp dụng được. Tác động lên 6206–6208 chưa đo. Số gốc: `ket_qua/sau_hust/tau_adabn/gd4_adabn.json`.
 
 ### 17. Lớp bi quá ít thì xử lý thế nào?
 
