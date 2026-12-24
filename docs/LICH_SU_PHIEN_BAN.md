@@ -65,3 +65,4 @@ Hệ cuối dùng để chấm HUST: **v8 (CNN chính) + P3 (bổ trợ)**.
 | 23/12 | `634e0a1` | Kết quả A + B: dừng ở val, giữ ghép 1:1; BAO_CAO mục 13, TONG_KET mục 7 và 8 |
 | 23/12 | `ac86c49`, `7f4f651` | Demo: CNN hiệu chỉnh τ = 0,5 (`ty_le_lop.json`, `--chi-ty-le-lop`), giao diện và README ghi rõ τ |
 | 23/12 | `545475f`, `9338fad` | 12 file `tn_*` (GD0–GD7) giữ nguyên byte; model README mục 9, lịch sử phiên bản |
+| 24/12 | `2a34990` | `ket_qua/sau_hust/tau_adabn/`: file gốc của τ = 0,5 trên HUST và AdaBN (chép nguyên byte); tài liệu trỏ tới nguồn |
