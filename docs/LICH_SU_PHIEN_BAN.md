@@ -68,3 +68,4 @@ Hệ cuối dùng để chấm HUST: **v8 (CNN chính) + P3 (bổ trợ)**.
 | 24/12 | `2a34990` | `ket_qua/sau_hust/tau_adabn/`: file gốc của τ = 0,5 trên HUST và AdaBN (chép nguyên byte); tài liệu trỏ tới nguồn |
 | 24/12 | `2123a81` | `ket_qua/lich_su/`: số gốc v4.1, v4.2, v5, v6, v9, thí nghiệm phụ; BAO_CAO mục 14 (hai lần thử CNN sau HUST, không đạt) |
 | 24/12 | `f0ee34c` | `ket_qua/lich_su/chay/`: số gốc ablation v5 (45 lần chạy), v7 (15), chỉ train CWRU (3) |
+| 26/12 | `7f6d1fa` (nhánh `gian-608-v8`) | Giàn thử vòng bi 608: `src/gian_608/` (đọc bản thu, mốc khỏe P3, AdaBN / fine-tune, chấm), tab Giàn 608 trong demo; không train lại v8, chưa có số đo trên bản thu thật |
