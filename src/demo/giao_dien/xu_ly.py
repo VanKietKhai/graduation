@@ -6,6 +6,7 @@ Quyet dinh van do suy_luan.py dua ra (quy tac da khoa); Grad-CAM va bo phieu da 
 """
 from __future__ import annotations
 
+import sys
 import time
 from pathlib import Path
 
@@ -18,9 +19,11 @@ from giao_dien import the_html as H
 VONG_BI = {"Không rõ (chỉ dùng CNN)": None, "Tự nhập thông số": "tu_nhap",
            "6205 (CWRU, đầu dẫn động)": "cwru_6205", "MFPT (NICE)": "mfpt", "6203 (Paderborn)": "pu_6203",
            "6203 (Ottawa)": "ottawa_6203", "6204 (HUST)": "hust_6204", "6205 (HUST)": "hust_6205",
-           "6206 (HUST)": "hust_6206", "6207 (HUST)": "hust_6207", "6208 (HUST)": "hust_6208"}
+           "6206 (HUST)": "hust_6206", "6207 (HUST)": "hust_6207", "6208 (HUST)": "hust_6208",
+           "608 (giàn thử ESP32)": "gian_608"}
 NGUON_LOC = {"Tất cả": None, "CWRU": "cwru", "MFPT": "mfpt", "Paderborn": "pu", "Ottawa": "ottawa",
              "HUST (máy khác)": "hust", "Giàn vật lý 608": "gian_608"}
+KIEU_GIAN = {"goc": "Gốc (v8)", "adabn": "AdaBN", "finetune": "Fine-tune"}
 THIET_BI = {"cpu": "CPU", "cuda": "GPU CUDA", "mps": "GPU Apple"}
 
 
@@ -190,4 +193,79 @@ def chay_tep(goi: SL.GoiDemo, bb: str, f, kenh, fs, rpm, vb: str, n, d, D, goc, 
                                                                          p3=None if tong["p3"] is None else np.mean([k["p3"] for k in kqs], 0),
                                                                          gop=None if tong["gop"] is None else tb))
     ra["bang"] = bang
+    return ra, xem
+
+
+# ---------------------------------------------------------------- gian 608
+class Gian:
+    """Ban thu cua gian (thu muc do web giam sat xuat) + cac ban thich nghi. Ma doc / thich nghi o src/gian_608/."""
+
+    def __init__(self, goi: SL.GoiDemo, thu_muc: str = "", thich_nghi: str = ""):
+        d = str(Path(__file__).resolve().parents[2] / "gian_608")
+        if d not in sys.path:
+            sys.path.insert(0, d)
+        import ban_thu
+        import thich_nghi as tn
+        self.BT, self.TN = ban_thu, tn
+        self.goi_goc, self.thu_muc, self.thich_nghi = goi, thu_muc or "", thich_nghi or tn.MAC_DINH
+        self._giu: tuple = (None, None)
+
+    def danh_sach(self, thu_muc: str | None = None) -> list[tuple[str, str]]:
+        """(ten, duong dan), moi nhat truoc."""
+        t = str(thu_muc or self.thu_muc or "").strip()
+        return [(d.name, str(d)) for d in self.BT.liet_ke(Path(t).expanduser())] if t else []
+
+    def goi(self, kieu: str):
+        """Goi mo hinh cua mot kieu thich nghi; doc lai khi thich_nghi.py vua chay xong. Chi giu 1 kieu trong RAM."""
+        f = Path(self.thich_nghi) / self.TN.META
+        khoa = (kieu, f.stat().st_mtime_ns if f.is_file() else 0)
+        if self._giu[0] != khoa:
+            self._giu = (khoa, self.TN.GoiGian(self.goi_goc, self.thich_nghi, kieu))
+        return self._giu[1]
+
+
+def goi_cua(goi: SL.GoiDemo, gian: Gian | None, xem: dict) -> SL.GoiDemo:
+    """Goi da tao ra ket qua `xem` (de Grad-CAM giai thich dung mo hinh do)."""
+    return gian.goi(xem["kieu"]) if gian is not None and xem.get("kieu") else goi
+
+
+def chay_gian(gian: Gian, bb: str, thu_muc, kieu: str, toi_da, sach: bool, db, nguon: str, dung_cam: bool = True,
+              giam_p3: bool = True) -> tuple[dict, dict]:
+    if not thu_muc:
+        raise LoiDauVao("Chưa chọn bản thu của giàn.", "Nhập thư mục xuất của web giám sát, bấm “Làm mới” rồi chọn một bản thu.")
+    t0 = time.perf_counter()
+    try:
+        b = gian.BT.doc_ban_thu(thu_muc, toi_da=int(toi_da))
+    except (ValueError, OSError) as ex:
+        raise LoiDauVao(f"Không đọc được bản thu: {ex}", "Chọn thư mục do web giám sát xuất, có piezo.wav và thong_tin.json.")
+    if not len(b.ban_ghi):
+        if b.ti_le_loi > gian.BT.MAX_LOI:
+            raise LoiDauVao(f"Bản thu không có đoạn 2 giây nào sạch: {b.ti_le_loi * 100:.1f}% mẫu piezo bị hỏng.",
+                            "Nạp firmware 1.000.000 baud, chạy web giám sát với --baud 1000000, kiểm tra dây piezo rồi thu lại.")
+        raise LoiDauVao(f"Bản thu quá ngắn ({b.giay:.1f} s).", "Cần ít nhất khoảng 2 giây tín hiệu sạch.")
+    g = gian.goi(kieu)
+    if not g.co(bb):
+        raise LoiDauVao(f"Chưa có bản {KIEU_GIAN[kieu]} cho {SL.TEN_MO_HINH[bb]}.",
+                        "AdaBN chỉ có ở ResNet18 và EfficientNet-B0. Chạy src/gian_608/thich_nghi.py trước, hoặc chọn “Gốc (v8)”.")
+    cb = list(b.canh_bao)
+    if g.F_nen is None:
+        cb.append("Chưa có mốc khoẻ của giàn nên P3 dùng mốc gộp từ dữ liệu huấn luyện, dễ sai trên máy mới. Tạo mốc bằng thich_nghi.py nen.")
+    da = [t for k, t in (("nen", "mốc khoẻ"), (kieu, KIEU_GIAN[kieu]))
+          if b.sha in {x["sha"] for x in g.meta.get(k, {}).get("ban_thu", [])}]
+    if da:
+        cb.append(f"Bản thu này đã dùng để tạo {' và '.join(da)}, nên kết quả không phải là kiểm tra độc lập.")
+    cb.append("Giàn 608 là máy mới, chưa có số đo độ chính xác. Mỗi mô hình dùng trung bình 5 vòng.")
+    snr = snr_cua(sach, db)
+    kqs = SL.chan_doan_tai_len(g, b.ban_ghi, b.uid, b.rpm, bb, snr, nguon, SL.orders_vong_bi(gian.BT.VONG_BI_608),
+                               giam_p3=giam_p3, F_nen=g.F_nen)
+    tb = {k: np.mean([q[k] for q in kqs], 0) for k in ("cnn", "p3", "gop", "cuoi")}
+    tong = dict(kqs[0], **tb, phieu_p3=float(np.mean([q["phieu_p3"] for q in kqs])), lop=int(np.argmax(tb["cuoi"])))
+    xem = {"kq": dict(kqs[0], lop=tong["lop"]), "tho": b.ban_ghi[0], "snr": snr, "bb": bb,
+           "ban_ghi": kqs if len(kqs) > 1 else None, "kieu": kieu}
+    ra = _ra(g, bb, tong, xem, dap_an=b.nhan, canh_bao=cb,
+             phu_de=f"{b.ten}: trung bình {len(kqs)} bản ghi sạch, {b.rpm:.0f} vòng/phút, {b.ti_le_loi * 100:.2f}% mẫu hỏng.",
+             giay=time.perf_counter() - t0, snr=snr, nguon=nguon, dung_cam=dung_cam,
+             them_truy_vet=f"- **Thích nghi với giàn:** {KIEU_GIAN[kieu]}")
+    ra["bang"] = [[f"{j + 1}", f"{s:.1f}–{s + 1.96:.1f}", SL.TEN_LOP[k["lop"]], f"{k['cuoi'][k['lop']] * 100:.0f}%"]
+                  for j, (s, k) in enumerate(zip(b.bat_dau_s, kqs))]
     return ra, xem

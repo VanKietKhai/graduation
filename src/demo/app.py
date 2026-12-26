@@ -19,6 +19,7 @@ os.environ.setdefault("GRADIO_ANALYTICS_ENABLED", "False")   # khong gui thong k
 
 import suy_luan as SL                                   # noqa: E402
 from giao_dien.bo_cuc import build, mo                  # noqa: E402
+from giao_dien.xu_ly import Gian                        # noqa: E402
 
 
 def main(argv=None) -> None:
@@ -27,11 +28,13 @@ def main(argv=None) -> None:
     ap.add_argument("--thiet-bi", default="cpu", help="cpu (mac dinh) | auto (cuda -> mps -> cpu)")
     ap.add_argument("--cong", type=int, default=7860)
     ap.add_argument("--khong-mo-trinh-duyet", action="store_true")
+    ap.add_argument("--gian", default="", help="thu muc xuat cua web giam sat gian 608 (chua cac ban thu)")
+    ap.add_argument("--thich-nghi", default="", help="thu muc do src/gian_608/thich_nghi.py ghi (mac dinh src/gian_608/thich_nghi_608)")
     a = ap.parse_args(argv)
     print("Dang kiem tra goi mo hinh (SHA256)...", flush=True)
     goi = SL.GoiDemo(a.goi, thiet_bi=a.thiet_bi)
     print(f"Goi demo OK: {len(goi.mau)} mau, thiet bi {goi.dev}. Mo trinh duyet tai http://127.0.0.1:{a.cong}", flush=True)
-    mo(build(goi), a.cong, not a.khong_mo_trinh_duyet)
+    mo(build(goi, Gian(goi, a.gian, a.thich_nghi)), a.cong, not a.khong_mo_trinh_duyet)
 
 
 if __name__ == "__main__":

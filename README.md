@@ -40,6 +40,7 @@ src/data_split/  Chia 5 fold theo vòng bi (make_folds.py) -> files_folds.csv (�
 src/pipeline/    Kho cửa sổ 1D (build_store.py), CWT dùng chung (cwt_core.py), nhiễu (noise.py, chia_nhieu.py),
                  dataset/sampler (dataset.py), selftest.py; files_folds.csv + audit_files.csv là đầu vào đã khóa
 src/demo/        Demo Gradio: đóng gói mô hình đã khóa, suy luận CNN v8 + P3, giao diện (README riêng)
+src/gian_608/    Giàn thử vòng bi 608: đọc bản thu, mốc khỏe, AdaBN / fine-tune, chấm (README riêng)
 src/model/       Mô hình, train/evaluate, chọn phiên bản (summarize.py), chỉ số bản ghi, nhánh P3,
                  HUST (p3_hust.py + score_hust.py), selftest_model.py - bảng file theo vai trò: src/model/README.md
 configs/         Cấu hình thí nghiệm ban đầu (tuần 1)

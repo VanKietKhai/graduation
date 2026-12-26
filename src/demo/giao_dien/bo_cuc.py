@@ -26,7 +26,8 @@ def _tieu_the(ten: str, phu: str = ""):
     return gr.HTML(f'<div class="tieu-the"><h3>{ten}</h3>' + (f"<p>{phu}</p>" if phu else "") + "</div>")
 
 
-def build(goi: SL.GoiDemo) -> gr.Blocks:
+def build(goi: SL.GoiDemo, gian: X.Gian | None = None) -> gr.Blocks:
+    gian = gian or X.Gian(goi)
     ten_bb = [(SL.TEN_MO_HINH[b], b) for b in SL.BACKBONES if b in goi.groups]
     mac_dinh_bb = ten_bb[0][1]
 
@@ -45,8 +46,7 @@ def build(goi: SL.GoiDemo) -> gr.Blocks:
                     ds0 = X.loc_mau(goi)
                     mau = gr.Dropdown(ds0, value=ds0[0][1] if ds0 else None, label="Bản ghi (≈2 s)",
                                       info="Lấy từ phần kiểm tra: mô hình chưa từng thấy vòng bi này.")
-                    ghi_608 = gr.HTML(H.the_trong_nho("Giàn vật lý 608 chưa có bản ghi đo và thông số vòng bi. "
-                                                      "Khi có tệp đo, dùng tab Tải tệp lên."), visible=False)
+                    ghi_608 = gr.HTML(H.the_trong_nho("Bản thu của giàn 608 nằm ở tab Giàn 608."), visible=False)
                     nut_nn = gr.Button("Mẫu ngẫu nhiên", size="sm", elem_id="nut-ngau-nhien")
                 with gr.Tab("Tải tệp lên", id="tep") as tab_tep:
                     tep = gr.File(label="Tệp tín hiệu rung (.npz .npy .mat .csv .txt .wav, ≤ 50 MB)",
@@ -65,6 +65,16 @@ def build(goi: SL.GoiDemo) -> gr.Blocks:
                     khoe = gr.File(label="Tín hiệu khoẻ của cùng máy (không bắt buộc, ≥ 10 s)", file_count="multiple",
                                    type="filepath", file_types=DUOI_TEP, height=90)
                     toi_da = gr.Slider(1, 10, value=5, step=1, label="Số bản ghi tối đa (mỗi bản ghi 1,96 s)")
+
+                with gr.Tab("Giàn 608", id="gian") as tab_gian:
+                    gian_goc = gr.Textbox(gian.thu_muc, label="Thư mục xuất của web giám sát",
+                                          placeholder="~/Documents/GianThu608/du_lieu_web")
+                    ds_g = gian.danh_sach()
+                    gian_bt = gr.Dropdown(ds_g, value=ds_g[0][1] if ds_g else None, label="Bản thu (mới nhất ở trên)")
+                    nut_moi = gr.Button("Làm mới", size="sm")
+                    gian_kieu = gr.Radio([(t, k) for k, t in X.KIEU_GIAN.items()], value="goc", label="Mô hình thích nghi với giàn",
+                                         info="AdaBN và Fine-tune có sau khi chạy src/gian_608/thich_nghi.py.")
+                    gian_td = gr.Slider(1, 10, value=5, step=1, label="Số bản ghi tối đa (mỗi bản ghi 1,96 s)")
 
             _muc(2, "Mô hình CNN")
             bb = gr.Radio(ten_bb, value=mac_dinh_bb, label="Mô hình", show_label=False)
@@ -146,19 +156,22 @@ def build(goi: SL.GoiDemo) -> gr.Blocks:
                     gr.update(interactive=False), None)
 
         def chay(tab_dang, bb_, rid, f, kenh_, fs_, rpm_, vb_, n_, d_, D_, goc_, khoe_, toi_da_, sach_, db_, nguon_,
-                 cam_, giam_, progress=gr.Progress()):
+                 cam_, giam_, g_bt, g_kieu, g_td, progress=gr.Progress()):
             progress(0.05, desc="Đang tạo ảnh CWT và chạy mô hình")
             try:
                 if tab_dang == "tep":
                     r, x = X.chay_tep(goi, bb_, f, kenh_, fs_, rpm_, vb_, n_, d_, D_, goc_, khoe_, toi_da_, sach_, db_,
                                       nguon_, cam_, giam_)
+                elif tab_dang == "gian":
+                    r, x = X.chay_gian(gian, bb_, g_bt, g_kieu, g_td, sach_, db_, nguon_, cam_, giam_)
                 else:
                     r, x = X.chay_mau(goi, bb_, rid, sach_, db_, nguon_, cam_, giam_)
             except X.LoiDauVao as ex:
                 return _loi(ex)
             return _ket_qua(r, x)
 
-        vao = [tab, bb, mau, tep, kenh, fs, rpm, vb, n_bi, d_bi, D_bi, goc, khoe, toi_da, sach, db, nguon, dung_cam, giam_p3]
+        vao = [tab, bb, mau, tep, kenh, fs, rpm, vb, n_bi, d_bi, D_bi, goc, khoe, toi_da, sach, db, nguon, dung_cam, giam_p3,
+               gian_bt, gian_kieu, gian_td]
         (nut.click(None, None, None, js=CD.JS_BAT_DAU)
             .then(chay, vao, ra, show_progress="hidden", concurrency_limit=1)
             .then(None, None, None, js=CD.JS_KET_THUC))
@@ -166,7 +179,7 @@ def build(goi: SL.GoiDemo) -> gr.Blocks:
         def doi_cua_so(j, x, c):
             if not x:
                 return gr.update(), gr.update(), gr.update(), gr.update(), gr.update()
-            v = X.ve_cua_so(goi, x, int(j) - 1, c)
+            v = X.ve_cua_so(X.goi_cua(goi, gian, x), x, int(j) - 1, c)
             return v["song"], v["cwt"], v["cam"], f'<p class="ghi-chu">{H.e(v["chu_cam"])}</p>', v["dai"]
 
         cua_so.release(doi_cua_so, [cua_so, xem, dung_cam], [song, cwt, cam, chu_cam, dai], show_progress="minimal")
@@ -174,6 +187,16 @@ def build(goi: SL.GoiDemo) -> gr.Blocks:
 
         tab_mau.select(lambda: "mau", None, tab)
         tab_tep.select(lambda: "tep", None, tab)
+        tab_gian.select(lambda: "gian", None, tab)
+
+        def lam_moi(t):
+            ds = gian.danh_sach(t)
+            if not ds:
+                gr.Info("Không thấy bản thu nào (piezo.wav) trong thư mục này.")
+            return gr.update(choices=ds, value=ds[0][1] if ds else None)
+
+        nut_moi.click(lam_moi, gian_goc, gian_bt, show_progress="hidden")
+        gian_goc.submit(lam_moi, gian_goc, gian_bt, show_progress="hidden")
         sach.change(lambda s: (gr.update(interactive=not s), gr.update(interactive=not s)), sach, [db, nguon])
         bb.change(lambda b: (H.bang_tin_cay(b), f'<p class="goi-y">Trên CPU: {H.THOI_GIAN_UOC[b]} mỗi lần chẩn đoán.</p>'),
                   bb, [tin_cay, goi_y_bb])

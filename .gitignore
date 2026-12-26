@@ -34,3 +34,7 @@ noise_v8/*.npy
 *.zip
 *.npz
 ket_qua_*/
+
+# Gian 608: ban thu va mo hinh thich nghi o tren may chay
+src/gian_608/thich_nghi_608/
+du_lieu_web/

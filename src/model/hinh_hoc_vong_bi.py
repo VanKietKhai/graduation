@@ -26,6 +26,7 @@ GEOMETRY = {
     "hust_6206": (9, 9.0, (30 + 62) / 2, 0.0, "HUST 6206, D xap xi (30+62)/2 (mm)"),
     "hust_6207": (9, 11.0, (35 + 72) / 2, 0.0, "HUST 6207, D xap xi (35+72)/2 (mm)"),
     "hust_6208": (9, 12.0, (40 + 80) / 2, 0.0, "HUST 6208, D xap xi (40+80)/2 (mm)"),
+    "gian_608": (7, 3.969, 15.0, 0.0, "Gian thu ESP32 cua nhom, vong bi 608 (mm)"),
 }
 
 ORDER_NAMES = ("bpfo", "bpfi", "bsf", "ftf")
@@ -51,6 +52,8 @@ def geometry_key(dataset: str, group: str) -> str | None:
         g = str(group).split(":", 1)[-1][:4]          # group "hust:6205_B5" -> "6205"
         k = f"hust_{g}"
         return k if k in GEOMETRY else None
+    if ds == "gian_608":
+        return "gian_608"
     return None
 
 

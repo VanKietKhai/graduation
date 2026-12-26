@@ -88,6 +88,8 @@ Trình duyệt sẽ tự mở `http://127.0.0.1:7860`. Một số tuỳ chọn:
 - `--goi <thư mục>`: chỉ đến gói mô hình nằm ở chỗ khác.
 - `--cong 7861`: đổi cổng.
 - `--khong-mo-trinh-duyet`: không tự mở trình duyệt.
+- `--gian <thư mục>`: thư mục xuất của web giám sát giàn 608, hiện ở tab **Giàn 608** ([hướng dẫn](../gian_608/README.md)).
+- `--thich-nghi <thư mục>`: kết quả của `src/gian_608/thich_nghi.py`.
 
 Giao diện mở ở chế độ tối. Nút **Sáng / tối** ở góc phải đổi chế độ; mở `http://127.0.0.1:7860/?__theme=light` để bắt đầu ở chế độ sáng (máy chiếu thường rõ hơn với nền sáng).
 
