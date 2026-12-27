@@ -192,7 +192,7 @@ Ngày 23/12/2026 có thêm bước giảm phiếu P3: khi bộ dò báo nhiễu 
 
 | Mức nhiễu | Gộp 1:1 | Có giảm phiếu |
 |---|---|---|
-| Sạch đến 0 dB | 78,2% | 78,6% |
+| Sạch đến 0 dB | 78,1% | 78,6% |
 | −5 dB | 71,6% | 73,3% |
 | −10 dB | 56,6% | 58,2% |
 

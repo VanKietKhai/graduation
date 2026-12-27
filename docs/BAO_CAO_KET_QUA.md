@@ -47,11 +47,13 @@ File từng lần chạy của v4.1, v4.2, v5, v6, v7: [`ket_qua/lich_su/`](../k
 | v5 | Nhiễu màu tổng hợp khi train/val, sampler không hoàn lại, SpecAugment | .546 / .515 / .546 | .536 | .723 | Nhận (ngưỡng .430) |
 | v6 | v5 + bỏ cân bằng lớp + EMA, chọn checkpoint theo log-loss | .560 / .558 / .557 | .559 | .713 | Nhận (ngưỡng .546) |
 | v7 | v6 + 14 đặc trưng tần số lỗi theo hình học vòng bi | .565 / .570 / .562 | .566 | – | **Không nhận** (cần ≥ .5686): kết quả âm |
-| v6 + P3 | Gộp 1:1 với nhánh P3 ở mức bản ghi | – | – | **.778** | Pilot ĐI TIẾP (cần Δ ≥ +.03, ≥ 10/15 cặp tăng) |
+| v6 + P3 (giao thức 1) | Gộp 1:1 với nhánh P3 ở mức bản ghi | – | – | **.778** | Pilot ĐI TIẾP (cần Δ ≥ +.03, ≥ 10/15 cặp tăng) |
 | A0 (giao thức 2) | v6 chấm lại bằng Noise15 | .562 / .551 / .557 | .557 | .705 | Mốc của v8 |
 | **v8** | v6 + 50% nhiễu thật (kho train) + 50% nhiễu màu v8 | **.603 / .584 / .592** | **.593** | **.720** | **Nhận** (ngưỡng .5666 và sàn .700) |
 
 Ghi chú:
+- Bảng có hai số .778 khác nhau: v6 + P3 chấm theo giao thức 1 (pilot P3, mục 4), còn v8 + P3 chấm theo giao thức 2. v6 + P3 chấm theo giao thức 2 là .780. Chỉ so các số cùng giao thức.
+- Từ v6, seed đổi từ 42 sang 2026 và mỗi cấu hình chỉ train một seed, nên chênh lệch v5 → v6 gồm cả phần dao động do seed. Độ lệch chuẩn giữa 5 vòng của Chỉ số 1 là .10–.13, lớn hơn phần lớn các mức tăng giữa hai phiên bản liền nhau.
 - Ở v6, mức tăng đến từ việc bỏ cân bằng lớp. Quy tắc checkpoint EMA/log-loss mới không giúp (quy tắc cũ cho .5659). Đây là kết quả âm và được báo cáo như vậy.
 - Ở mức bản ghi, v6 không tốt hơn v5 (.713 so với .723). Hai chỉ số không luôn đi cùng chiều.
 - Biến thể v8 được chọn bằng VAL trên ResNet18:
@@ -182,7 +184,7 @@ Nền khỏe chính A = 30 bản ghi normal sạch 6204/6205 (không thuộc tes
 - **Ghi trung thực**: (1) P3 với nền gộp B (.871) và luật vật lý không học (.750) **cao hơn** số chính. Số chính vẫn là A vì đã chốt trước; B và luật chỉ là quan sát sau, không được dùng để chọn. (2) Chỉ 12 vòng bi (3/lớp) nên CI rộng ±.12. (3) D của HUST là giá trị xấp xỉ.
 - Hướng giải thích: tri thức vật lý (tần số lỗi theo hình học vòng bi) chuyển sang máy mới tốt hơn đặc trưng ảnh CWT học từ 4 rig. Đây là lý do cho thiết kế lai CNN + P3.
 
-Chi tiết: `result/p3_hust/p3_hust_ket_qua.md` (trên máy), log `score_hust.py`.
+Chi tiết: [`ket_qua/hust/p3_hust_ket_qua.md`](../ket_qua/hust/p3_hust_ket_qua.md). Lần chấm τ (mục 13) tính lại khoảng tin cậy của .730 bằng một lần bootstrap khác và ra [.605, .852]; chênh ở chữ số thứ ba là do lấy mẫu ngẫu nhiên, số chính vẫn ghi [.601, .852].
 
 ## 10. Hướng B: ensemble 3 CNN v8 + P3 (phân tích phụ, sau HUST)
 

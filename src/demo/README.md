@@ -145,7 +145,7 @@ Khi bộ dò báo nhiễu gần −10 dB, P3 không được tính phiếu và k
 
 | Mức nhiễu | Gộp 1:1 | Có giảm phiếu |
 |---|---|---|
-| Sạch đến 0 dB | 78,2% | 78,6% |
+| Sạch đến 0 dB | 78,1% | 78,6% |
 | −5 dB | 71,6% | 73,3% |
 | −10 dB | 56,6% | 58,2% |
 

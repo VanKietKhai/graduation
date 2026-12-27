@@ -2,9 +2,9 @@
 
 Cập nhật: 23/12/2026. File này trả lời ba câu hỏi cho từng con số: **nó là gì, lấy từ file nào, và vì sao chọn nó**.
 
-Đường dẫn `result/`, `result_tn/` tính từ thư mục `code` trên máy chạy. Một số file kết quả gốc có thể chưa có trên GitHub.
+Đường dẫn `result/`, `result_tn/` tính từ thư mục `code` trên máy chạy. Các số chỉ có trong tài liệu mà chưa có file gốc trên GitHub được liệt kê ở [TONG_KET_DU_AN.md](TONG_KET_DU_AN.md) mục 6.
 
-Bản sao trên GitHub: file `result_tn/` của τ và AdaBN → [`ket_qua/sau_hust/tau_adabn/`](../ket_qua/sau_hust/tau_adabn/); `result/p3_p2_v8/p3_p2_ket_qua.csv` → [`ket_qua/trong_mien/p3_p2_ket_qua.csv`](../ket_qua/trong_mien/p3_p2_ket_qua.csv); `result/p3_hust/p3_hust_ket_qua.md` → [`ket_qua/hust/p3_hust_ket_qua.md`](../ket_qua/hust/p3_hust_ket_qua.md). Các file trong `result_tn/` chưa có trên GitHub.
+Bản sao trên GitHub: file `result_tn/` của τ và AdaBN → [`ket_qua/sau_hust/tau_adabn/`](../ket_qua/sau_hust/tau_adabn/); `result/p3_p2_v8/p3_p2_ket_qua.csv` → [`ket_qua/trong_mien/p3_p2_ket_qua.csv`](../ket_qua/trong_mien/p3_p2_ket_qua.csv); `result/p3_hust/p3_hust_ket_qua.md` → [`ket_qua/hust/p3_hust_ket_qua.md`](../ket_qua/hust/p3_hust_ket_qua.md). Riêng `result_tn/du_doan_hust.pkl` (dự đoán từng bản ghi, 50 MB) chỉ có trên máy chạy.
 
 Tên gọi và ký hiệu riêng (Chỉ số 1, P3, nền A/B, τ, GD0–GD7...): xem [THUAT_NGU.md](THUAT_NGU.md).
 
