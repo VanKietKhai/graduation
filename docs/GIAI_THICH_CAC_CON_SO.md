@@ -6,6 +6,8 @@ Cập nhật: 23/12/2026. File này trả lời ba câu hỏi cho từng con s�
 
 Bản sao trên GitHub: file `result_tn/` của τ và AdaBN → [`ket_qua/sau_hust/tau_adabn/`](../ket_qua/sau_hust/tau_adabn/); `result/p3_p2_v8/p3_p2_ket_qua.csv` → [`ket_qua/trong_mien/p3_p2_ket_qua.csv`](../ket_qua/trong_mien/p3_p2_ket_qua.csv); `result/p3_hust/p3_hust_ket_qua.md` → [`ket_qua/hust/p3_hust_ket_qua.md`](../ket_qua/hust/p3_hust_ket_qua.md). Các file trong `result_tn/` chưa có trên GitHub.
 
+Tên gọi và ký hiệu riêng (Chỉ số 1, P3, nền A/B, τ, GD0–GD7...): xem [THUAT_NGU.md](THUAT_NGU.md).
+
 Cột "Căn cứ" dùng bốn nhãn:
 
 | Nhãn | Nghĩa |

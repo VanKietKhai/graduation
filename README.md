@@ -6,11 +6,17 @@
 
 **Chạy code:** [docs/HUONG_DAN_TONG.md](docs/HUONG_DAN_TONG.md) - hướng dẫn tổng: cài đặt, dữ liệu, train, P3, HUST, demo, lỗi hay gặp.
 
+**Thuật ngữ:** [docs/THUAT_NGU.md](docs/THUAT_NGU.md) - giải thích mọi tên gọi và ký hiệu riêng (Chỉ số 1, P3, nền A/B, giao thức 1/2, τ...).
+
 | Accuracy bản ghi (sạch đến 0 dB, trung bình 3 mô hình) | Trong miền | HUST (máy khác) |
 |---|---|---|
 | CNN v8, không P3 | .720 | .483 |
 | v6 + P3 (đối chứng) | .780 | .776 |
 | **v8 + P3 (hệ cuối)** | **.778** | **.730** [.601, .852] |
+
+- **Accuracy bản ghi:** tỉ lệ đoán đúng trên từng bản ghi 22 cửa sổ (≈ 2 giây), trung bình các mức sạch, 10, 5, 0 dB; trong miền lấy trung bình đều 4 bộ dữ liệu. Trong ngoặc là khoảng tin cậy 95%.
+- **CNN v8:** CNN đọc ảnh CWT kèm 53 đặc trưng vật lý, công thức train phiên bản 8. **P3:** nhánh phổ bao theo tần số lỗi của vòng bi, so với mốc máy khỏe, ghép 1:1 với CNN.
+- **Trong miền:** vòng bi chưa gặp của 4 bộ đã train. **HUST:** máy khác, không dùng khi train.
 
 v8 được chốt bằng dữ liệu trong miền trước khi chấm HUST, nên số chính là .730. Giải thích: [tổng kết mục 4 và 5](docs/TONG_KET_DU_AN.md).
 

@@ -2,6 +2,20 @@
 
 Cập nhật: 23/12/2026. Đây là bản đọc chính, chỉ giữ hệ cuối và hai bản cần để so sánh. Các phiên bản khác, bảng đầy đủ và cách tính nằm ở phụ lục: [BAO_CAO_KET_QUA.md](BAO_CAO_KET_QUA.md).
 
+**Thuật ngữ dùng trong file này** (bảng đầy đủ: [THUAT_NGU.md](THUAT_NGU.md)):
+
+| Thuật ngữ | Nghĩa ngắn |
+|---|---|
+| Cửa sổ / bản ghi | Cửa sổ = 2048 mẫu ở 12 kHz (≈ 0,17 s). Bản ghi = 22 cửa sổ liên tiếp (≈ 1,96 s), kết luận bằng tổng log-xác suất |
+| Accuracy bản ghi | Tỉ lệ bản ghi đoán đúng, trung bình sạch/10/5/0 dB, trung bình đều 4 bộ dữ liệu, 5 vòng |
+| Chỉ số 1 | Macro-F1 (trung bình đều F1 của 4 lớp) theo cửa sổ, trung bình 6 mức nhiễu và 5 vòng; dùng để nhận/loại phiên bản CNN |
+| P3 (nhánh phổ bao) | Nhánh vật lý chạy song song với CNN: đo phổ bao tại tần số lỗi của vòng bi, so với mốc máy khỏe, rồi ghép 1:1 với CNN |
+| Nền A / nền B | Mốc máy khỏe cho P3. A = 30 bản ghi khỏe của chính máy HUST (6204, 6205), là nền chính. B = bản ghi khỏe của các bộ train/val, chỉ tham chiếu |
+| τ | Hiệu chỉnh xác suất CNN theo tỉ lệ lớp lúc train, p × (1 / tỉ lệ lớp)^τ; τ = 0,5 là cải tiến sau HUST |
+| Giao thức 2 | Nhiễu test chỉ lấy từ Noise15, kho nhiễu không có trong train/val (áp dụng từ v8) |
+| KTC 95% | Khoảng tin cậy 95%, bootstrap theo vòng bi |
+| Trong miền / HUST | Trong miền = vòng bi mới của 4 bộ đã train. HUST = máy khác, không dùng khi train |
+
 ## 1. Kết luận chính
 
 - **Hệ cuối là v8 + P3:** CNN đọc ảnh CWT Morlet kèm 53 đặc trưng vật lý, ghép 1:1 với nhánh vật lý P3.

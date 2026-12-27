@@ -1,6 +1,6 @@
 # Phụ lục kết quả AIP491: mọi phiên bản v4.1 → v9 và HUST
 
-**Bản đọc chính, gọn hơn: [TONG_KET_DU_AN.md](TONG_KET_DU_AN.md).** File này giữ toàn bộ phiên bản đã thử để tra cứu.
+**Bản đọc chính, gọn hơn: [TONG_KET_DU_AN.md](TONG_KET_DU_AN.md).** File này giữ toàn bộ phiên bản đã thử để tra cứu. Mọi tên gọi và ký hiệu (Chỉ số 1, giao thức 1/2, nền A/B, cấp 1/2, A0–A3, B1–B4, G0–G2, GD0–GD7, τ...) được giải thích ở [THUAT_NGU.md](THUAT_NGU.md).
 
 Cập nhật: 23/12/2026. Nhánh code: `aip491-code-v9`. v9 đã thử (không nhận, xem mục 8). Hệ v8 + P3 **đã chấm HUST một lần** sau khi chốt (mục 9); ngày 23/12 chấm thêm một lần cho τ = 0,5 và các biến thể (mục 13).
 
