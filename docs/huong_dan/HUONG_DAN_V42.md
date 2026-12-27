@@ -18,7 +18,7 @@ Khi báo kết quả, chỉ cần ghi tên phiên, ví dụ: "xong K1_HYB_R18".
 | **L0_CAPNHAT** | Máy bạn | Chép file mới, chạy 2 selftest | `SELFTEST PASS (36 kiem tra)` và `SELFTEST MODEL PASS (86 kiem tra)` | ~15 phút |
 | **K0_CODE** | Kaggle | Dataset code → New Version với file mới | Dataset có `dac_trung_torch.py` | 5 phút |
 | **K0_THU_HYB** | Kaggle | Chạy thử hybrid 2 epoch trên GPU | 1 thư mục `resnet18_..._hyb1_r0_thu`, không lỗi | ~15 phút |
-| **L1_TRANG** | Máy bạn | `cham_nhieu_trang.bat` (chấm 15 mô hình v4.1 với nhiễu trắng) | `result\chi_so_phu_white.md` | 4–7 giờ (để qua đêm) |
+| **L1_TRANG** | Máy bạn | `cham_nhieu_trang.bat` (nay ở `src/model/luu_tru/`; chấm 15 mô hình v4.1 với nhiễu trắng) | `result\chi_so_phu_white.md` | 4–7 giờ (để qua đêm) |
 | **K1_HYB_R18** | Kaggle tài khoản 1 | Hybrid ResNet18, 5 vòng | `ket_qua_K1_HYB_R18.zip` | ~3 giờ |
 | **K2_HYB_EFF** | Kaggle tài khoản 2 | Hybrid EfficientNet-B0, 5 vòng | `ket_qua_K2_HYB_EFF.zip` | ~3 giờ |
 | **K3_HYB_CNX** | Kaggle (tài khoản nào rảnh trước) | Hybrid ConvNeXt-Tiny, 5 vòng | `ket_qua_K3_HYB_CNX.zip` | ~4–5 giờ |
@@ -38,7 +38,7 @@ Tạm dừng các lượt ConvNeXt cấp 1 và B1–B3 (v4.1) cho đến khi có
 
    | File trong zip | Chép vào |
    |---|---|
-   | `model\*.py`, `model\cham_nhieu_trang.bat`, `model\kaggle_run.ipynb` | `code\` (ghi đè file cùng tên) |
+   | `model\*.py`, `model\luu_tru\cham_nhieu_trang.bat`, `model\kaggle_run.ipynb` | `code\` (ghi đè file cùng tên) |
    | `pipeline\dataset.py` | `pipeline\` (ghi đè) |
 
    Không để file `dataset.py` nào nằm trong `code\` (nếu có thì xóa bản trong `code\`).

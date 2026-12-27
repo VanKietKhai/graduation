@@ -99,7 +99,6 @@ def t_colored() -> None:
     check("ty le loai nhieu 20/20/20/40%", all(abs(fr[k] - p) < 0.015 for k, p in zip(N.COLORED_TYPES, N.COLORED_P)), str({k: round(v, 3) for k, v in fr.items()}))
     rr = [N.colored_noise(C.WIN, rng, "random")[0] for _ in range(50)]
     Pr = np.array([np.abs(np.fft.rfft(x)) ** 2 for x in rr])
-    lo, hi = Pr[:, band].min(1), Pr[:, band].max(1)
     check("pho ngau nhien: moi lan mot hinh dang khac, khong vuot qua ~20 dB x 3 buou", np.std(np.log10(Pr[:, band].mean(1))) > 0.05
           and np.isfinite(Pr).all())
     w = rng.standard_normal(C.WIN) * 0.3 + np.sin(2 * np.pi * 157 * np.arange(C.WIN) / C.FS)

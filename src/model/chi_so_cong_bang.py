@@ -18,7 +18,7 @@ import numpy as np
 import pandas as pd
 
 import engine
-from chi_so_phu import DS, mf1_present, standard, vote_blocks
+from chi_so_phu import mf1_present, standard, vote_blocks
 
 SNR_ORDER = ["clean", "10", "5", "0", "-5", "-10"]
 DEFAULT_GROUPS = [f"{b}_cbam1_pre1_bal1_hyb1_v5" for b in ("resnet18", "efficientnet_b0", "convnext_tiny")]

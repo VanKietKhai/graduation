@@ -48,9 +48,9 @@ src/pipeline/    Kho cửa sổ 1D (build_store.py), CWT dùng chung (cwt_core.p
 src/demo/        Demo Gradio: đóng gói mô hình đã khóa, suy luận CNN v8 + P3, giao diện (README riêng)
 src/model/       Mô hình, train/evaluate, chọn phiên bản (summarize.py), chỉ số bản ghi, nhánh P3,
                  HUST (p3_hust.py + score_hust.py), selftest_model.py - bảng file theo vai trò: src/model/README.md
-configs/         Cấu hình thí nghiệm ban đầu (tuần 1)
 ket_qua/         Kết quả chính của hệ cuối (v8 + P3): số liệu, cấu hình, file khóa
-docs/            Backlog, outline báo cáo, kế hoạch demo, literature matrix, hướng dẫn chạy, kết quả kiểm kê dữ liệu
+docs/            Tổng kết, báo cáo kết quả, thuật ngữ, literature matrix, hướng dẫn chạy, kết quả kiểm kê dữ liệu;
+                 docs/luu_tru/ = tài liệu tuần 1 (backlog, outline, kế hoạch demo cũ, configs/base.yaml), chỉ để tham khảo
 tests/           Kiểm thử pytest: bộ nhanh (test_nhanh.py) + bọc 3 bộ selftest (tests/README.md); CI ở .github/workflows
 ```
 
@@ -76,4 +76,4 @@ source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-Chi tiết nhiệm vụ và tiêu chí hoàn thành Tuần 1: [docs/WEEK_01.md](docs/WEEK_01.md).
+Nhiệm vụ Tuần 1 (lưu trữ): [docs/luu_tru/WEEK_01.md](docs/luu_tru/WEEK_01.md).

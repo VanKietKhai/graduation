@@ -130,7 +130,7 @@ def check_and_report(d, g, out: Path, args, s) -> str:
     # kiem tra ro ri: moi nhom chi 1 fold, moi file chi 1 dong
     assert d.groupby("group")["fold"].nunique().max() == 1
     assert not d["sha256"].duplicated().any(), "co file trung noi dung (sha256)"
-    lines = [f"# Kết quả chia 5 fold theo vòng bi\n",
+    lines = ["# Kết quả chia 5 fold theo vòng bi\n",
              f"Nguồn: `{args.audit_csv}`. MFPT gom theo: **{args.mfpt_group}**. O_7_2: **{'giữ' if args.keep_o72 else 'bỏ'}**. "
              f"Bộ chia fold: {', '.join(TRAIN_SETS)}. Seed {args.seed}, {args.n_trials} lần thử, điểm lệch (tổng CV 4 lớp + phạt dồn nhóm) = {s:.3f}.\n"]
     # 1. so cua so moi lop moi fold
@@ -141,7 +141,7 @@ def check_and_report(d, g, out: Path, args, s) -> str:
     t1 = w.reset_index().rename(columns={"fold": "fold"})
     t1["fold"] = "F" + (t1["fold"] + 1).astype(str)
     lines += ["## 1. Số cửa sổ mỗi lớp trong mỗi fold\n", md(t1),
-              f"\nLệch so với trung bình (min–max mỗi lớp): " +
+              "\nLệch so với trung bình (min–max mỗi lớp): " +
               ", ".join(f"{c} {w[c].min():,}–{w[c].max():,} (TB {tot[c] / K:,.0f})" for c in CLASSES) + "\n"]
     t1p = pct.reset_index(); t1p["fold"] = "F" + (t1p["fold"] + 1).astype(str)
     lines += ["## 2. Tỉ lệ % mỗi lớp trong fold\n", md(t1p), ""]

@@ -12,7 +12,6 @@ Ket qua in ra man hinh va ghi vao ottawa_thong_so.txt (thu muc hien tai).
 from __future__ import annotations
 
 import argparse
-import json
 import re
 import sys
 import zipfile

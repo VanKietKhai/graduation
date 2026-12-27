@@ -9,12 +9,9 @@ torch>=2.3,<3
 torchvision>=0.18,<1
 pillow>=10.3,<12
 
-# Evaluation and visualization
-scikit-learn>=1.5,<2
+# Visualization (data_audit, data_split)
 matplotlib>=3.9,<4
-seaborn>=0.13,<1
 
-# Configuration and quality
-PyYAML>=6.0,<7
+# Quality
 pytest>=8.2,<9
 ruff>=0.5,<1

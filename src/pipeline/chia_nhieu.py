@@ -28,7 +28,7 @@ import pandas as pd
 from scipy.signal import resample_poly
 
 from cwt_core import FS, WIN
-from noise import NOISE15_FS, ROLES, NoiseBank, NoisePool, norm_name, samples_sha
+from noise import NOISE15_FS, NoiseBank, NoisePool, norm_name, samples_sha
 
 TEST_SET = "noise15"
 SEED = 2026

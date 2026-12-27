@@ -517,7 +517,6 @@ def kiem_tra(goi: GoiDemo, snrs=("clean", 0), gioi_han: int | None = None, log=p
         rids = sorted(rng.choice(rids, min(gioi_han, len(rids)), replace=False).tolist())
         T = T[T.rid.isin(rids)]
     rows, t0 = [], time.time()
-    feat_cache: dict = {}
     for n, (key, g) in enumerate(T.groupby(["rid", "snr"], sort=True)):
         rid, s = int(key[0]), key[1]
         row = goi.mau.iloc[rid]
