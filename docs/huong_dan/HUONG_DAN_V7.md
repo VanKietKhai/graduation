@@ -1,6 +1,6 @@
 # Hướng dẫn chạy v7 (13/12/2026)
 
-v7 = v6 giữ nguyên, cộng thêm **14 đặc trưng tần số lỗi** tính từ hình học vòng bi. Bật bằng `--recipe v7` (kế hoạch: https://claude.ai/artifact/CYivvBvzUAwE6etWTqnEvh).
+v7 = v6 giữ nguyên, cộng thêm **14 đặc trưng tần số lỗi** tính từ hình học vòng bi. Bật bằng `--recipe v7`.
 
 Cách tính, cho mỗi cửa sổ (cùng một hàm cho train / val / test / HUST):
 

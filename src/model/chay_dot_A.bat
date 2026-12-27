@@ -16,7 +16,7 @@ for %%R in (0 1 2 3 4) do (
       echo ===== %%B vong %%R !RES!
       python train.py --store %STORE% --out %OUT% --backbone %%B --round %%R !RES!
       if errorlevel 1 (
-        echo [LOI] %%B vong %%R bi loi, dung lai. Gui log cho Claude.
+        echo [LOI] %%B vong %%R bi loi, dung lai. Xem log o tren.
         exit /b 1
       )
     )

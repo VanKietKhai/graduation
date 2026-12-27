@@ -1,6 +1,6 @@
 # Hướng dẫn chấm HUST một lần (17/12/2026)
 
-Kế hoạch: https://claude.ai/artifact/8xcCzYnoBPbVXPnFhjNL75
+Kế hoạch chấm HUST: tài liệu nội bộ của nhóm (chốt 17/12/2026).
 
 Hệ cuối = **v8 (CWT-CNN, mô hình chính) + P3 (nhánh vật lý bổ trợ)**. HUST được chấm **đúng một lần** theo giao thức 2 (nhiễu chỉ lấy từ Noise15). Kết quả HUST chỉ để báo cáo: không có ngưỡng nhận/loại, không dùng để chọn hay đổi bất cứ thứ gì.
 
@@ -60,7 +60,7 @@ python score_hust.py --store %STORE% --runs result --groups resnet18_cbam1_pre1_
 ```
 
 - Ghi `result\HUST_DA_CHAM.lock` ngay khi bắt đầu. Sau đó **không chấm lại được**.
-- Trước khi chạy: cắm sạc, tắt chế độ ngủ, đóng chương trình nặng. Nếu bị dừng giữa chừng thì **không xóa lock**, gửi log cho Claude.
+- Trước khi chạy: cắm sạc, tắt chế độ ngủ, đóng chương trình nặng. Nếu bị dừng giữa chừng thì **không xóa lock**, giữ lại log để kiểm tra.
 - Mỗi nhóm in macro-F1 cửa sổ theo SNR và ghi `result\hust\<nhom>\preds_hust_p2.csv.gz`.
 
 ## H3: kết quả (CPU, vài giây, chạy 1 lần)
@@ -72,7 +72,7 @@ python p3_hust.py --runs result --cham
 - Ghi `result\p3_hust\p3_hust_ket_qua.md` / `.csv`, `p3_hust_ci.csv` và `P3_HUST_DA_CHAM.lock`.
 - Số chính: accuracy bản ghi của v8 + P3 (nền A), TB sạch/10/5/0 dB, từng mô hình và TB 3.
 
-Gửi lại cho Claude: log của L16, H1, H2, H3 (hoặc `p3_hust_ket_qua.md`).
+Lưu lại để đối chiếu: log của L16, H1, H2, H3 (hoặc `p3_hust_ket_qua.md`).
 
 ## Chống rò rỉ (đã có trong code + selftest)
 

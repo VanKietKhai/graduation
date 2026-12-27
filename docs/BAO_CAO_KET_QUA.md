@@ -241,7 +241,7 @@ Mục tiêu là để P3 không còn làm giảm điểm ở −10 dB (.626 xu�
 - Điểm val của B là điểm trên chính tập dùng để chọn w, nên lạc quan và không phải bằng chứng B tốt hơn. Vòng 1 không muốn giảm phiếu P3.
 - Không nới ngưỡng 10% hay đổi mốc quyết định sau khi đã thấy kết quả. Muốn thử lại cần luật mới và dữ liệu mới.
 
-Nguồn: [`ket_qua/lich_su/ab_phieu_p3/`](../ket_qua/lich_su/ab_phieu_p3/). Code: `src/model/gop_theo_nhieu.py`. [Kế hoạch](https://claude.ai/artifact/SGV6HFpcDt5B93xZ2pbL6k).
+Nguồn: [`ket_qua/lich_su/ab_phieu_p3/`](../ket_qua/lich_su/ab_phieu_p3/). Code: `src/model/gop_theo_nhieu.py`.
 
 ## 13. Hiệu chỉnh τ = 0,5 và các biến thể (sau HUST, 23/12/2026)
 
@@ -293,12 +293,3 @@ Code: `src/model/tn_*.py`.
 - Với dải tần ngẫu nhiên, điểm val trong miền nhích từ .697 lên .711 và .714, nhưng CNN báo nhầm máy khỏe HUST nhiều hơn: 66% lên 83% và 97%. Điểm trong miền tăng không có nghĩa là tốt hơn trên máy lạ.
 
 Nguồn: [`ket_qua/lich_su/thu_cnn_sau_hust/`](../ket_qua/lich_su/thu_cnn_sau_hust/). Code chạy chỉ có trên máy chạy.
-
-## Tài liệu gốc (Claude Docs)
-
-- [Báo cáo tổng hợp trước HUST (14/12)](https://claude.ai/artifact/8QuiEq149GphjFTcadm475)
-- [Kết quả train/val/test v4.1 → v6](https://claude.ai/artifact/CLDDFgPK42wB2a7woq2Nkz)
-- [Kế hoạch pilot P3](https://claude.ai/artifact/2v4hXSqz5S7zLg1mTVbCTk)
-- [Audit rò rỉ / overfit + kế hoạch v8](https://claude.ai/artifact/SfQNVWtMXACV8fwSPLNbhZ)
-- [Kế hoạch v9](https://claude.ai/artifact/9pk2ykcXeVPEcHBPXSs3PX)
-- [Kế hoạch chấm HUST](https://claude.ai/artifact/UaoRviu7Sc5iU1MgiajcKT)

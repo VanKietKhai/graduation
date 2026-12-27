@@ -198,7 +198,7 @@ Cấp 1 **không** dùng để chọn mô hình và **không** chấm HUST (summ
 python baseline_dac_trung.py --store ..\pipeline\store_v41
 python baseline_dac_trung.py --store ..\pipeline\store_v41 --protocol known
 ```
-Khoảng 10–30 phút mỗi lệnh. Chỉ chấm không nhiễu. Gửi lại cho Claude 2 file `runs\baseline_bearing.json`, `runs\baseline_known.json`
+Khoảng 10–30 phút mỗi lệnh. Chỉ chấm không nhiễu. Kết quả là 2 file `runs\baseline_bearing.json`, `runs\baseline_known.json`
 (hoặc chép phần bảng TRUNG BINH cuối log).
 
 ### Bước 2.6 – Pha C: chấm HUST ĐÚNG 1 LẦN

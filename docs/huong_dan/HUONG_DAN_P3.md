@@ -45,4 +45,4 @@ python p3_khoa_ci.py --p3 result\p3_pilot --runs result --store "C:\FPT\AIP491\B
 - Lần đầu: ghi `result\p3_pilot\P3_KHOA.json` (SHA256 của 5 file kết quả, 15 file preds v6, 2 file code P3).
 - Các lần sau: chỉ kiểm tra lại. Có file nào bị sửa thì script dừng. File khóa không bao giờ bị ghi đè.
 - Bootstrap: lấy mẫu lại theo vòng bi, trong từng (vòng, bộ dữ liệu), 2000 lần, seed 2026. Ghép cặp: cùng một tập vòng bi dùng cho v6, P3, gộp và cho cả 3 mô hình.
-- Kết quả: `result\p3_pilot\p3_ci.md` (dán nội dung cho Claude).
+- Kết quả: `result\p3_pilot\p3_ci.md`.

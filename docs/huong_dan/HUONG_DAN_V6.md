@@ -1,6 +1,6 @@
 # Hướng dẫn chạy v6 (12/12/2026)
 
-v6 = v5 + 2 thay đổi, bật bằng `--recipe v6` (kế hoạch: https://claude.ai/artifact/9oX4r6zMZxr3WpWGHu5Cbp):
+v6 = v5 + 2 thay đổi, bật bằng `--recipe v6`:
 
 - **A. Tắt cân bằng lớp:** `--recipe v6` tự đặt `--balance off`.
 - **B. Chọn checkpoint mới:**
