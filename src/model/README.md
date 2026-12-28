@@ -6,6 +6,15 @@ dời vào thư mục con sẽ làm hỏng lệnh chạy trong các hướng d�
 
 Hướng dẫn chạy từng bước: [`docs/huong_dan/`](../../docs/huong_dan/). Lịch sử phiên bản: [`docs/LICH_SU_PHIEN_BAN.md`](../../docs/LICH_SU_PHIEN_BAN.md).
 
+## Lệnh train hệ cuối (CNN v8)
+
+```bash
+python train.py --store <store_v41> --out result --backbone resnet18 --round 0 \
+    --hybrid on --recipe v8 --noise-split noise_split.json --seed 2026
+```
+
+`--backbone` là `resnet18`, `efficientnet_b0` hoặc `convnext_tiny`; `--round` từ 0 đến 4 (vòng r: test = fold r, val = fold r+1). Nhánh P3 và chấm HUST xem [`HUONG_DAN_V8.md`](../../docs/huong_dan/HUONG_DAN_V8.md) và [`HUONG_DAN_HUST.md`](../../docs/huong_dan/HUONG_DAN_HUST.md). Thuật ngữ: [`docs/THUAT_NGU.md`](../../docs/THUAT_NGU.md).
+
 ## 1. Lõi mô hình
 
 | File | Việc |
@@ -23,7 +32,7 @@ Hướng dẫn chạy từng bước: [`docs/huong_dan/`](../../docs/huong_dan/)
 | `train.py` | Train 1 mô hình × 1 vòng (`--recipe v5…v9`), tự chấm fold test |
 | `evaluate.py` | Chấm lại fold test từ `best.pt` (giao thức 1 env, giao thức 2 Noise15, bảng phụ valpool) |
 | `kaggle_run.ipynb` | Notebook Kaggle: sửa ô tham số (BACKBONE, ROUNDS, EXTRA) rồi Run All |
-| `chay_dot_A.bat`, `cham_nhieu_trang.bat` | Lệnh chạy hàng loạt trên Windows (giai đoạn đầu) |
+| `luu_tru/chay_dot_A.bat`, `luu_tru/cham_nhieu_trang.bat` | Lưu trữ: lệnh chạy hàng loạt v4.1 trên Windows. Hệ cuối không dùng; muốn chạy lại thì chép ra cạnh `train.py` |
 
 ## 3. Chọn phiên bản và khóa kết quả (quy tắc chốt trước)
 
@@ -82,7 +91,7 @@ Chi tiết: [`docs/huong_dan/HUONG_DAN_HUST.md`](../../docs/huong_dan/HUONG_DAN_
 ## 9. Thí nghiệm cải tiến sau HUST (`tn_*.py`, kết quả ghi vào `result_tn/`)
 
 Chỉ báo cáo, không đổi hệ cuối (HUST .730 vẫn là số chính). Chọn mọi thứ trên HUST 6204/6205; 6206–6208 chỉ chấm một lần ở cuối.
-Các file này giữ nguyên từng byte như bản trên laptop vì SHA của `tn_quy_tac.py` và file chấm đã ghi trong đăng ký trước (`.gitattributes`: `src/model/tn_*.py -text`). Không định dạng lại.
+Hệ cuối (v8 + P3) không cần các file này; chúng chỉ để chạy lại và đối chiếu thí nghiệm sau HUST. Các file này giữ nguyên từng byte như bản trên laptop vì SHA của `tn_quy_tac.py` và file chấm đã ghi trong đăng ký trước (`.gitattributes`: `src/model/tn_*.py -text`). Không định dạng lại.
 
 | File | Việc |
 |---|---|

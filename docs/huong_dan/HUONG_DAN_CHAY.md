@@ -39,7 +39,7 @@ AIP491_v41_code\
      check_zero_power.py      chẩn đoán cửa sổ / đoạn nhiễu công suất 0
      selftest_model.py        64 kiểm tra
      kaggle_run.ipynb         notebook Kaggle
-     chay_dot_A.bat           chạy pha A trên máy (Windows) nếu không dùng Kaggle
+     luu_tru/chay_dot_A.bat   chạy pha A trên máy (Windows) nếu không dùng Kaggle
 ```
 
 > Mỗi file chỉ để **một chỗ**. Không chép file của `model\` vào `pipeline\` (hoặc ngược lại): bản cũ sẽ bị gọi nhầm.
@@ -142,7 +142,7 @@ Vòng nào đã xong thì phiên sau tự bỏ qua. Mỗi vòng khoảng 25–35
 | 2 | `efficientnet_b0` | `[0,1,2,3,4]` | `""` |
 | 3 | `convnext_tiny` | `[0,1,2,3,4]` | `""` |
 
-Chạy trên máy thay vì Kaggle: `chay_dot_A.bat` (cần `..\pipeline\store_v41`; chạy lại bao nhiêu lần cũng được, tự tiếp tục từ `last.pt`).
+Chạy trên máy thay vì Kaggle: `luu_tru/chay_dot_A.bat` (chép ra cạnh `train.py` trước khi chạy) (cần `..\pipeline\store_v41`; chạy lại bao nhiêu lần cũng được, tự tiếp tục từ `last.pt`).
 Lệnh lẻ: `python train.py --store ..\pipeline\store_v41 --backbone resnet18 --round 0`.
 
 **Chạy thử** (`EXTRA="--epochs 2 --samples 4000"`) tự có đuôi `_thu` và **không** được tính vào kết quả.
@@ -198,7 +198,7 @@ Cấp 1 **không** dùng để chọn mô hình và **không** chấm HUST (summ
 python baseline_dac_trung.py --store ..\pipeline\store_v41
 python baseline_dac_trung.py --store ..\pipeline\store_v41 --protocol known
 ```
-Khoảng 10–30 phút mỗi lệnh. Chỉ chấm không nhiễu. Gửi lại cho Claude 2 file `runs\baseline_bearing.json`, `runs\baseline_known.json`
+Khoảng 10–30 phút mỗi lệnh. Chỉ chấm không nhiễu. Kết quả là 2 file `runs\baseline_bearing.json`, `runs\baseline_known.json`
 (hoặc chép phần bảng TRUNG BINH cuối log).
 
 ### Bước 2.6 – Pha C: chấm HUST ĐÚNG 1 LẦN

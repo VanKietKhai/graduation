@@ -54,7 +54,7 @@ def main() -> None:
     tab = pd.crosstab(d["label"], d["dataset"]).reindex(CLASSES).fillna(0).astype(int)
     print(f"\nCong {a.batches} batch ({n} cua so), lop x bo du lieu:")
     print(tab.assign(tong=tab.sum(axis=1), phan_tram=(tab.sum(axis=1) / n * 100).round(1)).to_string())
-    print(f"\nSo vong bi khac nhau duoc rut: " + ", ".join(f"{c} {d.loc[d.label == c, 'group'].nunique()}" for c in CLASSES))
+    print("\nSo vong bi khac nhau duoc rut: " + ", ".join(f"{c} {d.loc[d.label == c, 'group'].nunique()}" for c in CLASSES))
 
     # hinh 1: ty le
     fig, ax = plt.subplots(figsize=(9, 4.8))

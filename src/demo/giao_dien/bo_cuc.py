@@ -45,16 +45,16 @@ def build(goi: SL.GoiDemo, gian: X.Gian | None = None) -> gr.Blocks:
                         loc_lop = gr.Dropdown(["Tất cả", *H.TEN_NGAN], value="Tất cả", label="Lớp", min_width=110)
                     ds0 = X.loc_mau(goi)
                     mau = gr.Dropdown(ds0, value=ds0[0][1] if ds0 else None, label="Bản ghi (≈2 s)",
-                                      info="Lấy từ phần kiểm tra: mô hình chưa từng thấy vòng bi này.")
+                                      info="Lấy từ phần kiểm tra: mô hình chưa từng thấy vòng bi này.", elem_id="o-mau")
                     ghi_608 = gr.HTML(H.the_trong_nho("Bản thu của giàn 608 nằm ở tab Giàn 608."), visible=False)
                     nut_nn = gr.Button("Mẫu ngẫu nhiên", size="sm", elem_id="nut-ngau-nhien")
                 with gr.Tab("Tải tệp lên", id="tep") as tab_tep:
                     tep = gr.File(label="Tệp tín hiệu rung (.npz .npy .mat .csv .txt .wav, ≤ 50 MB)",
-                                  file_types=DUOI_TEP, type="filepath", height=110)
+                                  file_types=DUOI_TEP, type="filepath", height=110, elem_id="o-tep")
                     kenh = gr.Dropdown([], label="Kênh / biến tín hiệu")
                     with gr.Row():
-                        fs = gr.Number(label="Tần số lấy mẫu (Hz)", value=None, minimum=1, min_width=100)
-                        rpm = gr.Number(label="Tốc độ quay (vòng/phút)", value=None, minimum=1, min_width=100)
+                        fs = gr.Number(label="Tần số lấy mẫu (Hz)", value=None, min_width=100, elem_id="o-fs")
+                        rpm = gr.Number(label="Tốc độ quay (vòng/phút)", value=None, min_width=100, elem_id="o-rpm")
                     vb = gr.Dropdown(list(X.VONG_BI), value="Không rõ (chỉ dùng CNN)", label="Loại vòng bi",
                                      info="Cần để tính tần số lỗi và chạy P3.")
                     with gr.Row(visible=False) as hang_tu_nhap:
@@ -95,7 +95,7 @@ def build(goi: SL.GoiDemo, gian: X.Gian | None = None) -> gr.Blocks:
             nut = gr.Button("Chẩn đoán", variant="primary", elem_id="nut-chan-doan")
 
         # ------------------------------------------------------------ vung chinh
-        with gr.Row(elem_id="hang-dau"):
+        with gr.Row(elem_id="hang-dau", elem_classes="kinh"):
             gr.HTML(H.header(goi))
             nut_che_do = gr.Button("Sáng / tối", size="sm", elem_id="nut-che-do", scale=0)
 

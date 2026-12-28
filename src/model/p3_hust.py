@@ -259,7 +259,6 @@ def cham(a) -> dict:
     (out / LOCK3).write_text(json.dumps({"started": time.strftime("%Y-%m-%d %H:%M:%S")}), encoding="utf-8")
     D = pd.read_csv(out / LOGP, dtype={"snr": str})
     D["vong_bi"], D["loai"] = D["group"], D["group"].str.split(":").str[-1].str[:4]
-    y = D.label_id.values
     for c, L in (("p3a", LA), ("p3b", LB)):
         D[c] = D[L].to_numpy(float).argmax(1)
     planned = rg["nhom_chinh"] + rg["nhom_doi_chung"]

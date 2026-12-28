@@ -9,7 +9,8 @@ Nguồn và lý do chọn từng con số nằm ở [GIAI_THICH_CAC_CON_SO.md](G
 - **Trong miền**: CWRU, MFPT, PU, Ottawa, với vòng bi chưa gặp khi train.
 - **HUST**: máy khác, chấm trên vòng bi 6206–6208. Vòng bi 6204/6205 chỉ dùng để lấy mốc khỏe và chọn tham số.
 - Nếu không ghi khác, điểm là accuracy theo bản ghi, trung bình các mức sạch, 10, 5 và 0 dB, trung bình 3 mô hình CNN.
-- Đường dẫn `result/`, `result_tn/` tính từ thư mục `code` trên máy chạy.
+- Đường dẫn `result/`, `result_tn/` tính từ thư mục `code` trên máy chạy; bản sao trên GitHub nằm trong `ket_qua/`.
+- Tên gọi và ký hiệu riêng (nền A/B, τ, G0–G2, GD0–GD7...): [THUAT_NGU.md](THUAT_NGU.md).
 
 ## Tóm tắt
 
@@ -191,7 +192,7 @@ Ngày 23/12/2026 có thêm bước giảm phiếu P3: khi bộ dò báo nhiễu 
 
 | Mức nhiễu | Gộp 1:1 | Có giảm phiếu |
 |---|---|---|
-| Sạch đến 0 dB | 78,2% | 78,6% |
+| Sạch đến 0 dB | 78,1% | 78,6% |
 | −5 dB | 71,6% | 73,3% |
 | −10 dB | 56,6% | 58,2% |
 

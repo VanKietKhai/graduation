@@ -13,7 +13,7 @@ Giao diện web chạy trên máy cá nhân (Gradio, chỉ mở ở `127.0.0.1`)
 | `giao_dien/xu_ly.py` | Xử lý nút bấm: kiểm tra đầu vào, gọi `suy_luan`, gom kết quả. Không phụ thuộc Gradio nên selftest gọi trực tiếp. |
 | `giao_dien/the_html.py` | Thẻ kết luận, KPI, thanh xác suất, dải 22 cửa sổ, thẻ lỗi / trống. |
 | `giao_dien/bieu_do.py` | Biểu đồ Plotly: dạng sóng, ảnh CWT, Grad-CAM, phổ bao. |
-| `giao_dien/chu_de.py`, `style.css` | Chủ đề tối / sáng, skeleton khi đang chạy, hiệu ứng nhấn nút và chuyển động. |
+| `giao_dien/chu_de.py`, `style.css` | Chủ đề tối / sáng và chuyển động. Thanh đầu trang và nút Chẩn đoán dạng kính mờ (Liquid Glass); hiệu ứng lấy từ transitions.dev: skeleton rồi hiện kết quả, số độ tin lật, thanh xác suất chạy, tab trượt, vùng kéo thả tệp, ô nhập sai lắc đỏ, nút quay rồi hiện dấu tick. Tắt hết khi máy bật "giảm chuyển động"; tắt kính khi bật "giảm trong suốt". |
 | `giai_thich.py` | Grad-CAM cho nhánh ảnh CWT (chỉ để giải thích, không dùng trong quyết định). |
 | `selftest_demo.py` | Kiểm thử trên kho giả lập (CPU, khoảng 15 phút). `--giu-goi <thư mục>` giữ lại gói giả lập để mở thử giao diện. |
 | `requirements_demo.txt` | Thư viện cho môi trường riêng của demo. |
@@ -147,7 +147,7 @@ Khi bộ dò báo nhiễu gần −10 dB, P3 không được tính phiếu và k
 
 | Mức nhiễu | Gộp 1:1 | Có giảm phiếu |
 |---|---|---|
-| Sạch đến 0 dB | 78,2% | 78,6% |
+| Sạch đến 0 dB | 78,1% | 78,6% |
 | −5 dB | 71,6% | 73,3% |
 | −10 dB | 56,6% | 58,2% |
 

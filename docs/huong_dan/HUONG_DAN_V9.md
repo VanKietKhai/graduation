@@ -1,6 +1,6 @@
 # Hướng dẫn chạy v9 (17/12/2026)
 
-Kế hoạch: https://claude.ai/artifact/9pk2ykcXeVPEcHBPXSs3PX
+Kế hoạch: tài liệu nội bộ của nhóm, duyệt 17/12/2026.
 v9 = phiên bản cuối trước HUST. Phần A (v9a) chạy được ngay tại máy bạn. Phần B (v9b) sẽ được gửi sau.
 
 ## Phần A. v9a: hiệu chỉnh theo nền máy khỏe (trên 15 mô hình v8 đã khóa)
@@ -61,7 +61,7 @@ python hieu_chinh_khoe.py --runs result --quyet-dinh
 
 Quy tắc chốt trước: nhận v9a nếu biến thể ≠ H0 **và** TB 3 mô hình acc bản ghi đều bộ (sạch..0 dB) ≥ v8 + 0,02 (≈ .7397) **và** Chỉ số 1 ≥ v8 − 0,005 (≈ .5883). Ghi `result\selection_v9a.json` + `summary_v9a.md`.
 
-Gửi lại cho Claude: toàn bộ log của 3 bước (hoặc `bien_the_v9a.json` + `summary_v9a.md`).
+Lưu lại để đối chiếu: toàn bộ log của 3 bước (hoặc `bien_the_v9a.json` + `summary_v9a.md`).
 
 ### Chống rò rỉ (đã có trong code + selftest)
 

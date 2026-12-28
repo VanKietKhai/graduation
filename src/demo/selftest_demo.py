@@ -13,7 +13,6 @@ Dung lai chuoi gia lap cua selftest_model.py roi kiem tra:
 """
 from __future__ import annotations
 
-import hashlib
 import json
 import shutil
 import sys

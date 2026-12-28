@@ -87,9 +87,10 @@ def tong_quan(kq: dict, *, dap_an: int | None, canh_bao: list[str], phu_de: str,
          '<div class="kl">',
          '<div class="kl-nhan">Kết luận cho bản ghi</div>',
          f'<div class="kl-lop">{e(SL.TEN_LOP[k])}</div>',
-         f'<div class="kl-tin"><span class="so">{p * 100:.1f}</span><span class="dv">%</span>'
+         f'<div class="kl-tin"><span class="so t-digit-group" data-so="{p * 100:.1f}">{p * 100:.1f}</span><span class="dv">%</span>'
          f'<span class="kl-tin-chu">độ tin cậy</span></div>',
-         f'<div class="kl-thanh"><i style="--w:{p * 100:.1f}%"></i></div>',
+         f'<div class="t-progress" role="progressbar" aria-label="Độ tin cậy" aria-valuemin="0" aria-valuemax="100" '
+         f'aria-valuenow="{p * 100:.0f}"><i style="--v:{p:.4f}"></i></div>',
          f'<p class="kl-phu">{e(phu_de)}</p>' if phu_de else "",
          '</div><div class="kpi">']
     if dap_an is not None:
@@ -119,7 +120,7 @@ def xac_suat(kq: dict) -> str:
     for i in range(4):
         cot = "".join(
             f'<div class="xs-cot{" chinh" if ten == nhom[-1][0] else ""}"><span class="xs-ten">{ten}</span>'
-            f'<span class="xs-ray"><i style="--w:{float(p[i]) * 100:.1f}%"></i></span>'
+            f'<span class="t-progress" aria-hidden="true"><i style="--v:{float(p[i]):.4f}"></i></span>'
             f'<span class="xs-so">{_pt(float(p[i]))}</span></div>' for ten, p in nhom)
         hang.append(f'<div class="xs-hang lop-{LOP_CSS[i]}{" thang" if i == k else ""}">'
                     f'<div class="xs-lop"><i class="mau"></i>{TEN_NGAN[i]}</div><div class="xs-cac-cot">{cot}</div></div>')

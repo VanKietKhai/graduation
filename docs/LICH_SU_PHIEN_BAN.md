@@ -22,7 +22,7 @@ Chỉ số: **Chỉ số 1** = macro-F1 cửa sổ, TB 6 SNR; **bản ghi** = ac
 | A + B (sau HUST) | Giảm phiếu P3 khi bản ghi bị nhiễu mạnh | `gop_theo_nhieu.py` | `HUONG_DAN_AB.md` | Báo nhầm 22,9% trên val (cho phép 10%) – **dừng, không mở test**; không đổi hệ cuối |
 | Cải tiến sau HUST (τ) | GD0–GD7 trên dev 6204/6205; hiệu chỉnh logit CNN τ = 0,5 theo tỷ lệ lớp lúc train, chấm 6206–6208 một lần | `model/tn_*.py` | `src/model/README.md` mục 9 | HUST .730 → .827 (sau HUST, chỉ báo cáo; .730 vẫn là số chính). Trong miền test sạch..0 dB: R18 .775 / EFF .780 / CNX .789 (gần như không đổi). AdaBN không giúp |
 | Demo τ | Demo dùng CNN đã hiệu chỉnh τ = 0,5 rồi vẫn gộp 1:1 với P3; tỷ lệ lớp lấy từ `demo_models/ty_le_lop.json` (kiểm SHA với `best.pt`) | `demo/suy_luan.py`, `xuat_mo_hinh_demo.py` (`--chi-ty-le-lop`), `giao_dien/the_html.py` | `src/demo/README.md` | `--kiem-tra` chạy với τ = 0 nên vẫn so được với kết quả đã khóa |
-| ConvNeXt FP32 + giảm phiếu P3 (sau HUST) | ConvNeXt suy luận FP32 (`engine.fp16_duoc`); giảm phiếu P3 khi bộ dò báo nhiễu gần −10 dB, có trong demo (tắt được) | `model/engine.py`, `score_hust.py`, `tn_giam_p3.py`, `demo/suy_luan.py`, `giao_dien/*` | `src/demo/README.md` (mục Giảm phiếu P3) | Fold test trong miền có τ: −5 dB .716 → .733, −10 dB .566 → .582, sạch..0 dB .782 → .786; chưa đo trên HUST 6206–6208 |
+| ConvNeXt FP32 + giảm phiếu P3 (sau HUST) | ConvNeXt suy luận FP32 (`engine.fp16_duoc`); giảm phiếu P3 khi bộ dò báo nhiễu gần −10 dB, có trong demo (tắt được) | `model/engine.py`, `score_hust.py`, `tn_giam_p3.py`, `demo/suy_luan.py`, `giao_dien/*` | `src/demo/README.md` (mục Giảm phiếu P3) | Fold test trong miền có τ: −5 dB .716 → .733, −10 dB .566 → .582, sạch..0 dB .781 → .786; chưa đo trên HUST 6206–6208 |
 | Kiểm thử + registry | `tests/` (pytest bộ nhanh + bọc selftest), CI GitHub Actions, `docs/EXPERIMENT_REGISTRY.csv` điền từ báo cáo | `tests/*`, `.github/workflows/tests.yml` | `tests/README.md` | Không đổi kết quả |
 
 Hệ cuối dùng để chấm HUST: **v8 (CNN chính) + P3 (bổ trợ)**.
@@ -69,3 +69,6 @@ Hệ cuối dùng để chấm HUST: **v8 (CNN chính) + P3 (bổ trợ)**.
 | 24/12 | `2123a81` | `ket_qua/lich_su/`: số gốc v4.1, v4.2, v5, v6, v9, thí nghiệm phụ; BAO_CAO mục 14 (hai lần thử CNN sau HUST, không đạt) |
 | 24/12 | `f0ee34c` | `ket_qua/lich_su/chay/`: số gốc ablation v5 (45 lần chạy), v7 (15), chỉ train CWRU (3) |
 | 26/12 | `7f6d1fa` (nhánh `gian-608-v8`) | Giàn thử vòng bi 608: `src/gian_608/` (đọc bản thu, mốc khỏe P3, AdaBN / fine-tune, chấm), tab Giàn 608 trong demo; không train lại v8, chưa có số đo trên bản thu thật |
+| 27/12 | `e0efef2`, `91c3ba4` | Bỏ link riêng tư trong hướng dẫn; thêm `docs/THUAT_NGU.md` (giải thích mọi tên gọi, ký hiệu) và trỏ tới từ README, TONG_KET, BAO_CAO |
+| 27/12 | `1d070e0`, `d375609` | Sửa lệch nhỏ (.781, hai số .778, đường dẫn kết quả, registry); bổ sung giới hạn (CBAM, seed, lỗi bi, vòng 2, KTC chứa .75) |
+| 27/12 | `f755f2f` | Dọn: file .bat cũ vào `src/model/luu_tru/`, tài liệu tuần 1 và `configs/base.yaml` vào `docs/luu_tru/`; bỏ import và biến không dùng (không đổi hành vi); requirements bỏ scikit-learn, seaborn, PyYAML |

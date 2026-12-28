@@ -1,6 +1,6 @@
 # Phụ lục kết quả AIP491: mọi phiên bản v4.1 → v9 và HUST
 
-**Bản đọc chính, gọn hơn: [TONG_KET_DU_AN.md](TONG_KET_DU_AN.md).** File này giữ toàn bộ phiên bản đã thử để tra cứu.
+**Bản đọc chính, gọn hơn: [TONG_KET_DU_AN.md](TONG_KET_DU_AN.md).** File này giữ toàn bộ phiên bản đã thử để tra cứu. Mọi tên gọi và ký hiệu (Chỉ số 1, giao thức 1/2, nền A/B, cấp 1/2, A0–A3, B1–B4, G0–G2, GD0–GD7, τ...) được giải thích ở [THUAT_NGU.md](THUAT_NGU.md).
 
 Cập nhật: 23/12/2026. Nhánh code: `aip491-code-v9`. v9 đã thử (không nhận, xem mục 8). Hệ v8 + P3 **đã chấm HUST một lần** sau khi chốt (mục 9); ngày 23/12 chấm thêm một lần cho τ = 0,5 và các biến thể (mục 13).
 
@@ -47,11 +47,13 @@ File từng lần chạy của v4.1, v4.2, v5, v6, v7: [`ket_qua/lich_su/`](../k
 | v5 | Nhiễu màu tổng hợp khi train/val, sampler không hoàn lại, SpecAugment | .546 / .515 / .546 | .536 | .723 | Nhận (ngưỡng .430) |
 | v6 | v5 + bỏ cân bằng lớp + EMA, chọn checkpoint theo log-loss | .560 / .558 / .557 | .559 | .713 | Nhận (ngưỡng .546) |
 | v7 | v6 + 14 đặc trưng tần số lỗi theo hình học vòng bi | .565 / .570 / .562 | .566 | – | **Không nhận** (cần ≥ .5686): kết quả âm |
-| v6 + P3 | Gộp 1:1 với nhánh P3 ở mức bản ghi | – | – | **.778** | Pilot ĐI TIẾP (cần Δ ≥ +.03, ≥ 10/15 cặp tăng) |
+| v6 + P3 (giao thức 1) | Gộp 1:1 với nhánh P3 ở mức bản ghi | – | – | **.778** | Pilot ĐI TIẾP (cần Δ ≥ +.03, ≥ 10/15 cặp tăng) |
 | A0 (giao thức 2) | v6 chấm lại bằng Noise15 | .562 / .551 / .557 | .557 | .705 | Mốc của v8 |
 | **v8** | v6 + 50% nhiễu thật (kho train) + 50% nhiễu màu v8 | **.603 / .584 / .592** | **.593** | **.720** | **Nhận** (ngưỡng .5666 và sàn .700) |
 
 Ghi chú:
+- Bảng có hai số .778 khác nhau: v6 + P3 chấm theo giao thức 1 (pilot P3, mục 4), còn v8 + P3 chấm theo giao thức 2. v6 + P3 chấm theo giao thức 2 là .780. Chỉ so các số cùng giao thức.
+- Từ v6, seed đổi từ 42 sang 2026 và mỗi cấu hình chỉ train một seed, nên chênh lệch v5 → v6 gồm cả phần dao động do seed. Độ lệch chuẩn giữa 5 vòng của Chỉ số 1 là .10–.13, lớn hơn phần lớn các mức tăng giữa hai phiên bản liền nhau.
 - Ở v6, mức tăng đến từ việc bỏ cân bằng lớp. Quy tắc checkpoint EMA/log-loss mới không giúp (quy tắc cũ cho .5659). Đây là kết quả âm và được báo cáo như vậy.
 - Ở mức bản ghi, v6 không tốt hơn v5 (.713 so với .723). Hai chỉ số không luôn đi cùng chiều.
 - Biến thể v8 được chọn bằng VAL trên ResNet18:
@@ -145,6 +147,10 @@ File gốc của cấp 1, B1 đến B4 và v4.1 nhiễu trắng: [`ket_qua/lich_
 7. **Train P3 dùng PU đã giới hạn số cửa sổ** (pu_cap). Đây là điểm khác kế hoạch, đã được ghi lại.
 8. **Kết quả âm:** quy tắc checkpoint EMA/log-loss (v6) và v7 (+.0073, tăng 11/15 vòng, dưới ngưỡng).
 9. **5/130 file nhiễu có đoạn im lặng.** Các đoạn này bị loại khi rút, nên trọng số lấy mẫu theo file bị lệch nhẹ.
+10. **Chỉ một seed mỗi cấu hình** (42 đến v5, 2026 từ v6). Khoảng tin cậy bootstrap theo vòng bi không gồm dao động do seed.
+11. **Lỗi bi chỉ có ở CWRU (4 vòng bi) và Ottawa (5 vòng bi)**; PU và MFPT không có lỗi bi.
+12. **Vòng 2 không có MFPT trong test** (MFPT chỉ có 4 nhóm, nằm ở fold 0, 1, 3, 4), nên điểm đều bộ của vòng 2 là trung bình 3 bộ. CWRU normal chỉ có ở fold 2, nên train của vòng 1 và 2 không có CWRU normal.
+13. **CBAM không gắn với vòng quay.** Cửa sổ 2048 mẫu phủ khoảng 3,9–5,5 vòng quay với phần lớn dữ liệu, riêng PU 900 v/ph chỉ 2,56 vòng (khoảng 22% cửa sổ). Không có ràng buộc "3 vòng quay" trong code. Ablation B1 (bỏ CBAM, v5): Δ Chỉ số 1 = +.002 / +.013 / −.008 (R18 / EFF / CNX), không đo được tác dụng.
 
 ## 8. v9 (đã thử, không được nhận)
 
@@ -182,7 +188,7 @@ Nền khỏe chính A = 30 bản ghi normal sạch 6204/6205 (không thuộc tes
 - **Ghi trung thực**: (1) P3 với nền gộp B (.871) và luật vật lý không học (.750) **cao hơn** số chính. Số chính vẫn là A vì đã chốt trước; B và luật chỉ là quan sát sau, không được dùng để chọn. (2) Chỉ 12 vòng bi (3/lớp) nên CI rộng ±.12. (3) D của HUST là giá trị xấp xỉ.
 - Hướng giải thích: tri thức vật lý (tần số lỗi theo hình học vòng bi) chuyển sang máy mới tốt hơn đặc trưng ảnh CWT học từ 4 rig. Đây là lý do cho thiết kế lai CNN + P3.
 
-Chi tiết: `result/p3_hust/p3_hust_ket_qua.md` (trên máy), log `score_hust.py`.
+Chi tiết: [`ket_qua/hust/p3_hust_ket_qua.md`](../ket_qua/hust/p3_hust_ket_qua.md). Lần chấm τ (mục 13) tính lại khoảng tin cậy của .730 bằng một lần bootstrap khác và ra [.605, .852]; chênh ở chữ số thứ ba là do lấy mẫu ngẫu nhiên, số chính vẫn ghi [.601, .852].
 
 ## 10. Hướng B: ensemble 3 CNN v8 + P3 (phân tích phụ, sau HUST)
 
@@ -241,7 +247,7 @@ Mục tiêu là để P3 không còn làm giảm điểm ở −10 dB (.626 xu�
 - Điểm val của B là điểm trên chính tập dùng để chọn w, nên lạc quan và không phải bằng chứng B tốt hơn. Vòng 1 không muốn giảm phiếu P3.
 - Không nới ngưỡng 10% hay đổi mốc quyết định sau khi đã thấy kết quả. Muốn thử lại cần luật mới và dữ liệu mới.
 
-Nguồn: [`ket_qua/lich_su/ab_phieu_p3/`](../ket_qua/lich_su/ab_phieu_p3/). Code: `src/model/gop_theo_nhieu.py`. [Kế hoạch](https://claude.ai/artifact/SGV6HFpcDt5B93xZ2pbL6k).
+Nguồn: [`ket_qua/lich_su/ab_phieu_p3/`](../ket_qua/lich_su/ab_phieu_p3/). Code: `src/model/gop_theo_nhieu.py`.
 
 ## 13. Hiệu chỉnh τ = 0,5 và các biến thể (sau HUST, 23/12/2026)
 
@@ -293,12 +299,3 @@ Code: `src/model/tn_*.py`.
 - Với dải tần ngẫu nhiên, điểm val trong miền nhích từ .697 lên .711 và .714, nhưng CNN báo nhầm máy khỏe HUST nhiều hơn: 66% lên 83% và 97%. Điểm trong miền tăng không có nghĩa là tốt hơn trên máy lạ.
 
 Nguồn: [`ket_qua/lich_su/thu_cnn_sau_hust/`](../ket_qua/lich_su/thu_cnn_sau_hust/). Code chạy chỉ có trên máy chạy.
-
-## Tài liệu gốc (Claude Docs)
-
-- [Báo cáo tổng hợp trước HUST (14/12)](https://claude.ai/artifact/8QuiEq149GphjFTcadm475)
-- [Kết quả train/val/test v4.1 → v6](https://claude.ai/artifact/CLDDFgPK42wB2a7woq2Nkz)
-- [Kế hoạch pilot P3](https://claude.ai/artifact/2v4hXSqz5S7zLg1mTVbCTk)
-- [Audit rò rỉ / overfit + kế hoạch v8](https://claude.ai/artifact/SfQNVWtMXACV8fwSPLNbhZ)
-- [Kế hoạch v9](https://claude.ai/artifact/9pk2ykcXeVPEcHBPXSs3PX)
-- [Kế hoạch chấm HUST](https://claude.ai/artifact/UaoRviu7Sc5iU1MgiajcKT)

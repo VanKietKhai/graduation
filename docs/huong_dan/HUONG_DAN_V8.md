@@ -1,6 +1,6 @@
 # Hướng dẫn chạy v8 (15/12/2026)
 
-v8 = v6 giữ nguyên, chỉ đổi **nhiễu khi train và val**. Bật bằng `--recipe v8`. Kế hoạch: https://claude.ai/artifact/SfQNVWtMXACV8fwSPLNbhZ
+v8 = v6 giữ nguyên, chỉ đổi **nhiễu khi train và val**. Bật bằng `--recipe v8`.
 
 ## v8 khác v6 ở đâu
 

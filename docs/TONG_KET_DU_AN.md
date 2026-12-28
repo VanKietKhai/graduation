@@ -2,6 +2,20 @@
 
 Cập nhật: 23/12/2026. Đây là bản đọc chính, chỉ giữ hệ cuối và hai bản cần để so sánh. Các phiên bản khác, bảng đầy đủ và cách tính nằm ở phụ lục: [BAO_CAO_KET_QUA.md](BAO_CAO_KET_QUA.md).
 
+**Thuật ngữ dùng trong file này** (bảng đầy đủ: [THUAT_NGU.md](THUAT_NGU.md)):
+
+| Thuật ngữ | Nghĩa ngắn |
+|---|---|
+| Cửa sổ / bản ghi | Cửa sổ = 2048 mẫu ở 12 kHz (≈ 0,17 s). Bản ghi = 22 cửa sổ liên tiếp (≈ 1,96 s), kết luận bằng tổng log-xác suất |
+| Accuracy bản ghi | Tỉ lệ bản ghi đoán đúng, trung bình sạch/10/5/0 dB, trung bình đều 4 bộ dữ liệu, 5 vòng |
+| Chỉ số 1 | Macro-F1 (trung bình đều F1 của 4 lớp) theo cửa sổ, trung bình 6 mức nhiễu và 5 vòng; dùng để nhận/loại phiên bản CNN |
+| P3 (nhánh phổ bao) | Nhánh vật lý chạy song song với CNN: đo phổ bao tại tần số lỗi của vòng bi, so với mốc máy khỏe, rồi ghép 1:1 với CNN |
+| Nền A / nền B | Mốc máy khỏe cho P3. A = 30 bản ghi khỏe của chính máy HUST (6204, 6205), là nền chính. B = bản ghi khỏe của các bộ train/val, chỉ tham chiếu |
+| τ | Hiệu chỉnh xác suất CNN theo tỉ lệ lớp lúc train, p × (1 / tỉ lệ lớp)^τ; τ = 0,5 là cải tiến sau HUST |
+| Giao thức 2 | Nhiễu test chỉ lấy từ Noise15, kho nhiễu không có trong train/val (áp dụng từ v8) |
+| KTC 95% | Khoảng tin cậy 95%, bootstrap theo vòng bi |
+| Trong miền / HUST | Trong miền = vòng bi mới của 4 bộ đã train. HUST = máy khác, không dùng khi train |
+
 ## 1. Kết luận chính
 
 - **Hệ cuối là v8 + P3:** CNN đọc ảnh CWT Morlet kèm 53 đặc trưng vật lý, ghép 1:1 với nhánh vật lý P3.
@@ -94,6 +108,11 @@ v6 + P3 cao hơn trên HUST nhưng không được đổi thành hệ cuối, v�
 5. **Fold test trong miền đã được dùng lại** qua nhiều phiên bản, nên điểm trong miền có thể hơi lạc quan. Accuracy bản ghi được chọn làm chỉ số chính sau khi đã xem kết quả v5.
 6. **Dữ liệu chưa cân đối:** PU chiếm khoảng 88% số cửa sổ; CWRU chỉ có 1 vòng bi bình thường, ghi ở tần số lấy mẫu khác với file lỗi.
 7. **Kết quả chưa đồng đều:** vòng 2 đạt .700, vòng 3 và 4 khoảng .75, trong khi vòng 0 và 1 trên .83. Mỗi cấu hình chỉ train với một seed.
+8. **Chưa chắc đã vượt 75%:** số trong miền .778 có khoảng tin cậy 95% [.716, .840], khoảng này chứa .75, nên chưa khẳng định được là đã đạt mục tiêu 75%.
+9. **Seed và độ dao động:** đến v5 dùng seed 42, từ v6 dùng seed 2026, mỗi cấu hình chỉ một seed. Chênh lệch giữa các phiên bản liền nhau (thường .01–.04) nhỏ hơn độ lệch giữa 5 vòng (.10–.13), nên nhiều mức tăng chưa tách được khỏi dao động ngẫu nhiên.
+10. **Lỗi bi chỉ có ở CWRU (4 vòng bi) và Ottawa (5 vòng bi).** PU và MFPT không có lỗi bi, nên mô hình học lỗi bi từ ít máy.
+11. **Vòng 2 không có MFPT trong test**, nên điểm "đều bộ" của vòng này là trung bình 3 bộ, không phải 4. CWRU normal (1 vòng bi) nằm ở fold 2, nên ở vòng 1 và vòng 2 tập train không có mẫu CWRU normal nào.
+12. **CBAM không được ràng buộc theo vòng quay.** Cửa sổ 2048 mẫu ở 12 kHz dài 0,17 s, phủ khoảng 3,9–5,5 vòng quay với phần lớn dữ liệu; riêng PU ở 900 v/ph chỉ phủ 2,56 vòng (khoảng 22% số cửa sổ). Khối chú ý không có ràng buộc nào về "3 vòng quay". Bỏ CBAM (ablation B1 trên v5) đổi Chỉ số 1 lần lượt +.002 / +.013 / −.008 cho ResNet18 / EffNet / ConvNeXt, tức không đo được tác dụng. Vì vậy không nên nói CBAM "học được chu kỳ 3 vòng quay".
 
 ## 6b. Cải tiến sau HUST: hiệu chỉnh τ = 0,5 (23/12/2026)
 
@@ -106,7 +125,7 @@ Lớp bi chỉ chiếm khoảng 2,6% dữ liệu train nên CNN hiếm khi đoá
 
 - Mức tăng trên HUST là +.097, khoảng tin cậy 95% từ +.016 đến +.150. Recall lỗi bi tăng từ .340 lên .936.
 - **Đánh đổi:** recall vòng ngoài trên HUST giảm từ .750 xuống .685. Trong miền giảm nhẹ khi nhiễu mạnh: −5 dB từ .728 xuống .716, −10 dB từ .588 xuống .566.
-- **Giảm phiếu P3 khi nhiễu gần −10 dB (23/12/2026):** khi bộ dò báo nhiễu rất nặng, P3 không được tính phiếu. Trên fold test trong miền, hệ có τ tăng từ .716 lên .733 ở −5 dB và từ .566 lên .582 ở −10 dB; sạch đến 0 dB từ .782 lên .786. Bộ dò chỉ nhận ra 34% bản ghi −10 dB. Chưa đo trên HUST 6206–6208, nên .730 và .827 là của hệ gộp 1:1.
+- **Giảm phiếu P3 khi nhiễu gần −10 dB (23/12/2026):** khi bộ dò báo nhiễu rất nặng, P3 không được tính phiếu. Trên fold test trong miền, hệ có τ tăng từ .716 lên .733 ở −5 dB và từ .566 lên .582 ở −10 dB; sạch đến 0 dB từ .781 lên .786. Bộ dò chỉ nhận ra 34% bản ghi −10 dB. Chưa đo trên HUST 6206–6208, nên .730 và .827 là của hệ gộp 1:1.
 - Lần chấm HUST ngày 23/12/2026 dùng code ở commit 545475f, khớp SHA256 trong dang_ky_truoc.json. Sau đó tn_adabn.py và tn_dev_hust.py được đổi để ConvNeXt chạy FP32, nên SHA của hai file này không còn khớp; kết quả đã chấm không đổi.
 - τ không làm CNN riêng nhận ra lỗi bi trên HUST. Nó chỉ giúp CNN bớt cản P3.
 - Phải báo cả .730 và .827: lỗi bỏ sót lỗi bi được phát hiện từ chính 6206–6208, và tập 6204/6205 dùng để chọn τ chỉ có 7 vòng bi (1 vòng bi lỗi bi).
