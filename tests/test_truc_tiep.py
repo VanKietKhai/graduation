@@ -160,7 +160,7 @@ class EspGia:
         os.close(self.m); os.close(self.s)
 
 
-@pytest.mark.skipif(sys.platform == "win32", reason="can pty")
+@pytest.mark.skipif(not sys.platform.startswith("linux"), reason="cong ao cua macOS khong nhan 1.000.000 baud, Windows khong co pty")
 def test_cong_that_qua_tien_trinh_rieng():
     pytest.importorskip("serial")
     esp, kn = EspGia(), TT.KetNoi()

@@ -6,7 +6,7 @@ Thư mục này gom mọi kiểm thử của dự án về một chỗ để ch�
 |---|---|---|---|---|
 | Nhanh | `tests/test_nhanh.py` | 25 | < 1 phút | numpy, pandas, scipy, PyWavelets; torch cho 2 kiểm tra ảnh |
 | Giàn 608 | `tests/test_gian_608.py` | 20 | 2–3 phút | torch, torchvision, matplotlib, pandas; bản thu và trọng số giả lập |
-| Giàn 608 trực tiếp | `tests/test_truc_tiep.py` | 10 | < 1 phút | numpy, scipy, pyserial; ESP32 giả qua cổng ảo (macOS, Linux) |
+| Giàn 608 trực tiếp | `tests/test_truc_tiep.py` | 10 | < 1 phút | numpy, scipy, pyserial; ESP32 giả qua cổng ảo (chỉ Linux, máy khác tự bỏ qua bài này) |
 | Pipeline | `src/pipeline/selftest.py` (bọc trong `test_selftests.py`, nhãn `cham`) | 99 | ~1 phút | torch, matplotlib |
 | Mô hình | `src/model/selftest_model.py` (nhãn `cham`) | ~270 | 30–50 phút | torch, torchvision |
 | Demo | `src/demo/selftest_demo.py` (nhãn `cham`) | ~37 | ~15 phút | môi trường `aip491_demo` (gradio, plotly) |
