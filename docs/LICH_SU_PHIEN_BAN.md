@@ -68,6 +68,8 @@ Hệ cuối dùng để chấm HUST: **v8 (CNN chính) + P3 (bổ trợ)**.
 | 24/12 | `2a34990` | `ket_qua/sau_hust/tau_adabn/`: file gốc của τ = 0,5 trên HUST và AdaBN (chép nguyên byte); tài liệu trỏ tới nguồn |
 | 24/12 | `2123a81` | `ket_qua/lich_su/`: số gốc v4.1, v4.2, v5, v6, v9, thí nghiệm phụ; BAO_CAO mục 14 (hai lần thử CNN sau HUST, không đạt) |
 | 24/12 | `f0ee34c` | `ket_qua/lich_su/chay/`: số gốc ablation v5 (45 lần chạy), v7 (15), chỉ train CWRU (3) |
+| 26/12 | `7f6d1fa` (nhánh `gian-608-v8`) | Giàn thử vòng bi 608: `src/gian_608/` (đọc bản thu, mốc khỏe P3, AdaBN / fine-tune, chấm), tab Giàn 608 trong demo; không train lại v8, chưa có số đo trên bản thu thật |
 | 27/12 | `e0efef2`, `91c3ba4` | Bỏ link riêng tư trong hướng dẫn; thêm `docs/THUAT_NGU.md` (giải thích mọi tên gọi, ký hiệu) và trỏ tới từ README, TONG_KET, BAO_CAO |
 | 27/12 | `1d070e0`, `d375609` | Sửa lệch nhỏ (.781, hai số .778, đường dẫn kết quả, registry); bổ sung giới hạn (CBAM, seed, lỗi bi, vòng 2, KTC chứa .75) |
 | 27/12 | `f755f2f` | Dọn: file .bat cũ vào `src/model/luu_tru/`, tài liệu tuần 1 và `configs/base.yaml` vào `docs/luu_tru/`; bỏ import và biến không dùng (không đổi hành vi); requirements bỏ scikit-learn, seaborn, PyYAML |
+| 29/12 | nhánh `final` | Gộp `aip491-code-v9` và `gian-608-v8`; tab Giàn 608 đọc trực tiếp ESP32 qua USB (sóng piezo, mic, CWT, chẩn đoán, lưu bản thu). Chưa chạy với ESP32 thật |

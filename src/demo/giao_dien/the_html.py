@@ -53,6 +53,18 @@ def header(goi: SL.GoiDemo) -> str:
         '</div></header>')
 
 
+# ---------------------------------------------------------------- man hinh realtime cua gian (JS trong chu_de ve)
+def truc_tiep() -> str:
+    return ('<div id="gian-song" class="gs">'
+            '<div class="gs-dau"><div class="gs-rpm"><b id="gs-rpm">–</b><span>vòng/phút</span></div>'
+            '<div class="gs-tt"><span class="pill" id="gs-tt">Chưa kết nối</span><p id="gs-goi-y" class="ghi-chu"></p></div></div>'
+            '<div class="gs-luoi"><div class="gs-rong"><h4>Piezo, 100 ms gần nhất (V)</h4><canvas id="gs-p" height="170"></canvas></div>'
+            '<div><h4>Âm thanh từ mic, 100 ms gần nhất</h4><canvas id="gs-m" height="150"></canvas>'
+            '<h4>Piezo, 5 giây gần nhất (V)</h4><canvas id="gs-e" height="110"></canvas></div>'
+            '<div class="gs-cwt"><h4>Ảnh CWT đang cập nhật</h4><img id="gs-cwt" alt="Ảnh CWT của tín hiệu piezo gần nhất"></div></div>'
+            '<p id="gs-nk" class="ghi-chu"></p></div>')
+
+
 # ---------------------------------------------------------------- trang thai
 def trong(tieu_de: str = "Chưa có kết quả", noi_dung: str = "") -> str:
     noi_dung = noi_dung or ("Chọn một mẫu có sẵn hoặc tải tệp tín hiệu lên ở thanh bên trái, "

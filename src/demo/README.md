@@ -89,6 +89,8 @@ Trình duyệt sẽ tự mở `http://127.0.0.1:7860`. Một số tuỳ chọn:
 - `--cong 7861`: đổi cổng.
 - `--khong-mo-trinh-duyet`: không tự mở trình duyệt.
 - `--chi-tiet`: hiện thêm hai mục cuối trang, "Hệ này đúng đến đâu" (bảng độ chính xác) và "Nguồn gốc kết quả (truy vết)". Mặc định ẩn để giao diện gọn khi trình bày.
+- `--gian <thư mục>`: thư mục bản thu của giàn 608. Tab **Giàn 608** đọc trực tiếp ESP32 qua USB hoặc mở bản thu trong thư mục này ([hướng dẫn](../gian_608/README.md)).
+- `--thich-nghi <thư mục>`: kết quả của `src/gian_608/thich_nghi.py`.
 
 Giao diện mở ở chế độ tối. Nút **Sáng / tối** ở góc phải đổi chế độ; mở `http://127.0.0.1:7860/?__theme=light` để bắt đầu ở chế độ sáng (máy chiếu thường rõ hơn với nền sáng).
 

@@ -95,6 +95,84 @@ JS_KHOI_DONG = """
     clearTimeout(o._vb); o._vb = setTimeout(() => o.classList.remove('is-error'), 3300);
     o.addEventListener('input', () => o.classList.remove('is-error'), { once: true });
   };
+
+  // ---- man hinh realtime cua gian 608: hoi /gian/song ~10 lan/giay khi the dang hien, ve bang canvas
+  const $ = (id) => document.getElementById(id);
+  const mau = (ten) => getComputedStyle(document.body).getPropertyValue(ten).trim();
+  const khung = (cv) => {
+    const cao = cv._cao || (cv._cao = cv.height), d = window.devicePixelRatio || 1, w = cv.clientWidth;
+    if (cv.width !== Math.round(w * d)) { cv.width = Math.round(w * d); cv.height = Math.round(cao * d); cv.style.height = cao + 'px'; }
+    const c = cv.getContext('2d'); c.setTransform(d, 0, 0, d, 0, 0); c.clearRect(0, 0, w, cao);
+    return [c, w, cao];
+  };
+  // thang doc tu gian theo tin hieu (toi thieu `it`) de thay ro song nho
+  const thang = (lo, hi, it) => { const g = (lo + hi) / 2, n = Math.max(it, (hi - lo) * 1.2) / 2; return [g - n, g + n]; };
+  const truc = (c, w, h, lo, hi, so) => {
+    c.font = '11px sans-serif'; c.fillStyle = mau('--chu-phu'); c.strokeStyle = mau('--vien'); c.lineWidth = 1;
+    [.15, .5, .85].forEach((k) => { const y = h * k; c.beginPath(); c.moveTo(0, y); c.lineTo(w, y); c.stroke();
+      if (so) c.fillText((hi - (hi - lo) * k).toFixed(2), 4, y - 3); });
+  };
+  const veSong = (cv, d, it, m, so) => {
+    const [c, w, h] = khung(cv);
+    if (!d || !d.length) return;
+    const [lo, hi] = thang(Math.min(...d), Math.max(...d), it);
+    truc(c, w, h, lo, hi, so);
+    c.strokeStyle = m; c.lineWidth = 1.2; c.beginPath();
+    d.forEach((v, i) => { const x = i / (d.length - 1) * w, y = h - (v - lo) / (hi - lo) * h; i ? c.lineTo(x, y) : c.moveTo(x, y); });
+    c.stroke();
+  };
+  const veBao = (cv, mn, mx, m) => {
+    const [c, w, h] = khung(cv);
+    if (!mn || !mn.length) return;
+    const [lo, hi] = thang(Math.min(...mn), Math.max(...mx), .1), n = 250, bat = n - mn.length;
+    c.fillStyle = m; c.globalAlpha = .55;
+    mn.forEach((v, i) => { const y = h - (mx[i] - lo) / (hi - lo) * h;
+      c.fillRect((i + bat) / n * w, y, Math.max(1, w / n - .5), Math.max(1, (mx[i] - v) / (hi - lo) * h)); });
+    c.globalAlpha = 1; truc(c, w, h, lo, hi, true);
+    c.fillStyle = mau('--chu'); [.15, .5, .85].forEach((k) => c.fillText((hi - (hi - lo) * k).toFixed(2), 4, h * k - 3));
+  };
+  const TT = { tat: 'Chưa kết nối', dang_noi: 'Đang tìm dữ liệu từ ESP32…', mat: 'Mất kết nối, đang nối lại…' };
+  const hien = (s) => {
+    const chay = s.tt === 'chay', r = s.rpm || 0, dung = r >= s.lo && r <= s.hi, tt = $('gs-tt');
+    $('gs-rpm').textContent = chay ? r : '–';
+    $('gs-rpm').parentElement.className = 'gs-rpm' + (!chay || !r ? '' : dung ? ' dung' : ' lech');
+    tt.textContent = chay ? (s.gia_lap ? 'Giả lập, không phải giàn thật' : `Đang nhận từ ESP32 · ${s.baud.toLocaleString('vi')} baud`) : TT[s.tt];
+    tt.className = 'pill' + (chay && !s.gia_lap ? ' tot' : s.tt === 'mat' ? ' hong' : '');
+    let g = '';
+    if (chay) {
+      g = !r ? 'Trục đang dừng.' : dung ? 'Đúng tốc độ.' : r < s.lo ? `Vặn tăng khoảng ${Math.round((s.lo + s.hi) / 2 - r)} vòng/phút.`
+        : `Vặn giảm khoảng ${Math.round(r - (s.lo + s.hi) / 2)} vòng/phút.`;
+      g += ` Mẫu hỏng ${s.hong.toLocaleString('vi')}% · mất ${s.mat} gói.`;
+      if (s.hong > .1) g += ' Kiểm tra dây piezo và cáp USB.';
+      if (s.ghi_s !== null) g += ` Đang ghi ${s.ghi_s.toFixed(0)} giây.`;
+    }
+    $('gs-goi-y').textContent = g;
+    $('gs-nk').textContent = (s.nk || []).join('  ·  ');
+    veSong($('gs-p'), s.p, .1, mau('--nhan'), true);
+    veSong($('gs-m'), s.m, .02, mau('--l-ball'), false);
+    veBao($('gs-e'), s.mn, s.mx, mau('--nhan'));
+    if (!chay) $('gs-cwt').removeAttribute('src');
+  };
+  let lanCwt = 0, banCwt = false;
+  const vong = async () => {
+    const o = $('gian-song');
+    if (!o || !o.offsetParent || document.hidden) { setTimeout(vong, 400); return; }
+    try {
+      const s = await (await fetch('gian/song', { cache: 'no-store' })).json();
+      if ($('gs-rpm')) hien(s);
+      if (s.tt === 'chay' && !banCwt && Date.now() - lanCwt > 400) {
+        banCwt = true; lanCwt = Date.now();
+        fetch('gian/cwt.png', { cache: 'no-store' }).then((r) => r.ok ? r.blob() : null).then((b) => {
+          const im = $('gs-cwt');
+          if (b && b.size && im) { const cu = im.src; im.src = URL.createObjectURL(b); if (cu.startsWith('blob:')) URL.revokeObjectURL(cu); }
+        }).catch(() => {}).finally(() => { banCwt = false; });
+      }
+    } catch (e) {
+      if ($('gs-tt')) { $('gs-tt').textContent = 'Demo đã tắt'; $('gs-tt').className = 'pill hong'; }
+    }
+    setTimeout(vong, 90);
+  };
+  vong();
 }
 """
 JS_DOI_CHE_DO = "() => { document.body.classList.toggle('dark'); }"

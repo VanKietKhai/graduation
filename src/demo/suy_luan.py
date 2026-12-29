@@ -449,13 +449,16 @@ def chan_doan_mau(goi: GoiDemo, rid: int, bb: str, snr, nguon: str = "noise15", 
 
 
 def chan_doan_tai_len(goi: GoiDemo, ban_ghi: np.ndarray, uid: np.ndarray, rpm: float, bb: str, snr, nguon: str,
-                      orders=None, ban_ghi_khoe: np.ndarray | None = None, giam_p3: bool = True) -> list[dict]:
+                      orders=None, ban_ghi_khoe: np.ndarray | None = None, giam_p3: bool = True,
+                      F_nen: np.ndarray | None = None) -> list[dict]:
     """File tai len -> ket qua tung ban ghi (TB 5 vong). orders None thi chi dung CNN.
     ban_ghi_khoe [k,22,2048]: ban ghi khoe cung may de lap nen P3; < 5 ban ghi thi dung nen gop.
+    F_nen [k,57]: dac trung P3 da tinh san cua ban ghi khoe (gian 608), dung thay ban_ghi_khoe.
     Chi giam phieu P3 khi co nen khoe cua may do."""
     vong = list(goi.rounds)
-    F_nen = None
-    if orders is not None and ban_ghi_khoe is not None and len(ban_ghi_khoe) >= MIN_NEN:
+    if orders is None or (F_nen is not None and len(F_nen) < MIN_NEN):
+        F_nen = None
+    if F_nen is None and orders is not None and ban_ghi_khoe is not None and len(ban_ghi_khoe) >= MIN_NEN:
         F_nen = dac_trung_p3([np.asarray(b, np.float64) for b in ban_ghi_khoe], rpm, orders)
     out = []
     for j in range(len(ban_ghi)):
