@@ -78,16 +78,14 @@ def ve_cua_so(goi: SL.GoiDemo, xem: dict, j: int, dung_cam: bool = True) -> dict
         cam = grad_cam(goi, xem["bb"], kq["vong"], kq["cua_so"][j], kq["rpm"], int(kq["lop"]))
         hinh_cam = BD.anh_grad_cam(img, cam)
         if cam.max() <= 0:
-            chu_cam = (f"Cửa sổ {j + 1}: không vùng nào của ảnh CWT làm tăng điểm lớp {H.TEN_NGAN[int(kq['lop'])]} "
-                       "(Grad-CAM bằng 0). Kết luận ở cửa sổ này dựa chủ yếu vào 53 đặc trưng vật lý hoặc P3.")
+            chu_cam = f"Cửa sổ {j + 1}, lớp {H.TEN_NGAN[int(kq['lop'])]}: Grad-CAM bằng 0."
         else:
             v = vung_tap_trung(cam)
-            chu_cam = (f"Cửa sổ {j + 1}, lớp {H.TEN_NGAN[int(kq['lop'])]}: mô hình tập trung nhiều nhất ở dải khoảng "
-                       f"{v['tan_thap']:.0f}–{v['tan_cao']:.0f} Hz, quanh {v['thoi_gian_dinh_ms']:.0f} ms trong cửa sổ. "
-                       "Grad-CAM chỉ giải thích nhánh ảnh CWT, không giải thích 53 đặc trưng vật lý hay P3.")
+            chu_cam = (f"Cửa sổ {j + 1}, lớp {H.TEN_NGAN[int(kq['lop'])]}: dải khoảng "
+                       f"{v['tan_thap']:.0f}–{v['tan_cao']:.0f} Hz, quanh {v['thoi_gian_dinh_ms']:.0f} ms.")
     else:
         hinh_cam = BD.trong("Grad-CAM đang tắt (bật ở thanh bên)", 330)
-        chu_cam = "Bật Grad-CAM ở thanh bên để xem vùng ảnh mô hình dựa vào."
+        chu_cam = "Bật Grad-CAM ở thanh bên để xem."
     nhieu = None if xem["snr"] == "clean" else kq["cua_so"]
     return {"song": BD.dang_song(xem["tho"], nhieu, j), "cwt": BD.anh_cwt(img), "cam": hinh_cam,
             "chu_cam": chu_cam, "dai": H.dai_cua_so(kq, j, xem.get("ban_ghi"))}
@@ -116,12 +114,9 @@ def chay_mau(goi: SL.GoiDemo, bb: str, rid, sach: bool, db, nguon: str, dung_cam
     row = goi.mau.iloc[rid]
     hust = row["nguon"] == "hust"
     cb = []
-    if hust:
-        cb.append("HUST là máy khác hoàn toàn, mô hình chưa từng thấy. Mỗi mô hình dùng trung bình 5 vòng, mốc khoẻ 6204/6205.")
     if nguon == "trang" and snr != "clean":
-        cb.append("Nhiễu trắng không phải điều kiện chấm chính thức (Noise15), nên không có kết quả khoá để so.")
-    phu = ("Mẫu từ máy khác (HUST), không dùng để huấn luyện." if hust else
-           f"Vòng bi này nằm trong phần kiểm tra của vòng {int(row['vong']) + 1}: mô hình vòng đó chưa từng thấy nó.")
+        cb.append("Nhiễu trắng không phải điều kiện đánh giá chính thức.")
+    phu = "Mẫu từ máy khác (HUST), không dùng để huấn luyện." if hust else "Vòng bi không có trong phần huấn luyện."
     xem = {"kq": kq, "tho": goi.cua_so(rid)[0], "snr": snr, "bb": bb, "ban_ghi": None}
     giay = time.perf_counter() - t0
     return _ra(goi, bb, kq, xem, dap_an=int(row["label_id"]), canh_bao=cb, phu_de=phu, giay=giay, snr=snr,
@@ -156,9 +151,7 @@ def chay_tep(goi: SL.GoiDemo, bb: str, f, kenh, fs, rpm, vb: str, n, d, D, goc, 
     orders = SL.orders_vong_bi(n=n, d=d, D=D, goc=goc) if key == "tu_nhap" else SL.orders_vong_bi(key)
     cb = []
     if key == "tu_nhap" and orders is None:
-        cb.append("Thông số vòng bi chưa hợp lệ (cần số bi ≥ 3 và đường kính vòng chia lớn hơn đường kính bi), nên chỉ chạy CNN.")
-    elif orders is None:
-        cb.append("Không có thông số vòng bi nên chỉ chạy CNN, không có phần P3 và vạch tần số lỗi.")
+        cb.append("Thông số vòng bi chưa hợp lệ (cần số bi ≥ 3, đường kính vòng chia lớn hơn đường kính bi): chỉ chạy CNN.")
     bk = None
     if orders is not None and khoe:
         parts = []
@@ -172,13 +165,13 @@ def chay_tep(goi: SL.GoiDemo, bb: str, f, kenh, fs, rpm, vb: str, n, d, D, goc, 
         if bk is not None and len(bk) < SL.MIN_NEN:
             cb.append(f"Dữ liệu khoẻ chỉ đủ {len(bk)} bản ghi (cần ít nhất {SL.MIN_NEN}, khoảng 10 giây), nên P3 dùng mốc gộp.")
     if orders is not None and (bk is None or len(bk) < SL.MIN_NEN):
-        cb.append("P3 đang dùng mốc khoẻ gộp từ dữ liệu huấn luyện. Tải thêm tín hiệu khoẻ của chính máy này sẽ đáng tin hơn.")
-    cb.append("Tệp tải lên là dữ liệu ngoài miền và không có nhãn: kết quả chỉ để minh hoạ. Mỗi mô hình dùng trung bình 5 vòng.")
+        cb.append("P3 dùng mốc khoẻ chung, chưa có tín hiệu khoẻ của máy này.")
+    cb.append("Tệp ngoài miền dữ liệu huấn luyện: kết quả chỉ để minh hoạ.")
     snr = snr_cua(sach, db)
     kqs = SL.chan_doan_tai_len(goi, bg, uid, float(rpm), bb, snr, nguon, orders, bk, giam_p3=giam_p3)
     tb = np.mean([k["cuoi"] for k in kqs], 0)
     tong = dict(kqs[0], phieu_p3=float(np.mean([k["phieu_p3"] for k in kqs])), cuoi=tb, lop=int(np.argmax(tb)))
-    phu = (f"Trung bình {len(kqs)} bản ghi của tệp {Path(f).name}. Hình giải thích bên dưới là bản ghi đầu tiên."
+    phu = (f"Trung bình {len(kqs)} bản ghi của tệp {Path(f).name}. Các hình bên dưới là bản ghi đầu tiên."
            if len(kqs) > 1 else f"Một bản ghi khoảng 1,96 s của tệp {Path(f).name}.")
     xem = {"kq": dict(kqs[0], lop=tong["lop"]), "tho": bg[0], "snr": snr, "bb": bb, "ban_ghi": kqs}
     bang = [[f"{j + 1}", f"{j * 1.96:.1f}–{(j + 1) * 1.96:.1f}", SL.TEN_LOP[k["lop"]], f"{k['cuoi'][k['lop']] * 100:.0f}%"]

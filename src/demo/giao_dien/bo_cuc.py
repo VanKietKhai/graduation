@@ -26,7 +26,8 @@ def _tieu_the(ten: str, phu: str = ""):
     return gr.HTML(f'<div class="tieu-the"><h3>{ten}</h3>' + (f"<p>{phu}</p>" if phu else "") + "</div>")
 
 
-def build(goi: SL.GoiDemo) -> gr.Blocks:
+def build(goi: SL.GoiDemo, chi_tiet: bool = False) -> gr.Blocks:
+    """chi_tiet=True (app.py --chi-tiet): hien them bang do chinh xac va phan truy vet o cuoi trang."""
     ten_bb = [(SL.TEN_MO_HINH[b], b) for b in SL.BACKBONES if b in goi.groups]
     mac_dinh_bb = ten_bb[0][1]
 
@@ -43,10 +44,8 @@ def build(goi: SL.GoiDemo) -> gr.Blocks:
                         loc_nguon = gr.Dropdown(list(X.NGUON_LOC), value="Tất cả", label="Bộ dữ liệu", min_width=120)
                         loc_lop = gr.Dropdown(["Tất cả", *H.TEN_NGAN], value="Tất cả", label="Lớp", min_width=110)
                     ds0 = X.loc_mau(goi)
-                    mau = gr.Dropdown(ds0, value=ds0[0][1] if ds0 else None, label="Bản ghi (≈2 s)",
-                                      info="Lấy từ phần kiểm tra: mô hình chưa từng thấy vòng bi này.", elem_id="o-mau")
-                    ghi_608 = gr.HTML(H.the_trong_nho("Giàn vật lý 608 chưa có bản ghi đo và thông số vòng bi. "
-                                                      "Khi có tệp đo, dùng tab Tải tệp lên."), visible=False)
+                    mau = gr.Dropdown(ds0, value=ds0[0][1] if ds0 else None, label="Bản ghi (≈2 s)", elem_id="o-mau")
+                    ghi_608 = gr.HTML(H.the_trong_nho("Giàn vật lý 608 chưa có bản ghi đo."), visible=False)
                     nut_nn = gr.Button("Mẫu ngẫu nhiên", size="sm", elem_id="nut-ngau-nhien")
                 with gr.Tab("Tải tệp lên", id="tep") as tab_tep:
                     tep = gr.File(label="Tệp tín hiệu rung (.npz .npy .mat .csv .txt .wav, ≤ 50 MB)",
@@ -55,8 +54,7 @@ def build(goi: SL.GoiDemo) -> gr.Blocks:
                     with gr.Row():
                         fs = gr.Number(label="Tần số lấy mẫu (Hz)", value=None, min_width=100, elem_id="o-fs")
                         rpm = gr.Number(label="Tốc độ quay (vòng/phút)", value=None, min_width=100, elem_id="o-rpm")
-                    vb = gr.Dropdown(list(X.VONG_BI), value="Không rõ (chỉ dùng CNN)", label="Loại vòng bi",
-                                     info="Cần để tính tần số lỗi và chạy P3.")
+                    vb = gr.Dropdown(list(X.VONG_BI), value="Không rõ (chỉ dùng CNN)", label="Loại vòng bi")
                     with gr.Row(visible=False) as hang_tu_nhap:
                         n_bi = gr.Number(label="Số bi", value=None, precision=0, min_width=70)
                         d_bi = gr.Number(label="Đ.kính bi", value=None, min_width=70)
@@ -68,19 +66,18 @@ def build(goi: SL.GoiDemo) -> gr.Blocks:
 
             _muc(2, "Mô hình CNN")
             bb = gr.Radio(ten_bb, value=mac_dinh_bb, label="Mô hình", show_label=False)
-            goi_y_bb = gr.HTML(f'<p class="goi-y">Trên CPU: {H.THOI_GIAN_UOC[mac_dinh_bb]} mỗi lần chẩn đoán.</p>')
 
             _muc(3, "Nhiễu môi trường")
-            sach = gr.Checkbox(value=True, label="Tín hiệu sạch (không thêm nhiễu)")
-            db = gr.Slider(-10, 10, value=0, step=5, label="SNR (dB): càng thấp càng nhiễu", interactive=False)
-            nguon = gr.Radio([("Noise15 (như lúc chấm)", "noise15"), ("Nhiễu trắng", "trang")], value="noise15",
+            sach = gr.Checkbox(value=True, label="Tín hiệu sạch")
+            db = gr.Slider(-10, 10, value=0, step=5, label="SNR (dB)", interactive=False)
+            nguon = gr.Radio([("Noise15", "noise15"), ("Nhiễu trắng", "trang")], value="noise15",
                              label="Nguồn nhiễu", interactive=False)
 
             giam_p3 = gr.Checkbox(value=goi.bo_do is not None, interactive=goi.bo_do is not None,
-                                  label="Giảm phiếu P3 khi nhiễu rất nặng (gần −10 dB)")
+                                  label="Giảm phiếu P3 khi nhiễu rất nặng")
 
-            _muc(4, "Giải thích")
-            dung_cam = gr.Checkbox(value=True, label="Tính Grad-CAM (thêm khoảng 1–5 giây)")
+            _muc(4, "Grad-CAM")
+            dung_cam = gr.Checkbox(value=True, label="Hiện Grad-CAM")
 
             nut = gr.Button("Chẩn đoán", variant="primary", elem_id="nut-chan-doan")
 
@@ -94,35 +91,34 @@ def build(goi: SL.GoiDemo) -> gr.Blocks:
 
         with gr.Row(equal_height=False):
             with gr.Column(scale=5, min_width=320, elem_classes=["the", "the-kq"]):
-                _tieu_the("Xác suất 4 lớp", "CNN, nhánh vật lý P3 và kết quả gộp")
+                _tieu_the("Xác suất 4 lớp")
                 xac_suat = gr.HTML(H.the_trong_nho("Chưa có kết quả."))
             with gr.Column(scale=7, min_width=320, elem_classes=["the", "the-kq"]):
-                _tieu_the("Kết quả theo cửa sổ trượt", "22 cửa sổ của một bản ghi, và các bản ghi của tệp dài")
+                _tieu_the("Kết quả theo cửa sổ trượt")
                 dai = gr.HTML(H.the_trong_nho("Chưa có kết quả."))
                 bang = gr.Dataframe(headers=["Bản ghi", "Thời gian (s)", "Kết luận", "Độ tin"], visible=False,
                                     interactive=False, label="Từng bản ghi của tệp")
 
         with gr.Column(elem_classes=["the", "the-kq"]):
-            _tieu_the("Tín hiệu rung theo thời gian (time-domain waveform)",
-                      "Cả bản ghi ≈1,96 s; vùng tô sáng là cửa sổ đang xem")
+            _tieu_the("Tín hiệu rung theo thời gian")
             song = gr.Plot(BD.trong(cao=260), show_label=False)
-            cua_so = gr.Slider(1, SL.REC, value=1, step=1, label="Cửa sổ đang xem (đổi để xem ảnh CWT và Grad-CAM khác)",
+            cua_so = gr.Slider(1, SL.REC, value=1, step=1, label="Cửa sổ đang xem",
                                interactive=False)
 
         with gr.Row(equal_height=False):
             with gr.Column(min_width=300, elem_classes=["the", "the-kq"]):
-                _tieu_the("Ảnh CWT (scalogram)", "Đúng ảnh CNN nhìn thấy: Morlet, 128 thang, 50–5400 Hz")
+                _tieu_the("Ảnh CWT (scalogram)", "Morlet, 128 thang, 50–5400 Hz")
                 cwt = gr.Plot(BD.trong(cao=330), show_label=False)
             with gr.Column(min_width=300, elem_classes=["the", "the-kq"]):
-                _tieu_the("Grad-CAM chồng lên scalogram", "Vùng ảnh mô hình dựa vào nhiều nhất cho lớp kết luận")
+                _tieu_the("Grad-CAM", "Nhánh ảnh CWT")
                 cam = gr.Plot(BD.trong(cao=330), show_label=False)
-                chu_cam = gr.HTML('<p class="ghi-chu">Grad-CAM chỉ giải thích nhánh ảnh CWT.</p>')
+                chu_cam = gr.HTML("")
 
         with gr.Column(elem_classes=["the", "the-kq"]):
-            _tieu_the("Phổ bao (envelope spectrum)", "Đỉnh trùng vạch tần số lỗi nào thì đó là dấu hiệu của lỗi ấy. Nét liền là bậc 1, nét chấm là hài 2 và 3.")
+            _tieu_the("Phổ bao (envelope spectrum)", "Nét liền: tần số lỗi · nét chấm: hài 2 và 3")
             pho = gr.Plot(BD.trong(cao=300), show_label=False)
 
-        with gr.Row():
+        with gr.Row(visible=chi_tiet):
             with gr.Accordion("Hệ này đúng đến đâu", open=False):
                 tin_cay = gr.Markdown(H.bang_tin_cay(mac_dinh_bb))
             with gr.Accordion("Nguồn gốc kết quả (truy vết)", open=False):
@@ -175,8 +171,7 @@ def build(goi: SL.GoiDemo) -> gr.Blocks:
         tab_mau.select(lambda: "mau", None, tab)
         tab_tep.select(lambda: "tep", None, tab)
         sach.change(lambda s: (gr.update(interactive=not s), gr.update(interactive=not s)), sach, [db, nguon])
-        bb.change(lambda b: (H.bang_tin_cay(b), f'<p class="goi-y">Trên CPU: {H.THOI_GIAN_UOC[b]} mỗi lần chẩn đoán.</p>'),
-                  bb, [tin_cay, goi_y_bb])
+        bb.change(H.bang_tin_cay, bb, tin_cay)
         vb.change(lambda v: gr.update(visible=X.VONG_BI.get(v) == "tu_nhap"), vb, hang_tu_nhap)
 
         def loc(ng, lp):

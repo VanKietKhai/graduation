@@ -99,7 +99,6 @@ body.dang-chay .dang-chay-pill { display: inline-flex !important; }
 .sidebar .muc-tieu { font-size: .8rem; font-weight: 500; color: var(--chu-phu); margin: 24px 0 8px; }
 .sidebar .muc-tieu:first-child { margin-top: 4px; }
 .sidebar .muc-tieu b { color: var(--nhan); font-weight: 500; margin-right: 6px; }
-.goi-y { font-size: .8rem; color: var(--chu-phu); margin: 4px 0 0; }
 .o-trong { padding: 12px; border: 1px dashed var(--vien); border-radius: var(--bo-nho); color: var(--chu-phu); font-size: .85rem; }
 
 /* tabs sliding (transitions-dev 16): vien thuoc truot giua 2 tab, JS dat vi tri trong chu_de.JS_KHOI_DONG */

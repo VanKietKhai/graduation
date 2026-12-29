@@ -15,8 +15,6 @@ TEN_NGAN = ("Bình thường", "Vòng ngoài", "Vòng trong", "Bi")
 TEN_DS = {"cwru": "CWRU", "mfpt": "MFPT", "pu": "Paderborn", "ottawa": "Ottawa", "hust": "HUST"}
 DO_TIN_CAY = {  # accuracy ban ghi (~2 s), TB deu bo, sach..0 dB, CNN (tau = 0,5) + P3; nguon: result_tn/tau_trong_mien.csv, result_tn/ket_qua_hust.csv
     "resnet18": (0.775, 0.832), "efficientnet_b0": (0.780, 0.834), "convnext_tiny": (0.789, 0.815)}
-THOI_GIAN_UOC = {"resnet18": "khoảng 5–10 giây", "efficientnet_b0": "khoảng 10–15 giây",
-                 "convnext_tiny": "khoảng 15–30 giây"}
 
 e = html.escape
 
@@ -45,10 +43,10 @@ def header(goi: SL.GoiDemo) -> str:
                   for a in np.linspace(0, 2 * np.pi, 9)[:-1]) +
         '</svg>'
         '<div><h1>Chẩn đoán lỗi vòng bi</h1>'
-        '<p>Tín hiệu rung → ảnh CWT → CNN v8, gộp với nhánh vật lý P3 (phổ bao tại tần số lỗi)</p></div>'
+        '<p>Tín hiệu rung → ảnh CWT → CNN, gộp với nhánh vật lý P3</p></div>'
         '</div>'
         '<div class="hd-trang-thai" role="status">'
-        f'<span class="pill"><i class="cham ok"></i>Gói mô hình đã kiểm SHA256</span>'
+        f'<span class="pill"><i class="cham ok"></i>Mô hình sẵn sàng</span>'
         f'<span class="pill">{n_mien} mẫu trong miền · {n_hust} mẫu HUST</span>'
         f'<span class="pill">{e(thiet_bi)}</span>'
         '<span class="pill dang-chay-pill"><i class="cham chay"></i>Đang chẩn đoán…</span>'
@@ -58,7 +56,7 @@ def header(goi: SL.GoiDemo) -> str:
 # ---------------------------------------------------------------- trang thai
 def trong(tieu_de: str = "Chưa có kết quả", noi_dung: str = "") -> str:
     noi_dung = noi_dung or ("Chọn một mẫu có sẵn hoặc tải tệp tín hiệu lên ở thanh bên trái, "
-                            "rồi bấm <b>Chẩn đoán</b>. Kết luận, xác suất và phần giải thích sẽ hiện ở đây.")
+                            "rồi bấm <b>Chẩn đoán</b>.")
     return (f'<div class="tq tq-trong"><div class="tq-icon" aria-hidden="true">'
             '<svg viewBox="0 0 64 24"><path d="M0 12 H14 L18 4 L22 20 L26 8 L30 16 L34 12 H64"/></svg></div>'
             f'<div><div class="tq-tieu">{e(tieu_de)}</div><p>{noi_dung}</p></div></div>')
@@ -82,7 +80,8 @@ def tong_quan(kq: dict, *, dap_an: int | None, canh_bao: list[str], phu_de: str,
     pcs = np.asarray(kq["p_cua_so"])
     dong_y = int((pcs.argmax(1) == k).sum())
     nguon = "CNN + P3" if kq["gop"] is not None else "Chỉ CNN"
-    nguon_phu = "CNN hiệu chỉnh τ = 0,5, " + cau_phieu(kq) if kq["gop"] is not None else "thiếu thông số vòng bi nên P3 không chạy"
+    w = float(kq.get("phieu_p3", 1.0))
+    nguon_phu = "không có thông số vòng bi" if kq["gop"] is None else "gộp 1:1" if w >= 1 else f"phiếu P3 còn {w * 100:.0f}%"
     s = [f'<div class="tq lop-{LOP_CSS[k]}">',
          '<div class="kl">',
          '<div class="kl-nhan">Kết luận cho bản ghi</div>',
@@ -100,7 +99,7 @@ def tong_quan(kq: dict, *, dap_an: int | None, canh_bao: list[str], phu_de: str,
     else:
         s.append('<div class="o"><span>Đáp án thật</span><b>Không có nhãn</b><em>tệp tải lên</em></div>')
     s.append(f'<div class="o"><span>Đồng thuận cửa sổ</span><b>{dong_y}/{len(pcs)}</b>'
-             f'<em>cửa sổ CNN cùng kết luận</em></div>')
+             f'<em>cửa sổ CNN</em></div>')
     s.append(f'<div class="o"><span>Nguồn quyết định</span><b>{nguon}</b><em>{e(nguon_phu)}</em></div>')
     s.append(f'<div class="o"><span>Thời gian xử lý</span><b>{giay:.1f} s</b>'
              f'<em>{e(SL.TEN_MO_HINH[bb])} · {e(thiet_bi)}</em></div>')
@@ -124,15 +123,12 @@ def xac_suat(kq: dict) -> str:
             f'<span class="xs-so">{_pt(float(p[i]))}</span></div>' for ten, p in nhom)
         hang.append(f'<div class="xs-hang lop-{LOP_CSS[i]}{" thang" if i == k else ""}">'
                     f'<div class="xs-lop"><i class="mau"></i>{TEN_NGAN[i]}</div><div class="xs-cac-cot">{cot}</div></div>')
-    chu = ("Thanh đậm là kết quả gộp, dùng làm kết luận." if kq["gop"] is not None
-           else "Chỉ có CNN vì thiếu thông số vòng bi.")
-    return f'<div class="xs">{"".join(hang)}<p class="ghi-chu">{chu}</p></div>'
+    return f'<div class="xs">{"".join(hang)}</div>'
 
 
 # ---------------------------------------------------------------- dai 22 cua so (+ dong thoi gian ban ghi)
 def dai_cua_so(kq: dict, chon: int, ban_ghi: list[dict] | None = None) -> str:
     pcs = np.asarray(kq["p_cua_so"])
-    k = int(kq["lop"])
     o = []
     for j, p in enumerate(pcs):
         c = int(p.argmax())
@@ -140,24 +136,16 @@ def dai_cua_so(kq: dict, chon: int, ban_ghi: list[dict] | None = None) -> str:
         o.append(f'<span class="cs lop-{LOP_CSS[c]}{" chon" if j == chon else ""}" style="--i:{j};--a:{0.35 + 0.65 * float(p[c]):.2f}"'
                  f' title="Cửa sổ {j + 1} ({t0:.0f}–{t0 + SL.WIN / SL.FS * 1000:.0f} ms): {TEN_NGAN[c]} {_pt(float(p[c]))}">'
                  f'<b>{j + 1}</b></span>')
-    dem = np.bincount(pcs.argmax(1), minlength=4)
-    da_so = int(dem.argmax())
-    ghi = (f'Bỏ phiếu đa số: <b>{TEN_NGAN[da_so]}</b> ({int(dem[da_so])}/{len(pcs)} cửa sổ). '
-           + ("Trùng với kết luận." if da_so == k else "Khác kết luận: kết luận dùng tổng log-xác suất 22 cửa sổ gộp với P3, "
-                                                        "đúng quy tắc đã khoá khi chấm."))
     s = [f'<div class="dai"><div class="dai-o">{"".join(o)}</div>',
          '<div class="dai-truc"><span>0 s</span><span>≈1,96 s</span></div>',
-         f'<p class="ghi-chu">Mỗi ô là dự đoán CNN của một cửa sổ 2048 mẫu (170 ms, trượt 85 ms); ô càng đậm, độ tin càng cao. {ghi}</p>']
+         '<p class="ghi-chu">Mỗi ô là dự đoán CNN của một cửa sổ; càng đậm, độ tin càng cao.</p>']
     if ban_ghi and len(ban_ghi) > 1:
-        dem_bg = np.bincount([int(b["lop"]) for b in ban_ghi], minlength=4)
         s.append('<div class="tl"><div class="tl-tieu">Dòng thời gian các bản ghi của tệp</div><div class="tl-o">')
         for j, b in enumerate(ban_ghi):
             c = int(b["lop"])
             s.append(f'<span class="bg lop-{LOP_CSS[c]}" style="--i:{j}" title="Bản ghi {j + 1}: {TEN_NGAN[c]} '
                      f'{_pt(float(b["cuoi"][c]))}"><b>{j * 1.96:.0f}–{(j + 1) * 1.96:.0f} s</b>{TEN_NGAN[c]}</span>')
-        d = int(dem_bg.argmax())
-        s.append(f'</div><p class="ghi-chu">Đa số theo bản ghi: <b>{TEN_NGAN[d]}</b> ({int(dem_bg[d])}/{len(ban_ghi)}). '
-                 'Kết luận ở trên là trung bình xác suất các bản ghi.</p></div>')
+        s.append('</div></div>')
     s.append('</div>')
     return "".join(s)
 

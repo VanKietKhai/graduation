@@ -88,6 +88,7 @@ Trình duyệt sẽ tự mở `http://127.0.0.1:7860`. Một số tuỳ chọn:
 - `--goi <thư mục>`: chỉ đến gói mô hình nằm ở chỗ khác.
 - `--cong 7861`: đổi cổng.
 - `--khong-mo-trinh-duyet`: không tự mở trình duyệt.
+- `--chi-tiet`: hiện thêm hai mục cuối trang, "Hệ này đúng đến đâu" (bảng độ chính xác) và "Nguồn gốc kết quả (truy vết)". Mặc định ẩn để giao diện gọn khi trình bày.
 
 Giao diện mở ở chế độ tối. Nút **Sáng / tối** ở góc phải đổi chế độ; mở `http://127.0.0.1:7860/?__theme=light` để bắt đầu ở chế độ sáng (máy chiếu thường rõ hơn với nền sáng).
 
@@ -108,10 +109,10 @@ Trên Mac, mỗi tỉ lệ trùng nên đạt ít nhất 99%.
 - **Thanh bên trái:** (1) dữ liệu đầu vào, gồm tab Mẫu có sẵn (lọc theo bộ dữ liệu, lớp, nút Mẫu ngẫu nhiên) và tab Tải tệp lên; (2) chọn mô hình CNN; (3) nhiễu và ô bật / tắt *Giảm phiếu P3 khi nhiễu rất nặng*; (4) bật / tắt Grad-CAM; nút **Chẩn đoán** luôn ở cuối thanh.
 - **Hàng trên:** thẻ kết luận (lớp, độ tin cậy), đáp án thật, số cửa sổ đồng thuận, nguồn quyết định, thời gian xử lý.
 - **Xác suất 4 lớp:** thanh của CNN, P3 và kết quả gộp (thanh đậm là kết luận).
-- **Kết quả theo cửa sổ trượt:** 22 ô, mỗi ô là dự đoán CNN của một cửa sổ; kèm số phiếu đa số. Tệp dài có thêm dòng thời gian các bản ghi.
+- **Kết quả theo cửa sổ trượt:** 22 ô, mỗi ô là dự đoán CNN của một cửa sổ; số cửa sổ cùng kết luận nằm ở thẻ *Đồng thuận cửa sổ*. Tệp dài có thêm dòng thời gian các bản ghi.
 - **Dạng sóng, ảnh CWT, Grad-CAM, phổ bao:** kéo thanh *Cửa sổ đang xem* để xem cửa sổ khác (chỉ vẽ lại, không chẩn đoán lại).
 
-Bỏ phiếu đa số chỉ để xem độ ổn định. Kết luận dùng xác suất CNN đã hiệu chỉnh τ = 0,5, lấy tổng log-xác suất 22 cửa sổ rồi gộp 1:1 với P3. Lệnh `suy_luan.py --kiem-tra` chạy với τ = 0 để so với kết quả đã khoá trước khi có τ. Grad-CAM lấy ở lớp cuối của `features` (lưới 7×7 trên ảnh 224×224) và chỉ giải thích nhánh ảnh CWT, không giải thích 53 đặc trưng vật lý hay P3.
+Số cửa sổ đồng thuận chỉ để xem độ ổn định. Kết luận dùng xác suất CNN đã hiệu chỉnh τ = 0,5, lấy tổng log-xác suất 22 cửa sổ rồi gộp 1:1 với P3. Lệnh `suy_luan.py --kiem-tra` chạy với τ = 0 để so với kết quả đã khoá trước khi có τ. Grad-CAM lấy ở lớp cuối của `features` (lưới 7×7 trên ảnh 224×224) và chỉ giải thích nhánh ảnh CWT, không giải thích 53 đặc trưng vật lý hay P3.
 
 Đang chạy thì các thẻ chuyển sang khung nhấp nháy và nút bị khoá. Lỗi đầu vào (thiếu tần số lấy mẫu, thiếu tốc độ quay, tệp quá ngắn, tệp hỏng) hiện thẻ đỏ kèm cách sửa. Máy bật chế độ *giảm chuyển động* thì mọi hiệu ứng tắt.
 

@@ -134,7 +134,7 @@ def pho_bao(kq: dict) -> go.Figure:
                 fig.add_vline(x=h * hz, line=dict(color=c, width=1.4 if h == 1 else 0.9, dash="solid" if h == 1 else "dot"))
         fig.add_trace(go.Scatter(x=[None], y=[None], mode="lines", name=f"{ten} {hz:.1f} Hz",
                                  line=dict(color=c, width=2)))
-    _nen(fig, 300, f"Lọc dải {dai[0]:.0f}–{dai[1]:.0f} Hz (độ nhọn lớn nhất)")
+    _nen(fig, 300, f"Lọc dải {dai[0]:.0f}–{dai[1]:.0f} Hz")
     fig.update_xaxes(title_text="Tần số bao (Hz)", range=[0, fmax])
     fig.update_yaxes(title_text="Biên độ (chuẩn hoá)", range=[0, 1.05])
     fig.update_layout(hovermode="closest", legend=dict(y=-0.32, yanchor="top", x=0, xanchor="left"),
