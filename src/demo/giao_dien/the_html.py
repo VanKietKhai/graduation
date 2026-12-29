@@ -171,7 +171,8 @@ def truy_vet(goi: SL.GoiDemo, bb: str, kq: dict, snr_txt: str, nguon: str, them:
              ("- **P3:** biến thể " + ", ".join(f"v{r + 1} {goi.mf['nguon']['p3_bien_the'][str(r)]}" for r in kq["vong"])
               + f"; mốc khoẻ: {kq['nen']}") if kq["gop"] is not None else "- **P3:** không chạy",
              ("- **Phiếu P3:** " + cau_phieu(kq) + (" (gói demo không có bộ dò nhiễu)" if goi.bo_do is None else "")) if kq["gop"] is not None else "- **Phiếu P3:** không dùng",
-             f"- **Hiệu chỉnh CNN:** τ = {SL.TAU:g} theo tỷ lệ lớp lúc huấn luyện, chọn trên HUST 6204/6205 (không dùng 6206–6208)",
+             (f"- **Hiệu chỉnh CNN:** τ = {goi.tau:g} theo tỷ lệ lớp lúc huấn luyện, chọn trên HUST 6204/6205 (không dùng 6206–6208)"
+              if goi.tau else "- **Hiệu chỉnh CNN:** tắt (τ = 0)"),
              f"- **Nhiễu:** {snr_txt}, nguồn {'Noise15 (giống lúc chấm, giao thức 2)' if nguon == 'noise15' else 'trắng'}, seed 42",
              f"- **Bản ghi:** 22 cửa sổ × 2048 mẫu, 12 kHz (khoảng 1,96 s), tốc độ quay {kq['rpm']:.0f} vòng/phút",
              f"- **Gói demo:** tạo lúc {goi.mf['tao_luc']}, khớp SHA256 {len(goi.mf['sha256'])} tệp",

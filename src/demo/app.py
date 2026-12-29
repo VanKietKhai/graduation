@@ -28,10 +28,12 @@ def main(argv=None) -> None:
     ap.add_argument("--cong", type=int, default=7860)
     ap.add_argument("--khong-mo-trinh-duyet", action="store_true")
     ap.add_argument("--chi-tiet", action="store_true", help="hien them bang do chinh xac va phan truy vet o cuoi trang")
+    ap.add_argument("--tau", type=float, choices=(0.0, SL.TAU), default=SL.TAU, help="0: tat hieu chinh xac suat CNN")
     a = ap.parse_args(argv)
     print("Dang kiem tra goi mo hinh (SHA256)...", flush=True)
     goi = SL.GoiDemo(a.goi, thiet_bi=a.thiet_bi)
-    print(f"Goi demo OK: {len(goi.mau)} mau, thiet bi {goi.dev}. Mo trinh duyet tai http://127.0.0.1:{a.cong}", flush=True)
+    goi.tau = a.tau
+    print(f"Goi demo OK: {len(goi.mau)} mau, thiet bi {goi.dev}, tau = {goi.tau:g}. Mo trinh duyet tai http://127.0.0.1:{a.cong}", flush=True)
     mo(build(goi, a.chi_tiet), a.cong, not a.khong_mo_trinh_duyet)
 
 

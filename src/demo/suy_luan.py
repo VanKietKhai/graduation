@@ -168,6 +168,7 @@ class GoiDemo:
         self._uid = np.load(self.root / "mau" / "uid.npy")
         self._cnn, self._p3, self._pool, self._cwt = {}, {}, None, None
         self.ty_le = self._doc_ty_le()
+        self.tau = TAU                                        # app.py --tau 0: tat hieu chinh (he da cham chinh thuc)
         self.bo_do = self._doc_bo_do()
         self.nen_hust = np.load(self.root / "p3" / "nen_hust_A.npy") if (self.root / "p3" / "nen_hust_A.npy").is_file() else None
 
@@ -334,9 +335,10 @@ def lam_nhieu(w: np.ndarray, uid, snr, nguon: str, goi: GoiDemo | None) -> np.nd
 # ---------------------------------------------------------------- CNN
 @torch.no_grad()
 def cnn_xac_suat(goi: GoiDemo, bb: str, vong: list[int], xn: np.ndarray, rpm: float, lo: int = 22,
-                 tau: float = TAU) -> np.ndarray:
+                 tau: float | None = None) -> np.ndarray:
     """xn [n,2048] cua so da tron nhieu -> TB xac suat cua cac mo hinh `vong` [n,4] (float32, khong AMP).
-    Moi mo hinh: softmax -> hieu chinh tau theo ty le lop train cua chinh no -> TB. tau = 0: softmax goc (da khoa)."""
+    Moi mo hinh: softmax -> hieu chinh tau theo ty le lop train cua chinh no -> TB. tau = 0: softmax goc (da khoa); None: goi.tau."""
+    tau = goi.tau if tau is None else tau
     from cwt_core import windows_to_images
     xz = np.stack([zscore(a) for a in xn]).astype(np.float32)
     cwt = goi.cwt()

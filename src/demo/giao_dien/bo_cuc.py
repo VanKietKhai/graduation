@@ -31,7 +31,7 @@ def build(goi: SL.GoiDemo, chi_tiet: bool = False) -> gr.Blocks:
     ten_bb = [(SL.TEN_MO_HINH[b], b) for b in SL.BACKBONES if b in goi.groups]
     mac_dinh_bb = ten_bb[0][1]
 
-    with gr.Blocks(title="Chẩn đoán lỗi vòng bi") as demo:
+    with gr.Blocks(title="Chẩn đoán lỗi vòng bi" + ("" if goi.tau == SL.TAU else f" (τ = {goi.tau:g})")) as demo:
         xem = gr.State(None)
         tab = gr.State("mau")
 
@@ -119,7 +119,7 @@ def build(goi: SL.GoiDemo, chi_tiet: bool = False) -> gr.Blocks:
             pho = gr.Plot(BD.trong(cao=300), show_label=False)
 
         with gr.Row(visible=chi_tiet):
-            with gr.Accordion("Hệ này đúng đến đâu", open=False):
+            with gr.Accordion("Hệ này đúng đến đâu", open=False, visible=goi.tau == SL.TAU):
                 tin_cay = gr.Markdown(H.bang_tin_cay(mac_dinh_bb))
             with gr.Accordion("Nguồn gốc kết quả (truy vết)", open=False):
                 truy_vet = gr.Markdown("Chưa có kết quả.")
