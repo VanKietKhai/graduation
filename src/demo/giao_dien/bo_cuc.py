@@ -30,6 +30,81 @@ def _cong(gian: X.Gian) -> list[tuple[str, str]]:
     return [*gian.TT.cac_cong(), ("Giả lập (không cần ESP32)", gian.TT.GIA_LAP)]
 
 
+def _o_ket_noi(gian: X.Gian) -> tuple:
+    cong = gr.Dropdown(_cong(gian), value=_cong(gian)[0][1], label="Cổng USB của ESP32")
+    with gr.Row():
+        nut_noi = gr.Button("Kết nối", size="sm", min_width=90)
+        nut_ngat = gr.Button("Ngắt", size="sm", min_width=70)
+        nut_cong = gr.Button("Tìm lại cổng", size="sm", min_width=100)
+    with gr.Row():
+        tt_nhan = gr.Dropdown([("Không rõ", ""), *zip(H.TEN_NGAN, SL.CLASSES)], value="", label="Nhãn thật", min_width=120)
+        tt_ma = gr.Textbox("b01", label="Mã vòng bi", min_width=90)
+    return cong, nut_noi, nut_ngat, nut_cong, tt_nhan, tt_ma
+
+
+def _o_luu() -> tuple:
+    tu_ghi = gr.Checkbox(False, label="Tự ghi và lưu cả lượt chạy")
+    nut_luu = gr.Button("Lưu 10 giây gần nhất", size="sm")
+    return tu_ghi, nut_luu
+
+
+def _noi_truc_tiep(gian: X.Gian, cong, nut_noi, nut_ngat, nut_cong, tt_nhan, tt_ma, tu_ghi, nut_luu, gian_goc) -> None:
+    """Su kien ket noi / ngat / ghi / luu, dung chung cho demo day du va ban chi xem song."""
+    def tim_cong():
+        ds = _cong(gian)
+        return gr.update(choices=ds, value=ds[0][1])
+
+    nut_cong.click(tim_cong, None, cong, show_progress="hidden")
+
+    def noi(c):
+        try:
+            X.ket_noi_gian(gian, c)
+        except X.LoiDauVao as ex:
+            gr.Warning(f"{ex} {ex.cach_sua}", title="Chưa kết nối được")
+
+    nut_noi.click(noi, cong, None, show_progress="hidden", concurrency_id="cong")
+    nut_ngat.click(gian.tt.ngat, None, None, show_progress="hidden")
+
+    def dat_ghi(bat, t, n, m):
+        gian.luu_o = {"thu_muc": str(t or "").strip(), "nhan": n, "ma": m}
+        gian.tt.nhan.tu_ghi = bool(bat)
+        if not bat:
+            gian.tt.nhan.dung_ghi()
+
+    for o in (tu_ghi, gian_goc, tt_nhan, tt_ma):
+        o.change(dat_ghi, [tu_ghi, gian_goc, tt_nhan, tt_ma], None, show_progress="hidden")
+
+    def luu_10s(t, n, m):
+        try:
+            gr.Info(f"Đã lưu {X.luu_doan(gian, t, n, m).name}", title="Bản thu")
+        except X.LoiDauVao as ex:
+            gr.Warning(f"{ex} {ex.cach_sua}", title="Chưa lưu được")
+
+    nut_luu.click(luu_10s, [gian_goc, tt_nhan, tt_ma], None, show_progress="hidden")
+
+
+def build_song(gian: X.Gian) -> gr.Blocks:
+    """Khi may chua co demo_models: chi xem song truc tiep va luu ban thu, khong chan doan."""
+    with gr.Blocks(title="Giàn 608 trực tiếp") as demo:
+        with gr.Sidebar(width=372, open=True, elem_classes="sidebar"):
+            _muc(1, "Kết nối giàn")
+            cong, nut_noi, nut_ngat, nut_cong, tt_nhan, tt_ma = _o_ket_noi(gian)
+            _muc(2, "Lưu bản thu")
+            tu_ghi, nut_luu = _o_luu()
+            gian_goc = gr.Textbox(gian.thu_muc, label="Thư mục bản thu", placeholder="~/Documents/GianThu608/du_lieu_web")
+        with gr.Row(elem_id="hang-dau", elem_classes="kinh"):
+            gr.HTML(H.header(None))
+            nut_che_do = gr.Button("Sáng / tối", size="sm", elem_id="nut-che-do", scale=0)
+        with gr.Column(elem_classes=["the"]):
+            _tieu_the("Giàn 608 trực tiếp")
+            gr.HTML(H.truc_tiep())
+        gr.HTML(H.the_trong_nho("Máy này chưa có gói mô hình demo_models nên chưa chẩn đoán được. "
+                                "Bản thu lưu ở đây chẩn đoán lại được khi có mô hình."))
+        _noi_truc_tiep(gian, cong, nut_noi, nut_ngat, nut_cong, tt_nhan, tt_ma, tu_ghi, nut_luu, gian_goc)
+        nut_che_do.click(None, None, None, js=CD.JS_DOI_CHE_DO)
+    return demo
+
+
 def build(goi: SL.GoiDemo, chi_tiet: bool = False, gian: X.Gian | None = None) -> gr.Blocks:
     """chi_tiet=True (app.py --chi-tiet): hien them bang do chinh xac va phan truy vet o cuoi trang."""
     gian = gian or X.Gian(goi)
@@ -73,17 +148,9 @@ def build(goi: SL.GoiDemo, chi_tiet: bool = False, gian: X.Gian | None = None) -
                     gian_nguon = gr.Radio([("Trực tiếp", "truc_tiep"), ("Bản thu đã lưu", "ban_thu")], value="truc_tiep",
                                           label="Nguồn", show_label=False)
                     with gr.Column() as o_tt:
-                        cong = gr.Dropdown(_cong(gian), value=_cong(gian)[0][1], label="Cổng USB của ESP32")
-                        with gr.Row():
-                            nut_noi = gr.Button("Kết nối", size="sm", min_width=90)
-                            nut_ngat = gr.Button("Ngắt", size="sm", min_width=70)
-                            nut_cong = gr.Button("Tìm lại cổng", size="sm", min_width=100)
-                        with gr.Row():
-                            tt_nhan = gr.Dropdown([("Không rõ", ""), *zip(H.TEN_NGAN, SL.CLASSES)], value="", label="Nhãn thật", min_width=120)
-                            tt_ma = gr.Textbox("b01", label="Mã vòng bi", min_width=90)
+                        cong, nut_noi, nut_ngat, nut_cong, tt_nhan, tt_ma = _o_ket_noi(gian)
                         tu_cd = gr.Checkbox(False, label="Tự chẩn đoán liên tục")
-                        tu_ghi = gr.Checkbox(False, label="Tự ghi và lưu cả lượt chạy")
-                        nut_luu = gr.Button("Lưu 10 giây gần nhất", size="sm")
+                        tu_ghi, nut_luu = _o_luu()
                     with gr.Column(visible=False) as o_bt:
                         ds_g = gian.danh_sach()
                         gian_bt = gr.Dropdown(ds_g, value=ds_g[0][1] if ds_g else None, label="Bản thu (mới nhất ở trên)")
@@ -224,37 +291,7 @@ def build(goi: SL.GoiDemo, chi_tiet: bool = False, gian: X.Gian | None = None) -
         gian_nguon.change(doi_nguon, [gian_nguon, tu_cd], [o_tt, o_bt, the_tt, hen_gio, gian_bt], show_progress="hidden")
         tu_cd.change(lambda t: gr.Timer(active=t), tu_cd, hen_gio, show_progress="hidden")
 
-        def tim_cong():
-            ds = _cong(gian)
-            return gr.update(choices=ds, value=ds[0][1])
-
-        nut_cong.click(tim_cong, None, cong, show_progress="hidden")
-
-        def noi(c):
-            try:
-                X.ket_noi_gian(gian, c)
-            except X.LoiDauVao as ex:
-                gr.Warning(f"{ex} {ex.cach_sua}", title="Chưa kết nối được")
-
-        nut_noi.click(noi, cong, None, show_progress="hidden", concurrency_id="cong")
-        nut_ngat.click(gian.tt.ngat, None, None, show_progress="hidden")
-
-        def dat_ghi(bat, t, n, m):
-            gian.luu_o = {"thu_muc": str(t or "").strip(), "nhan": n, "ma": m}
-            gian.tt.nhan.tu_ghi = bool(bat)
-            if not bat:
-                gian.tt.nhan.dung_ghi()
-
-        for o in (tu_ghi, gian_goc, tt_nhan, tt_ma):
-            o.change(dat_ghi, [tu_ghi, gian_goc, tt_nhan, tt_ma], None, show_progress="hidden")
-
-        def luu_10s(t, n, m):
-            try:
-                gr.Info(f"Đã lưu {X.luu_doan(gian, t, n, m).name}", title="Bản thu")
-            except X.LoiDauVao as ex:
-                gr.Warning(f"{ex} {ex.cach_sua}", title="Chưa lưu được")
-
-        nut_luu.click(luu_10s, [gian_goc, tt_nhan, tt_ma], None, show_progress="hidden")
+        _noi_truc_tiep(gian, cong, nut_noi, nut_ngat, nut_cong, tt_nhan, tt_ma, tu_ghi, nut_luu, gian_goc)
 
         def tu_chay(bb_, n_, m_, kieu_, sach_, db_, nguon_, cam_, giam_):
             """Moi 4 giay chan doan 1 ban ghi moi nhat; chua du dieu kien thi giu nguyen ket qua cu."""
@@ -265,7 +302,6 @@ def build(goi: SL.GoiDemo, chi_tiet: bool = False, gian: X.Gian | None = None) -
 
         hen_gio.tick(tu_chay, [bb, tt_nhan, tt_ma, gian_kieu, sach, db, nguon, dung_cam, giam_p3], ra, show_progress="hidden",
                      concurrency_limit=1, concurrency_id="mo_hinh", trigger_mode="once")
-
 
         def lam_moi(t):
             ds = gian.danh_sach(t)

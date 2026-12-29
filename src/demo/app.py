@@ -18,7 +18,7 @@ sys.path.insert(0, str(HERE))
 os.environ.setdefault("GRADIO_ANALYTICS_ENABLED", "False")   # khong gui thong ke su dung ra ngoai
 
 import suy_luan as SL                                   # noqa: E402
-from giao_dien.bo_cuc import build, mo                  # noqa: E402
+from giao_dien.bo_cuc import build, build_song, mo                  # noqa: E402
 from giao_dien.xu_ly import Gian                        # noqa: E402
 
 
@@ -33,6 +33,15 @@ def main(argv=None) -> None:
                     help="thu muc chua cac ban thu cua gian 608 (doc va luu)")
     ap.add_argument("--thich-nghi", default="", help="thu muc do src/gian_608/thich_nghi.py ghi (mac dinh src/gian_608/thich_nghi_608)")
     a = ap.parse_args(argv)
+    if not (Path(a.goi) / SL.MANIFEST).is_file():
+        print(f"Khong thay {Path(a.goi) / SL.MANIFEST}: chi mo man hinh song cua gian 608, chua chan doan duoc. "
+              f"Trinh duyet tai http://127.0.0.1:{a.cong}", flush=True)
+        gian = Gian(None, a.gian, a.thich_nghi)
+        try:
+            mo(build_song(gian), a.cong, not a.khong_mo_trinh_duyet, gian=gian)
+        finally:
+            gian.tt.ngat()
+        return
     print("Dang kiem tra goi mo hinh (SHA256)...", flush=True)
     goi = SL.GoiDemo(a.goi, thiet_bi=a.thiet_bi)
     print(f"Goi demo OK: {len(goi.mau)} mau, thiet bi {goi.dev}. Mo trinh duyet tai http://127.0.0.1:{a.cong}", flush=True)

@@ -26,6 +26,8 @@ python app.py
 4. Bấm **Chẩn đoán** để chấm các giây gần nhất, hoặc bật **Tự chẩn đoán liên tục**. Mỗi bản ghi dài 1,96 giây.
 5. **Lưu 10 giây gần nhất** hoặc bật **Tự ghi và lưu cả lượt chạy** để có bản thu cho các bước dưới. Bản thu cùng dạng với web giám sát cũ (`piezo.wav`, `mic.wav`, `thong_tin.json`), không kèm ảnh CWT từng cửa sổ.
 
+Máy chưa có `demo_models` vẫn chạy được `python app.py`: demo chỉ mở màn hình sóng và phần lưu bản thu. Khi có mô hình, mở lại demo và chẩn đoán các bản thu đó ở **Bản thu đã lưu**.
+
 Mô hình chỉ dùng tín hiệu piezo; mic chỉ để xem và lưu. Chọn cổng **Giả lập** để thử giao diện khi không có ESP32; kết quả chẩn đoán trên dữ liệu giả lập không có ý nghĩa.
 
 ## Bước 1. Thu bản sạch

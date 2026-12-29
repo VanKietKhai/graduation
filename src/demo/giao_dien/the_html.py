@@ -30,10 +30,21 @@ def _pt(v: float) -> str:
 
 
 # ---------------------------------------------------------------- header
-def header(goi: SL.GoiDemo) -> str:
+def header(goi: SL.GoiDemo | None) -> str:
+    if goi is None:
+        pill = '<span class="pill">Chưa có mô hình, chỉ xem sóng và lưu bản thu</span>'
+        return _dau_trang("Giàn thử vòng bi 608", "Đọc piezo và mic từ ESP32 theo thời gian thực", pill)
     n_mien = int((goi.mau.nguon != "hust").sum())
     n_hust = int((goi.mau.nguon == "hust").sum())
     thiet_bi = {"cpu": "CPU", "cuda": "GPU (CUDA)", "mps": "GPU Apple (MPS)"}.get(goi.dev.type, goi.dev.type)
+    return _dau_trang("Chẩn đoán lỗi vòng bi", "Tín hiệu rung → ảnh CWT → CNN, gộp với nhánh vật lý P3",
+                      '<span class="pill"><i class="cham ok"></i>Mô hình sẵn sàng</span>'
+                      f'<span class="pill">{n_mien} mẫu trong miền · {n_hust} mẫu HUST</span>'
+                      f'<span class="pill">{e(thiet_bi)}</span>'
+                      '<span class="pill dang-chay-pill"><i class="cham chay"></i>Đang chẩn đoán…</span>')
+
+
+def _dau_trang(ten: str, phu: str, pill: str) -> str:
     return (
         '<header class="hd">'
         '<div class="hd-ten">'
@@ -42,15 +53,10 @@ def header(goi: SL.GoiDemo) -> str:
         + "".join(f'<circle cx="{20 + 12.5 * np.cos(a):.2f}" cy="{20 + 12.5 * np.sin(a):.2f}" r="3" class="bi"/>'
                   for a in np.linspace(0, 2 * np.pi, 9)[:-1]) +
         '</svg>'
-        '<div><h1>Chẩn đoán lỗi vòng bi</h1>'
-        '<p>Tín hiệu rung → ảnh CWT → CNN, gộp với nhánh vật lý P3</p></div>'
+        f'<div><h1>{ten}</h1><p>{phu}</p></div>'
         '</div>'
         '<div class="hd-trang-thai" role="status">'
-        f'<span class="pill"><i class="cham ok"></i>Mô hình sẵn sàng</span>'
-        f'<span class="pill">{n_mien} mẫu trong miền · {n_hust} mẫu HUST</span>'
-        f'<span class="pill">{e(thiet_bi)}</span>'
-        '<span class="pill dang-chay-pill"><i class="cham chay"></i>Đang chẩn đoán…</span>'
-        '</div></header>')
+        f'{pill}</div></header>')
 
 
 # ---------------------------------------------------------------- man hinh realtime cua gian (JS trong chu_de ve)
