@@ -32,6 +32,7 @@ python train.py --store <store_v41> --out result --backbone resnet18 --round 0 \
 | `train.py` | Train 1 mô hình × 1 vòng (`--recipe v5…v9`), tự chấm fold test |
 | `evaluate.py` | Chấm lại fold test từ `best.pt` (giao thức 1 env, giao thức 2 Noise15, bảng phụ valpool) |
 | `kaggle_run.ipynb` | Notebook Kaggle: sửa ô tham số (BACKBONE, ROUNDS, EXTRA) rồi Run All |
+| `kaggle_v8_seed.ipynb` | Notebook Kaggle train lại v8 với seed 2027 và 2028 để đo dao động do seed (chỉ sửa dòng PHIEN) |
 | `luu_tru/chay_dot_A.bat`, `luu_tru/cham_nhieu_trang.bat` | Lưu trữ: lệnh chạy hàng loạt v4.1 trên Windows. Hệ cuối không dùng; muốn chạy lại thì chép ra cạnh `train.py` |
 
 ## 3. Chọn phiên bản và khóa kết quả (quy tắc chốt trước)
@@ -81,6 +82,16 @@ python train.py --store <store_v41> --out result --backbone resnet18 --round 0 \
 
 Thứ tự: `summarize.py --v9 --dung-som` → `p3_hust.py --chuan-bi` → `score_hust.py ...` (lệnh do H1 in ra) → `p3_hust.py --cham`.
 Chi tiết: [`docs/huong_dan/HUONG_DAN_HUST.md`](../../docs/huong_dan/HUONG_DAN_HUST.md).
+
+## 7b. SDUST – máy mới thứ hai, luật đã khóa, chưa chấm
+
+| File | Việc |
+|---|---|
+| `quy_tac_sdust.json` | Luật khóa trước: SHA256 của code, dữ liệu, 15 trọng số; hình học vòng bi; giả thuyết H1, H2 |
+| `cham_sdust.py` | `--kiem` kiểm tra, không in điểm; `--cham` chấm một lần hệ đã khóa, báo cáo + bootstrap |
+| `../pipeline/tao_kho_sdust.py` | Tạo kho cửa sổ SDUST từ file .mat gốc |
+
+Hướng dẫn: [`HUONG_DAN_SDUST.md`](../../docs/huong_dan/HUONG_DAN_SDUST.md).
 
 ## 8. Kiểm thử
 
