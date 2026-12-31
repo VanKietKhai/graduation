@@ -70,7 +70,7 @@ def kiem(a):
             raise SystemExit(f"{kho / f} khac kho da khoa")
     s8 = json.loads((runs / "selection_v8.json").read_text(encoding="utf-8"))
     nsp = load_split(a.noise_split)
-    if nsp["sha256"] != q["noise_split_sha256"] or s8["noise_split_sha256"] != nsp["sha256"]:
+    if not q["noise_split_sha256"] == s8["noise_split_sha256"] == [nsp["sha256"]]:      # ca hai file khoa ghi SHA dang danh sach
         raise SystemExit("noise_split.json khac ban da khoa")
     ds = {}
     for g in q["nhom"]:

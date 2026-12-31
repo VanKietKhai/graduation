@@ -64,7 +64,7 @@
  "H2": "tau = 0,5 tang recall loi bi cua he ghep, do chinh xac giam khong qua 1 diem",
  "cam_ket": "Cham dung 1 lan, cong bo nguyen van ke ca khi thap. Khong doi mo hinh, tau, ty le gop hay so chinh .778/.730 sau khi thay ket qua.",
  "sha_code": {
-  "cham_sdust.py": "18c5dd36d18b7415be50d0a247fe130274ded957d43c0648153f6cac2975e5d7",
+  "cham_sdust.py": "081e9d3b62f98edb8968c673730aa5e6e0339f40316e813b629e5c3e0c1a6578",
   "p3_hust.py": "1b3f5cb9469d824e3f72a66383bdfa3981e727f08cbae2273514444954546111",
   "p3_dac_trung.py": "631c013a165ee13540b411236186c8dc81eb19fff8b4eb56ce21a8bdc5039aba",
   "p3_pilot.py": "914318251d086c04932404166e24fcf39dc10c8dab8372382a7027fcab7a0380",
