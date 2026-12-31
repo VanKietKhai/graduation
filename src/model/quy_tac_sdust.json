@@ -1,0 +1,75 @@
+{
+ "ten": "Cham he da khoa tren SDUST (may chua tung dung)",
+ "khoa_ngay": "2026-12-31",
+ "he_chinh": "CNN v8 + P3, gop 1:1: log_softmax(TB log p 22 cua so CNN) + log p P3; CNN va P3 deu la TB xac suat 5 mo hinh theo vong",
+ "nhom": [
+  "resnet18_cbam1_pre1_bal0_hyb1_v8",
+  "efficientnet_b0_cbam1_pre1_bal0_hyb1_v8",
+  "convnext_tiny_cbam1_pre1_bal0_hyb1_v8"
+ ],
+ "best_pt_sha256": {
+  "resnet18_cbam1_pre1_bal0_hyb1_v8": {
+   "0": "1ec29b7664f829b1120b43a46b37cf1b919deb70d3b5517df1975a3105417341",
+   "1": "a989e1f2bd0c69b76929cf867beb9c9babbe19ee999da4687ad21cb9c5b84d9d",
+   "2": "f2992b06c17eeed42c87f2ab7bbea8372ccc81b95e7586b337b3c7d3abbc5950",
+   "3": "738c9e7ff5a1266fc73cfc6d08db76c1b0680692329145b1c1c3ac8c60dadf1c",
+   "4": "cab9fc2d1f11da40f41053dbeedc1976af97cd5ae0ccf43a6b8329378f5fb2eb"
+  },
+  "efficientnet_b0_cbam1_pre1_bal0_hyb1_v8": {
+   "0": "88bf56afedfee56b1c3c9a82771bbd5b90f45588c523ed82348156679105340d",
+   "1": "d50e2b699f8f5bac7ca847ddad00372f0fb1d7a65186ddcabf9cb0b281f1cc1d",
+   "2": "8febf0de388cda25d1125aa6fafcc12ef6a09d8d96bae67769392d04111a898b",
+   "3": "e7099389eec2caef6498f08b6d45b3f99763837f53e4cf5aa0aaf3368834f167",
+   "4": "71a1864fa220b1dc3492e054d5afb80fa2c0e3b089897cec7d577cfeccfbd68b"
+  },
+  "convnext_tiny_cbam1_pre1_bal0_hyb1_v8": {
+   "0": "32f6a4ca5aa47fd4b294e3bea582abd72c2d926be0e8da0a233dfbfe93738eb2",
+   "1": "f6eeaf4f3176a246d553a8ef21c20779563e0ce0ae2dbf4cc5f1d7700998e9a2",
+   "2": "743daaa1f07aeb64cce1f2cbd39dcd8ddb122bb13115724d461f2ab88c8f86d5",
+   "3": "838b9276bb8b6745e55947770cbfebc41a353ddec535555e902c70335c993f22",
+   "4": "50941dcda479785d2225cdbe54192eeabb7844cfa587b5a0c74c915991a2dc66"
+  }
+ },
+ "p3": "P3_KHOA.json, phai tai lap >= 99,9%",
+ "noise_split_sha256": [
+  "a1a4cf3346ae678c72a1a8adefafc72f11fdec4a497d050d55935b1a6075dd83"
+ ],
+ "nhieu": "Noise15, kieu p2, seed 42; sach, 10, 5, 0, -5, -10 dB",
+ "kho": {
+  "manifest_sha256": "fe114d3e938796698065fa98062dc53ef5d2f3ce9feb306fd689eb3f733e3a29",
+  "windows_sha256": "ccad332b4f06eefdc80386549cae00963e762550d8d9cfbf05432dc56df7672c"
+ },
+ "du_lieu": "5 toc do on dinh 1000, 1500, 1800, 2000, 2500 v/ph (bo 3000: P3 da khoa chi giu pho bao den 1000 Hz nen khong tinh duoc o toc do nay); cham tai 20/40/60, 3 ban ghi moi file (j=0,10,20); kenh cam bien tren than o do, +Z; rpm = so ghi trong ten file",
+ "n_ban_ghi": 450,
+ "nen_khoe": "vong bi NC o tai 0, 5 toc do, 105 ban ghi sach; tai 0 khong dung de cham cho lop nao",
+ "hinh_hoc": {
+  "do": [
+   10,
+   0.178,
+   1.0,
+   0.0
+  ],
+  "tai_lieu": [
+   9,
+   7.938,
+   38.5,
+   0.0
+  ]
+ },
+ "hinh_hoc_chinh": "do",
+ "hinh_hoc_ly_do": "Tai lieu ghi 9 bi. Tin hieu cho BPFO 4,110, BPFI 5,878, FTF 0,410 lan toc do truc (trung vi 72 file moi loai), chi khop 10 bi va d/D = 0,178. Phep do nay dung nhan loi, lam truoc khi chay mo hinh.",
+ "tau": 0.5,
+ "chi_so_chinh": "ty le ban ghi dung, TB sach/10/5/0 dB, TB 3 CNN",
+ "H1": "CNN + P3 cao hon CNN: khoang tin cay 95% cua hieu (bootstrap theo vong bi) nam tren 0",
+ "H2": "tau = 0,5 tang recall loi bi cua he ghep, do chinh xac giam khong qua 1 diem",
+ "cam_ket": "Cham dung 1 lan, cong bo nguyen van ke ca khi thap. Khong doi mo hinh, tau, ty le gop hay so chinh .778/.730 sau khi thay ket qua.",
+ "sha_code": {
+  "cham_sdust.py": "18c5dd36d18b7415be50d0a247fe130274ded957d43c0648153f6cac2975e5d7",
+  "p3_hust.py": "1b3f5cb9469d824e3f72a66383bdfa3981e727f08cbae2273514444954546111",
+  "p3_dac_trung.py": "631c013a165ee13540b411236186c8dc81eb19fff8b4eb56ce21a8bdc5039aba",
+  "p3_pilot.py": "914318251d086c04932404166e24fcf39dc10c8dab8372382a7027fcab7a0380",
+  "hinh_hoc_vong_bi.py": "c62f200c50fb3a872929351b13353132499cc46a65bd21a56ce1b21cb650cc1f",
+  "models.py": "d1a4385a0bc8af2670af04185a8fdc7e6f249b13fa6c3ce13e30f68b8cf790a1",
+  "chi_so_ban_ghi.py": "ac51479f5ca1b4dcd1eea9e1cfb5092aa0285a9510a7f9e69718b24d04579fc1"
+ }
+}
