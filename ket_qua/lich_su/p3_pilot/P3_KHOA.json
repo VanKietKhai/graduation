@@ -1,0 +1,29 @@
+{
+ "thoi_diem": "2026-12-14 17:47:32",
+ "params_sha": "566bc04f8a69c864d66d298fa73bc79219ddc1e828daf87eaf025d40e09be6c6",
+ "sha256": {
+  "p3/pre_registration_p3.json": "a7877a325925e6559098e6c77ea15d3f372b5807095a91967183d903a2a9dc52",
+  "p3/p3_vong.json": "fab81175eb133d1023fe9494609422fe7f6f35998e4ec41d8b59d73a39f2b507",
+  "p3/p3_ket_qua.csv": "f8a498ed9b4ac0f7ab5463a329f69541ae9cf932a55fa449b68f87689c97798d",
+  "p3/p3_ket_qua.md": "9375b8adcd9422aca205b603df254edfb389734c7911a51b113ae86f2c5fb935",
+  "p3/p3_ban_ghi_test.csv.gz": "1ebf0896b53b6ff8006af7d14de1ab52aef7247397c84dab5b95be996babeae6",
+  "v6/resnet18_cbam1_pre1_bal0_hyb1_v6_r0/preds_test.csv.gz": "97df7597776d51335e16b15d150bb4a10cc80090f7567f34110dda15df234376",
+  "v6/resnet18_cbam1_pre1_bal0_hyb1_v6_r1/preds_test.csv.gz": "ecf8ca13babee7974b490f5a5c7d560dabf3a7f1b4cfd65832aa7728f6a227bf",
+  "v6/resnet18_cbam1_pre1_bal0_hyb1_v6_r2/preds_test.csv.gz": "595e417f92a12cb8fcbe3b1f1e340a2acbff639a22888c1f7592491370622380",
+  "v6/resnet18_cbam1_pre1_bal0_hyb1_v6_r3/preds_test.csv.gz": "ea3110e50779fbe76c6fe847feddbf7149032b417d462adca6d41d821b4c64b8",
+  "v6/resnet18_cbam1_pre1_bal0_hyb1_v6_r4/preds_test.csv.gz": "966c0608176b3a878c557471635a270e15ab501003a14abde891a6753d956c8c",
+  "v6/efficientnet_b0_cbam1_pre1_bal0_hyb1_v6_r0/preds_test.csv.gz": "c07ed4af631d93c7ad5257e891d120cacb8c114cdc05074330d9ad65ca46b66e",
+  "v6/efficientnet_b0_cbam1_pre1_bal0_hyb1_v6_r1/preds_test.csv.gz": "bb297344f830780e495f52ad0d5916ec07e787639ea464412f8e96f918e552e4",
+  "v6/efficientnet_b0_cbam1_pre1_bal0_hyb1_v6_r2/preds_test.csv.gz": "820b6b40a33bee47e727b0d45e556658bb4eb69abe2dd374dfe4319a61ca7276",
+  "v6/efficientnet_b0_cbam1_pre1_bal0_hyb1_v6_r3/preds_test.csv.gz": "c7bf8f0f29050b384c0fee729b713ce23e5f370ec648f9894bc92a29999e3d5b",
+  "v6/efficientnet_b0_cbam1_pre1_bal0_hyb1_v6_r4/preds_test.csv.gz": "443fabb05f3c4ca1d8a985e0f6f9830114f36e94d330f85282c5e60fc68f5a04",
+  "v6/convnext_tiny_cbam1_pre1_bal0_hyb1_v6_r0/preds_test.csv.gz": "ba04bdaeeaabed72350afd255813f723a6bdb573a70e2843b4be38d74ea9fa59",
+  "v6/convnext_tiny_cbam1_pre1_bal0_hyb1_v6_r1/preds_test.csv.gz": "4efacab3283c2971ac0d69f0ccb68ca9f32020e5a07f04fa5f841cc4efa4b241",
+  "v6/convnext_tiny_cbam1_pre1_bal0_hyb1_v6_r2/preds_test.csv.gz": "59d7e7e83cf81794dee21b2034d87bfddd3e1955d876d2f0169e15cfd4b46a80",
+  "v6/convnext_tiny_cbam1_pre1_bal0_hyb1_v6_r3/preds_test.csv.gz": "e5f13086c34b94279584f5af679810905f736f8a600a0550b7de23077ba177a3",
+  "v6/convnext_tiny_cbam1_pre1_bal0_hyb1_v6_r4/preds_test.csv.gz": "d7e45bddd372c31a1ba86dee8f0434628daa701114d9e8d902f6d00cd38e4b6d",
+  "code/p3_dac_trung.py": "631c013a165ee13540b411236186c8dc81eb19fff8b4eb56ce21a8bdc5039aba",
+  "code/p3_pilot.py": "914318251d086c04932404166e24fcf39dc10c8dab8372382a7027fcab7a0380"
+ },
+ "ghi_chu": "Ket qua pilot P3 (ket luan theo quy tac chot truoc). Khong sua cac file nay; doi bat cu gi = pilot moi, --out moi."
+}

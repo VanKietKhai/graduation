@@ -108,7 +108,7 @@ v6 + P3 cao hơn trên HUST nhưng không được đổi thành hệ cuối, v�
 5. **Fold test trong miền đã được dùng lại** qua nhiều phiên bản, nên điểm trong miền có thể hơi lạc quan. Accuracy bản ghi được chọn làm chỉ số chính sau khi đã xem kết quả v5.
 6. **Dữ liệu chưa cân đối:** PU chiếm khoảng 88% số cửa sổ; CWRU chỉ có 1 vòng bi bình thường, ghi ở tần số lấy mẫu khác với file lỗi.
 7. **Kết quả chưa đồng đều:** vòng 2 đạt .700, vòng 3 và 4 khoảng .75, trong khi vòng 0 và 1 trên .83. Mỗi cấu hình chỉ train với một seed.
-8. **Chưa chắc đã vượt 75%:** số trong miền .778 có khoảng tin cậy 95% [.716, .840], khoảng này chứa .75, nên chưa khẳng định được là đã đạt mục tiêu 75%.
+8. **Chưa chắc đã vượt 75%:** số trong miền .778 có khoảng tin cậy 95% [.712, .841], khoảng này chứa .75, nên chưa khẳng định được là đã đạt mục tiêu 75%. Cách tính và mốc so sánh: [`ket_qua/bang_chung/`](../ket_qua/bang_chung/README.md).
 9. **Seed và độ dao động:** đến v5 dùng seed 42, từ v6 dùng seed 2026, mỗi cấu hình chỉ một seed. Chênh lệch giữa các phiên bản liền nhau (thường .01–.04) nhỏ hơn độ lệch giữa 5 vòng (.10–.13), nên nhiều mức tăng chưa tách được khỏi dao động ngẫu nhiên.
 10. **Lỗi bi chỉ có ở CWRU (4 vòng bi) và Ottawa (5 vòng bi).** PU và MFPT không có lỗi bi, nên mô hình học lỗi bi từ ít máy.
 11. **Vòng 2 không có MFPT trong test**, nên điểm "đều bộ" của vòng này là trung bình 3 bộ, không phải 4. CWRU normal (1 vòng bi) nằm ở fold 2, nên ở vòng 1 và vòng 2 tập train không có mẫu CWRU normal nào.

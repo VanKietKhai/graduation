@@ -31,6 +31,7 @@ Chỉ số 1 = `macro_f1_mean_snr` trong file test, trung bình 5 vòng. Nhóm b
 |---|---|---|
 | `khoa/` | File khóa chọn phiên bản v4.1 đến v6, v9a, v9b | 3, 8 |
 | `tong_hop/` | Bảng tổng hợp từng bản, accuracy bản ghi v5 và v6 (giao thức 1) | 3 |
+| `p3_pilot/` | v6 + P3 giao thức 1 (.778 [.715, .840]): đăng ký trước, khóa P3 (SHA256), dự đoán từng bản ghi, khoảng tin cậy | 4 |
 | `p3_p2_v6/` | v6 + P3 giao thức 2 (.780), kèm dự đoán từng bản ghi | 4 |
 | `ensemble_v8/` | Ghép 3 CNN v8 | 10 |
 | `ab_phieu_p3/` | Thử giảm phiếu P3, dừng ở val | 12 |

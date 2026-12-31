@@ -1,0 +1,85 @@
+{
+ "params": {
+  "rec": 22,
+  "train_copies": 3,
+  "seed": 2026,
+  "steps": 500,
+  "val_snr": [
+   10,
+   0,
+   -10
+  ],
+  "train_pu_cap": true,
+  "val_pu_cap": true,
+  "rpm_jitter": 0.02,
+  "variants": [
+   "lr_hc",
+   "lr_tho",
+   "mlp_hc",
+   "mlp_tho"
+  ],
+  "tie": 0.005,
+  "bands": [
+   [
+    500.0,
+    5800.0
+   ],
+   [
+    500.0,
+    1000.0
+   ],
+   [
+    670.2055242877091,
+    1340.4110485754181
+   ],
+   [
+    898.350889571526,
+    1796.701779143052
+   ],
+   [
+    1204.1594578792287,
+    2408.3189157584575
+   ],
+   [
+    1614.0686415879059,
+    3228.1372831758117
+   ],
+   [
+    2163.515440343546,
+    4327.030880687092
+   ],
+   [
+    2900.0,
+    5800.0
+   ]
+  ],
+  "nfft": 8192,
+  "fmax": 1000.0,
+  "peak_rel": 0.02,
+  "bg_rel": 0.2,
+  "min_base": 5,
+  "fusion": "log_softmax(mean window log p_v6) + log p_P3, 1:1",
+  "go_delta": 0.03,
+  "go_pairs": 10,
+  "groups": "resnet18_cbam1_pre1_bal0_hyb1_v6,efficientnet_b0_cbam1_pre1_bal0_hyb1_v6,convnext_tiny_cbam1_pre1_bal0_hyb1_v6",
+  "rounds": "0,1,2,3,4"
+ },
+ "params_sha": "566bc04f8a69c864d66d298fa73bc79219ddc1e828daf87eaf025d40e09be6c6",
+ "manifest_sha256": "ad38e16b84401716225e24710ad420be5547377e261ab85dbca541ab8b7f0023",
+ "code_sha": "2cd2663cda9c3768936948724359e5476b53ab9184deda2be475ebf059ee2b34",
+ "chon": {
+  "0": "lr_hc",
+  "1": "lr_hc",
+  "2": "mlp_hc",
+  "3": "mlp_hc",
+  "4": "mlp_hc"
+ },
+ "v6_rieng": {
+  "resnet18_cbam1_pre1_bal0_hyb1_v6": 0.718388385137537,
+  "efficientnet_b0_cbam1_pre1_bal0_hyb1_v6": 0.7116736095342404,
+  "convnext_tiny_cbam1_pre1_bal0_hyb1_v6": 0.7076188427199974
+ },
+ "quy_tac": "Delta TB 3 mo hinh >= +0.03 va Delta>0 o >= 10/15 cap -> DI TIEP; 0<Delta<0.03 -> GHI NHAN; <=0 -> DUNG",
+ "chi_so": "accuracy ban ghi (22 cua so), TB deu cac bo, TB sach/10/5/0 dB, TB 5 vong",
+ "thoi_diem": "2026-12-14 17:24:34"
+}

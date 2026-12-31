@@ -1,0 +1,239 @@
+{
+ "0": {
+  "chon": "lr_hc",
+  "val": {
+   "lr_hc": 0.7308,
+   "lr_tho": 0.6389,
+   "mlp_hc": 0.7216,
+   "mlp_tho": 0.6282
+  },
+  "hieu_chinh": {
+   "cwru": "rieng (17 ban ghi, 1 vong bi)",
+   "mfpt": "rieng (9 ban ghi, 1 vong bi)",
+   "ottawa": "rieng (80 ban ghi, 16 vong bi)",
+   "pu": "rieng (200 ban ghi, 5 vong bi)"
+  },
+  "nen_vong_bi": [
+   "cwru:Normal",
+   "mfpt:1",
+   "ottawa:1",
+   "ottawa:11",
+   "ottawa:12",
+   "ottawa:13",
+   "ottawa:14",
+   "ottawa:16",
+   "ottawa:17",
+   "ottawa:18",
+   "ottawa:2",
+   "ottawa:20",
+   "ottawa:3",
+   "ottawa:5",
+   "ottawa:6",
+   "ottawa:7",
+   "ottawa:8",
+   "ottawa:9",
+   "pu:K001",
+   "pu:K002",
+   "pu:K003",
+   "pu:K004",
+   "pu:K005"
+  ],
+  "n_ban_ghi_train": 1041,
+  "n_ban_ghi_val": 354,
+  "train_bo": {
+   "pu": 680,
+   "cwru": 197,
+   "ottawa": 150,
+   "mfpt": 14
+  }
+ },
+ "1": {
+  "chon": "lr_hc",
+  "val": {
+   "lr_hc": 0.6913,
+   "lr_tho": 0.6027,
+   "mlp_hc": 0.6741,
+   "mlp_tho": 0.6383
+  },
+  "hieu_chinh": {
+   "cwru": "rieng (17 ban ghi, 1 vong bi)",
+   "mfpt": "GOP (bo nay chi co 0 ban ghi normal sach trong train+val)",
+   "ottawa": "rieng (80 ban ghi, 16 vong bi)",
+   "pu": "rieng (200 ban ghi, 5 vong bi)"
+  },
+  "nen_vong_bi": [
+   "cwru:Normal",
+   "ottawa:1",
+   "ottawa:10",
+   "ottawa:11",
+   "ottawa:12",
+   "ottawa:14",
+   "ottawa:15",
+   "ottawa:16",
+   "ottawa:17",
+   "ottawa:18",
+   "ottawa:19",
+   "ottawa:3",
+   "ottawa:4",
+   "ottawa:5",
+   "ottawa:6",
+   "ottawa:8",
+   "ottawa:9",
+   "pu:K002",
+   "pu:K003",
+   "pu:K004",
+   "pu:K005",
+   "pu:K006"
+  ],
+  "n_ban_ghi_train": 1073,
+  "n_ban_ghi_val": 327,
+  "train_bo": {
+   "pu": 720,
+   "cwru": 180,
+   "ottawa": 150,
+   "mfpt": 23
+  }
+ },
+ "2": {
+  "chon": "mlp_hc",
+  "val": {
+   "lr_hc": 0.6696,
+   "lr_tho": 0.6442,
+   "mlp_hc": 0.7622,
+   "mlp_tho": 0.6897
+  },
+  "hieu_chinh": {
+   "cwru": "GOP (bo nay chi co 0 ban ghi normal sach trong train+val)",
+   "mfpt": "rieng (9 ban ghi, 1 vong bi)",
+   "ottawa": "rieng (80 ban ghi, 16 vong bi)",
+   "pu": "rieng (200 ban ghi, 5 vong bi)"
+  },
+  "nen_vong_bi": [
+   "mfpt:1",
+   "ottawa:10",
+   "ottawa:12",
+   "ottawa:13",
+   "ottawa:14",
+   "ottawa:15",
+   "ottawa:17",
+   "ottawa:18",
+   "ottawa:19",
+   "ottawa:2",
+   "ottawa:20",
+   "ottawa:3",
+   "ottawa:4",
+   "ottawa:5",
+   "ottawa:6",
+   "ottawa:7",
+   "ottawa:8",
+   "pu:K001",
+   "pu:K003",
+   "pu:K004",
+   "pu:K005",
+   "pu:K006"
+  ],
+  "n_ban_ghi_train": 1070,
+  "n_ban_ghi_val": 357,
+  "train_bo": {
+   "pu": 720,
+   "cwru": 180,
+   "ottawa": 145,
+   "mfpt": 25
+  }
+ },
+ "3": {
+  "chon": "mlp_hc",
+  "val": {
+   "lr_hc": 0.7577,
+   "lr_tho": 0.6371,
+   "mlp_hc": 0.7812,
+   "mlp_tho": 0.6872
+  },
+  "hieu_chinh": {
+   "cwru": "rieng (17 ban ghi, 1 vong bi)",
+   "mfpt": "rieng (9 ban ghi, 1 vong bi)",
+   "ottawa": "rieng (80 ban ghi, 16 vong bi)",
+   "pu": "rieng (160 ban ghi, 4 vong bi)"
+  },
+  "nen_vong_bi": [
+   "cwru:Normal",
+   "mfpt:1",
+   "ottawa:1",
+   "ottawa:10",
+   "ottawa:11",
+   "ottawa:13",
+   "ottawa:14",
+   "ottawa:15",
+   "ottawa:16",
+   "ottawa:17",
+   "ottawa:19",
+   "ottawa:2",
+   "ottawa:20",
+   "ottawa:3",
+   "ottawa:4",
+   "ottawa:6",
+   "ottawa:7",
+   "ottawa:9",
+   "pu:K001",
+   "pu:K002",
+   "pu:K004",
+   "pu:K006"
+  ],
+  "n_ban_ghi_train": 1040,
+  "n_ban_ghi_val": 357,
+  "train_bo": {
+   "pu": 680,
+   "cwru": 197,
+   "ottawa": 145,
+   "mfpt": 18
+  }
+ },
+ "4": {
+  "chon": "mlp_hc",
+  "val": {
+   "lr_hc": 0.7361,
+   "lr_tho": 0.706,
+   "mlp_hc": 0.756,
+   "mlp_tho": 0.7198
+  },
+  "hieu_chinh": {
+   "cwru": "rieng (17 ban ghi, 1 vong bi)",
+   "mfpt": "rieng (9 ban ghi, 1 vong bi)",
+   "ottawa": "rieng (80 ban ghi, 16 vong bi)",
+   "pu": "rieng (200 ban ghi, 5 vong bi)"
+  },
+  "nen_vong_bi": [
+   "cwru:Normal",
+   "mfpt:1",
+   "ottawa:1",
+   "ottawa:10",
+   "ottawa:11",
+   "ottawa:12",
+   "ottawa:13",
+   "ottawa:15",
+   "ottawa:16",
+   "ottawa:18",
+   "ottawa:19",
+   "ottawa:2",
+   "ottawa:20",
+   "ottawa:4",
+   "ottawa:5",
+   "ottawa:7",
+   "ottawa:8",
+   "ottawa:9",
+   "pu:K001",
+   "pu:K002",
+   "pu:K003",
+   "pu:K005",
+   "pu:K006"
+  ],
+  "n_ban_ghi_train": 1038,
+  "n_ban_ghi_val": 359,
+  "train_bo": {
+   "pu": 680,
+   "cwru": 197,
+   "ottawa": 145,
+   "mfpt": 16
+  }
+ }
+}
