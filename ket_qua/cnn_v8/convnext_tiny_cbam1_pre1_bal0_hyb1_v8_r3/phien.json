@@ -1,0 +1,8 @@
+{
+  "phien": "K16_V8_CNX",
+  "backbone": "convnext_tiny",
+  "round": 3,
+  "extra": "--hybrid on --recipe v8 --noise-split noise_split.json --seed 2026",
+  "returncode": 0,
+  "ket_thuc": "2026-12-16 19:54:46"
+}

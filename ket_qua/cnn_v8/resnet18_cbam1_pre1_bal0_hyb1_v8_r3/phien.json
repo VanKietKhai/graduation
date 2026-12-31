@@ -1,0 +1,8 @@
+{
+  "phien": "K15_V8_A2_R18",
+  "backbone": "resnet18",
+  "round": 3,
+  "extra": "--hybrid on --recipe v8 --noise-split noise_split.json --seed 2026",
+  "returncode": 0,
+  "ket_thuc": "2026-12-15 13:13:45"
+}
