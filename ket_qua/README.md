@@ -24,6 +24,7 @@ Hệ cuối: **CWT Morlet + CNN v8, ghép 1:1 với nhánh vật lý P3**. Các 
 | `trong_mien/` | Tổng hợp v8, accuracy bản ghi, kết quả ghép P3 |
 | `bang_chung/` | Khoảng tin cậy của v8 + P3 trong miền, mốc so sánh đơn giản, độ nhạy theo số cửa sổ và độ nhạy cảm biến ([README](bang_chung/README.md)) |
 | `hust/` | Đăng ký trước, kết quả, khoảng tin cậy và khóa HUST |
+| `sdust/` | Chấm hệ đã khóa trên máy lạ thứ hai SDUST, 31/12 ([README](sdust/README.md)) |
 | `bao_ve/` | `so_bao_ve.md`: precision/recall/F1 từng lớp, ma trận nhầm lẫn, độ trễ CPU |
 | `sau_hust/` | Thí nghiệm sau HUST (23/12): luật và kết quả giảm phiếu P3 khi nhiễu gần −10 dB (`quy_tac_giam_p3.json`, `giam_p3_chon.json`, `giam_p3_test.json`). Thư mục con `tau_adabn/`: file gốc của τ = 0,5 và AdaBN (luật khóa, đăng ký trước, khóa lần chấm, kết quả HUST, chọn τ, τ trong miền, AdaBN) |
 | `lich_su/` | Số gốc của v4.1, v4.2, v5, v6, v7, v9, ablation và các thí nghiệm phụ ([README](lich_su/README.md)) |

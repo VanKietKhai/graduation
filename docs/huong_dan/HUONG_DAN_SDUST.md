@@ -1,6 +1,6 @@
 # Chấm hệ cuối trên máy mới SDUST (một lần)
 
-Luật khóa: [`src/model/quy_tac_sdust.json`](../../src/model/quy_tac_sdust.json), đưa lên GitHub **trước** khi chấm. Trạng thái: chưa chấm.
+Luật khóa: [`src/model/quy_tac_sdust.json`](../../src/model/quy_tac_sdust.json), đưa lên GitHub **trước** khi chấm. Trạng thái: đã chấm một lần ngày 31/12/2026, không chấm lại. Kết quả: [ket_qua/sdust](../../ket_qua/sdust/README.md).
 
 ## Dữ liệu
 

@@ -83,7 +83,7 @@ python train.py --store <store_v41> --out result --backbone resnet18 --round 0 \
 Thứ tự: `summarize.py --v9 --dung-som` → `p3_hust.py --chuan-bi` → `score_hust.py ...` (lệnh do H1 in ra) → `p3_hust.py --cham`.
 Chi tiết: [`docs/huong_dan/HUONG_DAN_HUST.md`](../../docs/huong_dan/HUONG_DAN_HUST.md).
 
-## 7b. SDUST – máy mới thứ hai, luật đã khóa, chưa chấm
+## 7b. SDUST – máy mới thứ hai, luật khóa trước, đã chấm một lần (31/12)
 
 | File | Việc |
 |---|---|

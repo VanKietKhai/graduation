@@ -21,8 +21,9 @@ Cập nhật: 23/12/2026. Đây là bản đọc chính, chỉ giữ hệ cuối
 - **Hệ cuối là v8 + P3:** CNN đọc ảnh CWT Morlet kèm 53 đặc trưng vật lý, ghép 1:1 với nhánh vật lý P3.
 - **Trong miền (vòng bi mới, 4 bộ dữ liệu): accuracy bản ghi .778.** Tính gộp chung mọi bản ghi thì là .744.
 - **Trên máy khác (HUST): .730**, khoảng tin cậy 95% là [.601, .852]. Đây vẫn là số chính.
-- **Cải tiến sau (23/12): hiệu chỉnh CNN τ = 0,5** theo tỉ lệ lớp lúc train, chọn trên HUST 6204/6205. HUST 6206–6208 đạt .827 (khoảng tin cậy 95%: .681–.957), trong miền .781. Đây là kết quả sau khi đã xem HUST nên cần xác nhận trên dữ liệu mới (mục 6b).
-- **P3 là phần giúp nhiều nhất khi sang máy mới:** CNN riêng chỉ đạt .483 trên HUST.
+- **Cải tiến sau (23/12): hiệu chỉnh CNN τ = 0,5** theo tỉ lệ lớp lúc train, chọn trên HUST 6204/6205. HUST 6206–6208 đạt .827 (khoảng tin cậy 95%: .681–.957), trong miền .781. Đây là kết quả sau khi đã xem HUST nên cần xác nhận trên dữ liệu mới (mục 6b); SDUST đã xác nhận chiều tăng (mục 6c).
+- **Máy lạ thứ hai (SDUST, 31/12): .733**, khoảng tin cậy 95% là [.684, .799]. Luật khóa trước, chấm một lần. Có τ = 0,5 thì đạt .813 (mục 6c).
+- **P3 là phần giúp nhiều nhất khi sang máy mới:** CNN riêng chỉ đạt .483 trên HUST và .414 trên SDUST. Trên SDUST, P3 đứng riêng (.833) còn cao hơn hệ ghép.
 - Khó khăn lớn nhất còn lại là **vòng bi chưa từng thấy**, không phải thiếu dung lượng mô hình.
 
 ## 2. Bài toán và dữ liệu
@@ -104,7 +105,7 @@ v6 + P3 cao hơn trên HUST nhưng không được đổi thành hệ cuối, v�
 1. **HUST không hoàn toàn mới với nhóm.** Hệ v8 + P3 được chấm trên HUST một lần sau khi chốt (18/12). Ngày 23/12 chấm thêm một lần cho τ và các biến thể đã đăng ký trước. Tính cả hệ cũ, tập 6206–6208 đã được xem 3 lần. Ngoài ra, một hệ cũ, trước khi làm lại từ đầu ngày 1/12, đã được đánh giá trên HUST vào tháng 11/2026 và có thí nghiệm thích nghi trên đó. Nhóm vì vậy đã biết CNN yếu ở lỗi bi trên HUST trước khi thiết kế P3.
 2. **CNN riêng không nhận ra lỗi bi trên HUST** (recall 0, kể cả khi có τ). Phần nhận ra được là nhờ P3. Có τ, hệ ghép tăng recall bi từ .340 lên .936, đổi lại vòng ngoài giảm từ .750 xuống .685.
 3. **P3 cũng có mặt hại.** Ở −10 dB, hệ ghép thấp hơn CNN riêng (.588 so với .626). Trong miền, recall lỗi bi giảm từ .82–.87 xuống khoảng .50 sau khi ghép; có τ thì lên .584 (từ .499), nhưng −5 dB giảm từ .728 xuống .716 và −10 dB từ .588 xuống .566. Đã thử tự giảm phiếu P3 khi nhiễu mạnh, nhưng bộ đoán nhiễu báo nhầm 22,9% bản ghi nhiễu nhẹ trên val (cho phép 10%), nên dừng trước khi mở test ([phụ lục mục 12](BAO_CAO_KET_QUA.md)).
-4. **Số chính trên HUST không phải số cao nhất.** P3 riêng với mốc khỏe gộp (nền B) đạt .871, luật vật lý không học đạt .750. Cả hai chỉ là quan sát sau khi chấm.
+4. **Số chính trên máy lạ không phải số cao nhất.** Trên SDUST, P3 riêng đạt .833 và luật vật lý đạt .791, đều cao hơn hệ ghép .733. Trên HUST, P3 riêng với mốc khỏe gộp (nền B) đạt .871, luật vật lý không học đạt .750. Cả hai chỉ là quan sát sau khi chấm.
 5. **Fold test trong miền đã được dùng lại** qua nhiều phiên bản, nên điểm trong miền có thể hơi lạc quan. Accuracy bản ghi được chọn làm chỉ số chính sau khi đã xem kết quả v5.
 6. **Dữ liệu chưa cân đối:** PU chiếm khoảng 88% số cửa sổ; CWRU chỉ có 1 vòng bi bình thường, ghi ở tần số lấy mẫu khác với file lỗi.
 7. **Kết quả chưa đồng đều:** vòng 2 đạt .700, vòng 3 và 4 khoảng .75, trong khi vòng 0 và 1 trên .83. Mỗi cấu hình chỉ train với một seed.
@@ -140,18 +141,37 @@ Lớp bi chỉ chiếm khoảng 2,6% dữ liệu train nên CNN hiếm khi đoá
 
 Code: `src/model/tn_*.py` ([README mục 9](../src/model/README.md)).
 
+## 6c. Máy lạ thứ hai: SDUST (31/12/2026)
+
+SDUST là máy chưa từng dùng để train hay chọn gì. Hệ v8 + P3 đã khóa, luật đưa lên GitHub trước, chấm một lần: 10 vòng bi 6205, 5 tốc độ, 450 bản ghi mỗi mức nhiễu.
+
+| Accuracy bản ghi, sạch..0 dB | HUST 6206–6208 | SDUST |
+|---|---|---|
+| CNN riêng | .483 | .414 |
+| P3 riêng | .712 | .833 |
+| **CNN + P3 (số chính)** | **.730** | **.733** [.684, .799] |
+| CNN + P3, τ = 0,5 | .827 | .813 [.765, .877] |
+| Luật vật lý, không học | .750 | .791 |
+
+- **P3 giúp CNN trên cả hai máy lạ:** trên SDUST +.319, khoảng tin cậy 95% từ +.264 đến +.380.
+- **τ = 0,5 được xác nhận** trên máy không dùng để chọn τ: accuracy +.080, recall lỗi bi từ .221 lên .557.
+- **CNN chưa giúp P3 trên máy lạ.** Trên SDUST hệ ghép kém P3 riêng .100 [−.131, −.065], vì CNN không nhận ra bản ghi lỗi bi nào. Lợi ích của việc ghép so với P3 riêng mới chỉ thấy rõ trong miền (+.048).
+- **P3 cần đúng thông số vòng bi.** Tài liệu SDUST ghi 9 bi, tín hiệu cho thấy 10 bi. Dùng thông số trong tài liệu thì hệ ghép chỉ đạt .535.
+- Chỉ có 1 vòng bi khỏe, vừa làm mốc vừa được chấm ở tải khác, nên recall bình thường có thể lạc quan. Đủ giới hạn: [ket_qua/sdust](../ket_qua/sdust/README.md).
+
 ## 7. Hướng tiếp theo
 
-- Thu thêm dữ liệu từ máy mới, nhất là lỗi bi, để kiểm chứng lại v6 + P3, v8 + P3 và τ = 0,5 (.827 chưa được xác nhận trên dữ liệu độc lập).
+- Thu thêm dữ liệu từ máy mới, nhất là lỗi bi, để kiểm chứng lại v6 + P3, v8 + P3 và τ = 0,5.
 - Làm bộ đoán mức nhiễu ít báo nhầm hơn để giảm phiếu P3 khi nhiễu mạnh, rồi kiểm tra trên dữ liệu mới.
 - Kiểm tra trên giàn 608 khi có đủ thông số vòng bi.
-- τ = 0,5 đã đưa vào demo nhưng là cải tiến sau HUST; các cách cùng đợt đã bị loại (AdaBN, P3 hai tầng, trọng số CNN .75, mục 6b). Cần xác nhận .827 trên dữ liệu mới trước khi coi τ là một phần của hệ chính.
+- τ = 0,5 đã đưa vào demo nhưng là cải tiến sau HUST; các cách cùng đợt đã bị loại (AdaBN, P3 hai tầng, trọng số CNN .75, mục 6b). SDUST đã xác nhận τ có ích trên máy không dùng để chọn τ (mục 6c), nhưng số chính vẫn là hệ không τ.
 
 ## 8. Tìm bằng chứng ở đâu
 
 | Cần gì | Ở đâu |
 |---|---|
 | Số liệu, cấu hình, file khóa của hệ cuối | [ket_qua/](../ket_qua/README.md) |
+| Kết quả SDUST đầy đủ | [ket_qua/sdust](../ket_qua/sdust/README.md) |
 | Kết quả HUST đầy đủ | [p3_hust_ket_qua.md](../ket_qua/hust/p3_hust_ket_qua.md) |
 | Luật và quyết định chọn v8 | [summary_v8.md](../ket_qua/trong_mien/summary_v8.md), [selection_v8.json](../ket_qua/khoa/selection_v8.json) |
 | Precision, recall, ma trận nhầm lẫn, độ trễ | [so_bao_ve.md](../ket_qua/bao_ve/so_bao_ve.md) |
