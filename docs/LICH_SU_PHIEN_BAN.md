@@ -73,3 +73,4 @@ Hệ cuối dùng để chấm HUST: **v8 (CNN chính) + P3 (bổ trợ)**.
 | 27/12 | `1d070e0`, `d375609` | Sửa lệch nhỏ (.781, hai số .778, đường dẫn kết quả, registry); bổ sung giới hạn (CBAM, seed, lỗi bi, vòng 2, KTC chứa .75) |
 | 27/12 | `f755f2f` | Dọn: file .bat cũ vào `src/model/luu_tru/`, tài liệu tuần 1 và `configs/base.yaml` vào `docs/luu_tru/`; bỏ import và biến không dùng (không đổi hành vi); requirements bỏ scikit-learn, seaborn, PyYAML |
 | 29/12 | nhánh `final` | Gộp `aip491-code-v9` và `gian-608-v8`; tab Giàn 608 đọc trực tiếp ESP32 qua USB (sóng piezo, mic, CWT, chẩn đoán, lưu bản thu). Chưa chạy với ESP32 thật |
+| 31/12 | nhánh `final` | Demo: khung kết luận lớn (tốt / hỏng / chưa chắc chắn, loại lỗi, phần trăm lỗi), báo khi CNN và P3 chọn khác nhau; nhãn chỉ dùng khi lưu bản thu |

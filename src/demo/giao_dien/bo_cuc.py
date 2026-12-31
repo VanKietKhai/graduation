@@ -36,16 +36,17 @@ def _o_ket_noi(gian: X.Gian) -> tuple:
         nut_noi = gr.Button("Kết nối", size="sm", min_width=90)
         nut_ngat = gr.Button("Ngắt", size="sm", min_width=70)
         nut_cong = gr.Button("Tìm lại cổng", size="sm", min_width=100)
-    with gr.Row():
-        tt_nhan = gr.Dropdown([("Không rõ", ""), *zip(H.TEN_NGAN, SL.CLASSES)], value="", label="Nhãn thật", min_width=120)
-        tt_ma = gr.Textbox("b01", label="Mã vòng bi", min_width=90)
-    return cong, nut_noi, nut_ngat, nut_cong, tt_nhan, tt_ma
+    return cong, nut_noi, nut_ngat, nut_cong
 
 
 def _o_luu() -> tuple:
+    """Nhan chi ghi kem ban thu; chan doan tu phan loai, khong can chon."""
+    with gr.Row():
+        tt_nhan = gr.Dropdown([("Không rõ", ""), *zip(H.TEN_NGAN, SL.CLASSES)], value="", label="Nhãn bản thu (nếu biết)", min_width=120)
+        tt_ma = gr.Textbox("b01", label="Mã vòng bi", min_width=90)
     tu_ghi = gr.Checkbox(False, label="Tự ghi và lưu cả lượt chạy")
     nut_luu = gr.Button("Lưu 10 giây gần nhất", size="sm")
-    return tu_ghi, nut_luu
+    return tt_nhan, tt_ma, tu_ghi, nut_luu
 
 
 def _noi_truc_tiep(gian: X.Gian, cong, nut_noi, nut_ngat, nut_cong, tt_nhan, tt_ma, tu_ghi, nut_luu, gian_goc) -> None:
@@ -88,9 +89,9 @@ def build_song(gian: X.Gian) -> gr.Blocks:
     with gr.Blocks(title="Giàn 608 trực tiếp") as demo:
         with gr.Sidebar(width=372, open=True, elem_classes="sidebar"):
             _muc(1, "Kết nối giàn")
-            cong, nut_noi, nut_ngat, nut_cong, tt_nhan, tt_ma = _o_ket_noi(gian)
+            cong, nut_noi, nut_ngat, nut_cong = _o_ket_noi(gian)
             _muc(2, "Lưu bản thu")
-            tu_ghi, nut_luu = _o_luu()
+            tt_nhan, tt_ma, tu_ghi, nut_luu = _o_luu()
             gian_goc = gr.Textbox(gian.thu_muc, label="Thư mục bản thu", placeholder="~/Documents/GianThu608/du_lieu_web")
         with gr.Row(elem_id="hang-dau", elem_classes="kinh"):
             gr.HTML(H.header(None))
@@ -148,9 +149,9 @@ def build(goi: SL.GoiDemo, chi_tiet: bool = False, gian: X.Gian | None = None) -
                     gian_nguon = gr.Radio([("Trực tiếp", "truc_tiep"), ("Bản thu đã lưu", "ban_thu")], value="truc_tiep",
                                           label="Nguồn", show_label=False)
                     with gr.Column() as o_tt:
-                        cong, nut_noi, nut_ngat, nut_cong, tt_nhan, tt_ma = _o_ket_noi(gian)
+                        cong, nut_noi, nut_ngat, nut_cong = _o_ket_noi(gian)
                         tu_cd = gr.Checkbox(False, label="Tự chẩn đoán liên tục")
-                        tu_ghi, nut_luu = _o_luu()
+                        tt_nhan, tt_ma, tu_ghi, nut_luu = _o_luu()
                     with gr.Column(visible=False) as o_bt:
                         ds_g = gian.danh_sach()
                         gian_bt = gr.Dropdown(ds_g, value=ds_g[0][1] if ds_g else None, label="Bản thu (mới nhất ở trên)")
@@ -182,13 +183,13 @@ def build(goi: SL.GoiDemo, chi_tiet: bool = False, gian: X.Gian | None = None) -
             gr.HTML(H.header(goi))
             nut_che_do = gr.Button("Sáng / tối", size="sm", elem_id="nut-che-do", scale=0)
 
+        with gr.Column(elem_classes=["the", "the-kq"]):
+            tong_quan = gr.HTML(H.trong())
+
         with gr.Column(visible=False, elem_classes=["the"]) as the_tt:
             _tieu_the("Giàn 608 trực tiếp")
             gr.HTML(H.truc_tiep())
         hen_gio = gr.Timer(4.0, active=False)
-
-        with gr.Column(elem_classes=["the", "the-kq"]):
-            tong_quan = gr.HTML(H.trong())
 
         with gr.Row(equal_height=False):
             with gr.Column(scale=5, min_width=320, elem_classes=["the", "the-kq"]):

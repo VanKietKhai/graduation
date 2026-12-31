@@ -190,3 +190,20 @@ def test_cong_sai_bao_loi():
     with pytest.raises(ValueError) as ex:
         kn.noi("/dev/khong_co_cong_nay")
     assert TT.loi_viet(str(ex.value))[0] == "Không mở được cổng." and kn.trang_thai == "tat"
+
+
+# ---------------------------------------------------------------- khung ket luan
+@pytest.mark.parametrize("p,cnn,muc,so", [
+    ([.98, .01, .01, 0], 0, "khoe", "2"), ([.03, .9, .05, .02], 1, "hong", "97"), ([0, .1, .1, .8], 3, "hong", "100"),
+    ([.4, .3, .2, .1], 0, "chua_ro", "60"), ([.3, .1, .45, .15], 2, "chua_ro", "70")])
+def test_khung_ket_luan(p, cnn, muc, so):
+    pytest.importorskip("torch")
+    pytest.importorskip("gradio")
+    sys.path.insert(0, str(ROOT / "src" / "demo"))
+    from giao_dien import the_html as H
+    k = int(np.argmax(p))
+    kq = {"lop": k, "cuoi": np.array(p), "gop": np.array(p), "cnn": np.eye(4)[cnn], "p3": np.eye(4)[k], "p_cua_so": np.eye(4)[[k] * 22]}
+    h = H.tong_quan(kq, dap_an=None, canh_bao=[], phu_de="", giay=1, thiet_bi="cpu", bb="resnet18")
+    assert H.ket_luan(kq)[0] == muc and f"vd-{muc}" in h and f'data-so="{so}"' in h and H.SL.TEN_LOP[k] in h
+    khac = dict(kq, cnn=np.eye(4)[(k + 1) % 4])
+    assert muc == "chua_ro" or "Nên đo lại" in H.ket_luan(khac)[2]

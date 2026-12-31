@@ -23,7 +23,7 @@ python app.py
 1. Đóng web giám sát cũ và Serial Monitor: mỗi lúc chỉ một chương trình mở được cổng.
 2. Vào tab **Giàn 608**, để nguồn **Trực tiếp**, chọn cổng rồi bấm **Kết nối**. Demo tự nhận 1.000.000 hoặc 2.000.000 baud.
 3. Bật motor, chỉnh tới khi số vòng quay báo đúng tốc độ (1730–1797 vòng/phút). Màn hình hiện sóng piezo, sóng mic và ảnh CWT đang chạy.
-4. Bấm **Chẩn đoán** để chấm các giây gần nhất, hoặc bật **Tự chẩn đoán liên tục**. Mỗi bản ghi dài 1,96 giây.
+4. Bấm **Chẩn đoán** để chấm các giây gần nhất, hoặc bật **Tự chẩn đoán liên tục**. Mỗi bản ghi dài 1,96 giây. Không cần chọn trước loại lỗi: một lần chẩn đoán xét cả bốn khả năng, hiện kết luận và phần trăm lỗi (tổng xác suất ba loại lỗi).
 5. **Lưu 10 giây gần nhất** hoặc bật **Tự ghi và lưu cả lượt chạy** để có bản thu cho các bước dưới. Bản thu cùng dạng với web giám sát cũ (`piezo.wav`, `mic.wav`, `thong_tin.json`), không kèm ảnh CWT từng cửa sổ.
 
 Máy chưa có `demo_models` vẫn chạy được `python app.py`: demo chỉ mở màn hình sóng và phần lưu bản thu. Khi có mô hình, mở lại demo và chẩn đoán các bản thu đó ở **Bản thu đã lưu**.

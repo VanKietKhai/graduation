@@ -193,18 +193,31 @@ body.dang-chay .the-kq::after { opacity: 1 !important; filter: blur(0) !importan
 body.co-kq .the-kq > * { animation: t-skel-in var(--reveal-dur) var(--reveal-ease) both !important; }
 
 /* ---------------------------------------------------------------- tong quan (ket luan + KPI) */
-.tq { display: grid; grid-template-columns: minmax(260px, 1.05fr) 2fr; gap: 16px; align-items: stretch; }
-.kl { background: var(--mat-2); border: 1px solid var(--vien); border-radius: var(--bo-nho); padding: 16px 20px;
-  position: relative; overflow: hidden; }
-.kl::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--l, var(--nhan)); }
-.kl-nhan { font-size: .8rem; color: var(--chu-phu); }
-.kl-lop { font-size: 2rem; font-weight: 500; color: var(--l); line-height: 1.15; margin-top: 4px; letter-spacing: -.015em; }
+.tq { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+.vd { --k: var(--l-normal); padding: 24px 28px; border-radius: var(--bo-nho); border: 2px solid var(--k);
+  background: color-mix(in srgb, var(--k) 10%, var(--mat)); }
+.vd-hong { --k: var(--do); } .vd-chua_ro { --k: var(--vang-chu); }
+.vd-chinh { display: flex; align-items: center; justify-content: space-between; gap: 16px 32px; flex-wrap: wrap; }
+.vd-nhan { display: inline-block; padding: 4px 14px; border-radius: 99px; background: var(--k); color: var(--mat); font-size: 1rem; font-weight: 600; }
+.vd-ten { font-size: clamp(2.2rem, 4.6vw, 3.8rem); font-weight: 600; line-height: 1.1; letter-spacing: -.02em; color: var(--k); margin-top: 12px; }
+.vd-cau { margin: 8px 0 0; font-size: 1.1rem; color: var(--chu); }
+.vd-so { color: var(--k) !important; margin: 0 !important; }
+.vd-so-chu { font-size: 1.6rem; font-weight: 500; margin-right: 8px; }
+.vd-so .so { color: var(--k) !important; font-size: clamp(4rem, 8vw, 6.5rem) !important; font-weight: 600 !important; line-height: 1; letter-spacing: -.03em; }
+.vd-so .dv { font-size: 2.4rem !important; color: inherit !important; }
+.vd-lop { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 20px; }
+.vd-o { padding: 10px 14px; border-radius: var(--bo-nho); background: var(--mat); border: 1px solid var(--vien); display: grid; gap: 4px; }
+.vd-o > span:first-child { font-size: .9rem; color: var(--chu-phu); }
+.vd-o b { font-size: 1.5rem; font-weight: 500; color: var(--chu); line-height: 1.1; }
+.vd-o .t-progress > i { background: var(--chu-phu); }
+.vd-o.thang { border-color: var(--k); } .vd-o.thang b { color: var(--k); font-weight: 600; }
+.vd-o.thang .t-progress > i { background: var(--k); }
 .kl-tin { display: flex; align-items: baseline; gap: 4px; margin-top: 8px; color: var(--chu); }
 .kl-tin .so { font-size: 1.6rem; font-weight: 500; }
 .kl-tin .dv { font-size: 1rem; color: var(--chu-phu); }
 .kl-tin-chu { font-size: .82rem; color: var(--chu-phu); margin-left: 8px; }
 .kl-phu { font-size: .82rem; color: var(--chu-phu); margin: 12px 0 0; line-height: 1.5; }
-.kpi { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.kpi { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
 .kpi .o { background: var(--mat-2); border: 1px solid var(--vien); border-radius: var(--bo-nho); padding: 12px 16px;
   display: flex; flex-direction: column; gap: 4px; justify-content: center; min-width: 0; }
 .kpi .o span { font-size: .78rem; color: var(--chu-phu); }
@@ -212,7 +225,7 @@ body.co-kq .the-kq > * { animation: t-skel-in var(--reveal-dur) var(--reveal-eas
 .kpi .o em { font-style: normal; font-size: .78rem; color: var(--chu-phu); }
 .kpi .o.dung b, .kpi .o.dung em { color: var(--l-normal); }
 .kpi .o.sai b, .kpi .o.sai em { color: var(--do); }
-.canh-bao { grid-column: 1 / -1; background: var(--vang-nen); border: 1px solid var(--vang-vien); color: var(--vang-chu);
+.canh-bao { margin-top: 8px; background: var(--vang-nen); border: 1px solid var(--vang-vien); color: var(--vang-chu);
   padding: 8px 12px; border-radius: var(--bo-nho); font-size: .85rem; }
 .tq-trong, .tq-loi { grid-template-columns: auto 1fr; align-items: center; padding: 20px; border-radius: var(--bo-nho);
   border: 1px dashed var(--vien); }
@@ -243,7 +256,6 @@ body.co-kq .the-kq > * { animation: t-skel-in var(--reveal-dur) var(--reveal-eas
 .t-progress { position: relative; height: 6px; border-radius: 99px; background: var(--vien); overflow: hidden; }
 .t-progress > i { position: absolute; inset: 0; border-radius: inherit; background: var(--l, var(--nhan));
   transform-origin: left center; scale: var(--v, 0) 1; animation: t-progress-in var(--progress-dur) var(--progress-ease) both; }
-.kl .t-progress { margin-top: 8px; }
 
 /* ---------------------------------------------------------------- xac suat 4 lop */
 .xs { display: flex; flex-direction: column; gap: 8px; }
@@ -303,12 +315,12 @@ body.co-kq .the-kq > * { animation: t-skel-in var(--reveal-dur) var(--reveal-eas
 
 /* ---------------------------------------------------------------- responsive */
 @media (max-width: 1100px) {
-  .tq { grid-template-columns: 1fr; }
+  .kpi { grid-template-columns: 1fr 1fr; }
 }
 @media (max-width: 700px) {
   #hang-dau { top: 6px; border-radius: 16px !important; }
-  .kpi { grid-template-columns: 1fr 1fr; }
-  .kl-lop { font-size: 1.65rem; }
+  .vd { padding: 16px; }
+  .vd-lop { grid-template-columns: 1fr 1fr; }
   .dai-o { grid-template-columns: repeat(11, minmax(0, 1fr)); }
   .cs { height: 34px; }
   .xs-hang { grid-template-columns: 1fr; }

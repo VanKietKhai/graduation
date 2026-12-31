@@ -73,8 +73,8 @@ def truc_tiep() -> str:
 
 # ---------------------------------------------------------------- trang thai
 def trong(tieu_de: str = "Chưa có kết quả", noi_dung: str = "") -> str:
-    noi_dung = noi_dung or ("Chọn một mẫu có sẵn hoặc tải tệp tín hiệu lên ở thanh bên trái, "
-                            "rồi bấm <b>Chẩn đoán</b>.")
+    noi_dung = noi_dung or ("Chọn mẫu, tải tệp hoặc kết nối giàn 608 ở thanh bên trái, rồi bấm <b>Chẩn đoán</b>. "
+                            "Mỗi lần chẩn đoán xét cả bốn khả năng: bình thường, hỏng vòng ngoài, vòng trong hoặc bi.")
     return (f'<div class="tq tq-trong"><div class="tq-icon" aria-hidden="true">'
             '<svg viewBox="0 0 64 24"><path d="M0 12 H14 L18 4 L22 20 L26 8 L30 16 L34 12 H64"/></svg></div>'
             f'<div><div class="tq-tieu">{e(tieu_de)}</div><p>{noi_dung}</p></div></div>')
@@ -91,31 +91,46 @@ def the_trong_nho(chu: str) -> str:
 
 
 # ---------------------------------------------------------------- tong quan (the ket luan + KPI)
+def ket_luan(kq: dict) -> tuple[str, str, str]:
+    """(muc: khoe | hong | chua_ro, nhan lon, cau giai thich). Lop ket luan van la lop co xac suat cao nhat."""
+    p, k = np.asarray(kq["cuoi"], float), int(kq["lop"])
+    if p[k] < 0.5:                                                        # khong loai nao qua nua; gom ca khoe thang nhung tong loi > 50%
+        return "chua_ro", "Chưa chắc chắn", f"Nghiêng về {TEN_NGAN[k].lower()} nhưng chưa rõ. Nên đo lại lâu hơn."
+    if kq["gop"] is not None and int(np.argmax(kq["cnn"])) != int(np.argmax(kq["p3"])):
+        cau = f"CNN chọn {TEN_NGAN[int(np.argmax(kq['cnn']))].lower()}, P3 chọn {TEN_NGAN[int(np.argmax(kq['p3']))].lower()}. Nên đo lại để chắc hơn."
+    else:
+        cau = "CNN và P3 cùng kết luận." if kq["gop"] is not None else "Chỉ dựa vào CNN vì thiếu thông số vòng bi."
+    return ("khoe", "Vòng bi tốt", cau) if k == 0 else ("hong", "Vòng bi hỏng", cau)
+
+
 def tong_quan(kq: dict, *, dap_an: int | None, canh_bao: list[str], phu_de: str, giay: float, thiet_bi: str,
               bb: str) -> str:
     k = int(kq["lop"])
-    p = float(kq["cuoi"][k])
+    p = np.asarray(kq["cuoi"], float)
+    loi_pt = 1 - float(p[0])                                              # tong xac suat 3 loai loi
     pcs = np.asarray(kq["p_cua_so"])
     dong_y = int((pcs.argmax(1) == k).sum())
     nguon = "CNN + P3" if kq["gop"] is not None else "Chỉ CNN"
     w = float(kq.get("phieu_p3", 1.0))
     nguon_phu = "không có thông số vòng bi" if kq["gop"] is None else "gộp 1:1" if w >= 1 else f"phiếu P3 còn {w * 100:.0f}%"
-    s = [f'<div class="tq lop-{LOP_CSS[k]}">',
-         '<div class="kl">',
-         '<div class="kl-nhan">Kết luận cho bản ghi</div>',
-         f'<div class="kl-lop">{e(SL.TEN_LOP[k])}</div>',
-         f'<div class="kl-tin"><span class="so t-digit-group" data-so="{p * 100:.1f}">{p * 100:.1f}</span><span class="dv">%</span>'
-         f'<span class="kl-tin-chu">độ tin cậy</span></div>',
-         f'<div class="t-progress" role="progressbar" aria-label="Độ tin cậy" aria-valuemin="0" aria-valuemax="100" '
-         f'aria-valuenow="{p * 100:.0f}"><i style="--v:{p:.4f}"></i></div>',
-         f'<p class="kl-phu">{e(phu_de)}</p>' if phu_de else "",
+    muc, nhan, cau = ket_luan(kq)
+    o = "".join(f'<div class="vd-o{" thang" if i == k else ""}"><span>{TEN_NGAN[i]}</span><b>{_pt(float(p[i]))}</b>'
+                f'<span class="t-progress" aria-hidden="true"><i style="--v:{float(p[i]):.4f}"></i></span></div>'
+                for i in range(4))
+    s = [f'<div class="tq"><div class="vd vd-{muc}" role="status">',
+         f'<div class="vd-chinh"><div><span class="vd-nhan">{nhan}</span><div class="vd-ten">{e(SL.TEN_LOP[k])}</div>'
+         f'<p class="vd-cau">{e(cau)}</p></div>',
+         f'<div class="vd-so kl-tin"><span class="vd-so-chu">Lỗi</span>'
+         f'<span class="so t-digit-group" data-so="{loi_pt * 100:.0f}">{loi_pt * 100:.0f}</span><span class="dv">%</span></div></div>',
+         f'<div class="vd-lop">{o}</div>',
+         f'<p class="kl-phu">{e(phu_de)}{" " if phu_de else ""}Phần trăm là xác suất do mô hình tính, không phải mức độ mòn.</p>',
          '</div><div class="kpi">']
     if dap_an is not None:
         ok = int(dap_an) == k
         s.append(f'<div class="o {"dung" if ok else "sai"}"><span>Đáp án thật</span>'
                  f'<b>{e(TEN_NGAN[int(dap_an)])}</b><em>{"Đoán đúng" if ok else "Đoán sai"}</em></div>')
     else:
-        s.append('<div class="o"><span>Đáp án thật</span><b>Không có nhãn</b><em>tệp tải lên</em></div>')
+        s.append('<div class="o"><span>Đáp án thật</span><b>Không có nhãn</b><em>không bắt buộc</em></div>')
     s.append(f'<div class="o"><span>Đồng thuận cửa sổ</span><b>{dong_y}/{len(pcs)}</b>'
              f'<em>cửa sổ CNN</em></div>')
     s.append(f'<div class="o"><span>Nguồn quyết định</span><b>{nguon}</b><em>{e(nguon_phu)}</em></div>')
