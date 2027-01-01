@@ -42,7 +42,7 @@ def get_args(argv=None):
     ap.add_argument("--store", required=True, help="thu muc store_v41")
     ap.add_argument("--pipeline", default=None, help="thu muc pipeline (mac dinh ../pipeline)")
     ap.add_argument("--out", default="runs")
-    ap.add_argument("--backbone", default="resnet18", choices=["resnet18", "efficientnet_b0", "convnext_tiny", "resnet50"])
+    ap.add_argument("--backbone", default="resnet18", choices=["resnet18", "efficientnet_b0", "convnext_tiny", "resnet50", "efficientnet_b3", "convnext_small"])
     ap.add_argument("--round", type=int, required=True, choices=range(-1, 5),
                     help="0-4: vong CV; -1: train toan bo cv cua --train-sets, khong val (moc doi chung 6.2)")
     ap.add_argument("--train-sets", default="all", help="all hoac danh sach con cua cwru,mfpt,pu,ottawa (vd: cwru)")
@@ -227,7 +227,8 @@ def main(argv=None) -> Path:
     from torch.utils.data import DataLoader
     from cwt_core import make_tf, windows_to_images
     from dataset import BalancedSampler, Store, TrainSet, pu_cap_mask, repeat_stats
-    from models import build_model, count_params
+    from mo_hinh_lon import build_model
+    from models import count_params
     import evaluate as E
 
     t0 = time.time()

@@ -21,6 +21,7 @@ python train.py --store <store_v41> --out result --backbone resnet18 --round 0 \
 |---|---|
 | `cbam.py` | Khối CBAM (kênh + không gian) có cổng γ khởi tạo 0 |
 | `models.py` | `build_model(...)`: ResNet18 / EfficientNet-B0 / ConvNeXt-Tiny (+ResNet50), CBAM ở 2 tầng sâu nhất, nhánh hybrid 53 đặc trưng vật lý |
+| `mo_hinh_lon.py` | 2 mạng lớn hơn để so sánh: EfficientNet-B3, ConvNeXt-Small (ResNet50 có sẵn trong `models.py`). Ở file riêng vì SHA của `models.py` đã khóa trong `quy_tac_sdust.json` |
 | `dac_trung_torch.py` | 53 đặc trưng vật lý (biên độ, đường bao) tính bằng torch cho nhánh hybrid |
 | `hinh_hoc_vong_bi.py` | Hình học vòng bi và tần số lỗi BPFO/BPFI/BSF/FTF cho từng bộ dữ liệu (kể cả HUST) |
 | `engine.py` | Phần dùng chung: tìm pipeline, dự đoán, macro-F1, bảng rpm, SHA của code |
@@ -34,6 +35,9 @@ python train.py --store <store_v41> --out result --backbone resnet18 --round 0 \
 | `kaggle_run.ipynb` | Notebook Kaggle: sửa ô tham số (BACKBONE, ROUNDS, EXTRA) rồi Run All |
 | `kaggle_v8_seed.ipynb` | Notebook Kaggle train lại v8 với seed 2027 và 2028 để đo dao động do seed (chỉ sửa dòng PHIEN) |
 | `ghep_seed.py` | Ghép 30 lần train seed 2027, 2028 với P3 đã khóa, so 3 seed. Chỉ trong miền, không chấm HUST hay SDUST |
+| `quy_tac_mo_hinh_lon.json` | Luật so sánh 3 CNN lớn hơn, khóa trước khi train |
+| `kaggle_v8_lon.ipynb` | Notebook Kaggle train ResNet50, EfficientNet-B3, ConvNeXt-Small theo công thức v8 (chỉ sửa dòng PHIEN) |
+| `ghep_mo_hinh_lon.py` | Ghép 3 CNN lớn với P3 đã khóa, so từng cặp với bản nhỏ theo luật trên |
 | `luu_tru/chay_dot_A.bat`, `luu_tru/cham_nhieu_trang.bat` | Lưu trữ: lệnh chạy hàng loạt v4.1 trên Windows. Hệ cuối không dùng; muốn chạy lại thì chép ra cạnh `train.py` |
 
 ## 3. Chọn phiên bản và khóa kết quả (quy tắc chốt trước)

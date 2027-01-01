@@ -75,7 +75,7 @@ def main(argv=None) -> dict:
     import torch
     from cwt_core import make_tf
     from dataset import Store
-    from models import build_model
+    from mo_hinh_lon import build_model
     import train as T
     run = Path(a.run)
     cfg = json.loads((run / "config.json").read_text(encoding="utf-8"))

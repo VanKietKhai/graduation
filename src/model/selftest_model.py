@@ -22,7 +22,8 @@ import torch                      # noqa: E402
 import torch.nn as nn             # noqa: E402
 import cwt_core as C              # noqa: E402
 from cbam import GatedCBAM        # noqa: E402
-from models import BACKBONES, build_model, count_params   # noqa: E402
+from mo_hinh_lon import BACKBONES, build_model   # noqa: E402
+from models import count_params   # noqa: E402
 
 OK = []
 
@@ -35,7 +36,7 @@ def check(name: str, cond: bool, detail: str = "") -> None:
 
 
 def t_models() -> None:
-    print("1. build_model: 4 backbone x co/khong CBAM")
+    print("1. build_model: 6 backbone x co/khong CBAM")
     x = torch.rand(2, 3, 224, 224)
     for b in BACKBONES:
         for cb in (True, False):
