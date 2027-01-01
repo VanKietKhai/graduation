@@ -20,6 +20,8 @@
 - **Trong miền:** vòng bi chưa gặp của 4 bộ đã train. **HUST:** máy khác, không dùng khi train.
 - **SDUST:** máy thứ hai chưa từng dùng, luật khóa trước, chấm một lần. P3 giúp CNN rất nhiều (+.319), nhưng ở máy này hệ ghép kém P3 riêng .100. Đủ kết quả và giới hạn: [ket_qua/sdust/](ket_qua/sdust/README.md).
 
+**Ba seed:** train lại v8 với seed 2027 và 2028 rồi ghép P3 cho .774 và .773. Trung bình 3 seed là .775 ± .003, nên số chính .778 giữ nguyên. Chi tiết: [ket_qua/seed/](ket_qua/seed/README.md).
+
 v8 được chốt bằng dữ liệu trong miền trước khi chấm HUST, nên số chính là .730. Khoảng tin cậy trong miền [.712, .841] chứa .75, nên chưa khẳng định được mục tiêu 75%. Giải thích: [tổng kết mục 4 và 5](docs/TONG_KET_DU_AN.md).
 
 ## Trạng thái

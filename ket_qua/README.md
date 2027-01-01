@@ -23,6 +23,7 @@ Hệ cuối: **CWT Morlet + CNN v8, ghép 1:1 với nhánh vật lý P3**. Các 
 | `cnn_v8/` | 15 lần chạy (3 mô hình × 5 vòng). Mỗi thư mục: `config.json`, `history.csv`, `phien.json` (phiên Kaggle), `preds_test_p2.csv.gz` (xác suất 4 lớp của từng cửa sổ test, nguồn của mọi số trong miền), `metrics_test_p2.json` (số chính), `metrics_test_p2v.json` (test với nhiễu của val, chỉ tham chiếu), `metrics_test_p2_quytaccu.json` (chọn epoch theo quy tắc cũ, chỉ tham chiếu) |
 | `trong_mien/` | Tổng hợp v8, accuracy bản ghi, kết quả ghép P3 |
 | `bang_chung/` | Khoảng tin cậy của v8 + P3 trong miền, mốc so sánh đơn giản, độ nhạy theo số cửa sổ và độ nhạy cảm biến ([README](bang_chung/README.md)) |
+| `seed/` | v8 + P3 trong miền với 3 seed 2026, 2027, 2028 ([README](seed/README.md)) |
 | `hust/` | Đăng ký trước, kết quả, khoảng tin cậy, khóa HUST và `preds_hust_p2_*.csv.gz` (xác suất từng cửa sổ của 3 CNN v8) |
 | `sdust/` | Chấm hệ đã khóa trên máy lạ thứ hai SDUST, 31/12 ([README](sdust/README.md)) |
 | `bao_ve/` | `so_bao_ve.md`: precision/recall/F1 từng lớp, ma trận nhầm lẫn, độ trễ CPU; các file `.csv` là bảng số tương ứng |

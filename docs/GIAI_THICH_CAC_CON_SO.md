@@ -168,5 +168,5 @@ Ví dụ: mẫu HUST `6207_B7`, tín hiệu sạch, ResNet18. Đáp án thật l
 2. HUST chỉ có 12 vòng bi, nên khoảng tin cậy rộng.
 3. Tập 6204/6205 dùng để chọn τ chỉ có 7 vòng bi, trong đó 1 vòng bi lỗi bi.
 4. Fold test trong miền đã được dùng lại qua nhiều phiên bản, nên 77,8% có thể hơi lạc quan.
-5. Mỗi cấu hình chỉ train với một seed.
+5. Hệ cuối v8 + P3 đã thử 3 seed trong miền: 77,8%, 77,4%, 77,3%, trung bình 77,5% (`ket_qua/seed/`). Các phiên bản khác và số trên HUST, SDUST chỉ có một seed.
 6. Chưa có số liệu nào từ giàn 608.

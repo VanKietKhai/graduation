@@ -147,7 +147,7 @@ File gốc của cấp 1, B1 đến B4 và v4.1 nhiễu trắng: [`ket_qua/lich_
 7. **Train P3 dùng PU đã giới hạn số cửa sổ** (pu_cap). Đây là điểm khác kế hoạch, đã được ghi lại.
 8. **Kết quả âm:** quy tắc checkpoint EMA/log-loss (v6) và v7 (+.0073, tăng 11/15 vòng, dưới ngưỡng).
 9. **5/130 file nhiễu có đoạn im lặng.** Các đoạn này bị loại khi rút, nên trọng số lấy mẫu theo file bị lệch nhẹ.
-10. **Chỉ một seed mỗi cấu hình** (42 đến v5, 2026 từ v6). Khoảng tin cậy bootstrap theo vòng bi không gồm dao động do seed.
+10. **Chỉ v8 có 3 seed** (2026, 2027, 2028: v8 + P3 trong miền .778, .774, .773, xem `ket_qua/seed/`). Các cấu hình khác chỉ có một seed (42 đến v5, 2026 từ v6). Khoảng tin cậy bootstrap theo vòng bi không gồm dao động do seed.
 11. **Lỗi bi chỉ có ở CWRU (4 vòng bi) và Ottawa (5 vòng bi)**; PU và MFPT không có lỗi bi.
 12. **Vòng 2 không có MFPT trong test** (MFPT chỉ có 4 nhóm, nằm ở fold 0, 1, 3, 4), nên điểm đều bộ của vòng 2 là trung bình 3 bộ. CWRU normal chỉ có ở fold 2, nên train của vòng 1 và 2 không có CWRU normal.
 13. **CBAM không gắn với vòng quay.** Cửa sổ 2048 mẫu phủ khoảng 3,9–5,5 vòng quay với phần lớn dữ liệu, riêng PU 900 v/ph chỉ 2,56 vòng (khoảng 22% cửa sổ). Không có ràng buộc "3 vòng quay" trong code. Ablation B1 (bỏ CBAM, v5): Δ Chỉ số 1 = +.002 / +.013 / −.008 (R18 / EFF / CNX), không đo được tác dụng.
