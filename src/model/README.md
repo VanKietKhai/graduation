@@ -33,6 +33,7 @@ python train.py --store <store_v41> --out result --backbone resnet18 --round 0 \
 | `evaluate.py` | Chấm lại fold test từ `best.pt` (giao thức 1 env, giao thức 2 Noise15, bảng phụ valpool) |
 | `kaggle_run.ipynb` | Notebook Kaggle: sửa ô tham số (BACKBONE, ROUNDS, EXTRA) rồi Run All |
 | `kaggle_v8_seed.ipynb` | Notebook Kaggle train lại v8 với seed 2027 và 2028 để đo dao động do seed (chỉ sửa dòng PHIEN) |
+| `ghep_seed.py` | Ghép 30 lần train seed 2027, 2028 với P3 đã khóa, so 3 seed. Chỉ trong miền, không chấm HUST hay SDUST |
 | `luu_tru/chay_dot_A.bat`, `luu_tru/cham_nhieu_trang.bat` | Lưu trữ: lệnh chạy hàng loạt v4.1 trên Windows. Hệ cuối không dùng; muốn chạy lại thì chép ra cạnh `train.py` |
 
 ## 3. Chọn phiên bản và khóa kết quả (quy tắc chốt trước)
