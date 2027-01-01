@@ -1,0 +1,19 @@
+{
+ "ten": "So sanh 3 CNN lon hon voi 3 CNN cua he cuoi, trong mien",
+ "khoa_ngay": "2027-01-01",
+ "cap": {
+  "resnet18": "resnet50",
+  "efficientnet_b0": "efficientnet_b3",
+  "convnext_tiny": "convnext_small"
+ },
+ "cong_thuc": "y het v8 (seed 2026, 5 vong, batch 64, anh 224x224, trong so ImageNet1K_V1, CBAM, 53 dac trung, noise_split a1a4cf3346). Chi doi mang CNN. Moi vong train dung 1 lan, khong chon lai seed hay epoch theo test.",
+ "ghep": "1:1 voi P3 da khoa, nhu he cuoi",
+ "chi_so_chinh": "do chinh xac ban ghi (22 cua so), TB deu 4 bo, TB sach/10/5/0 dB, TB 5 vong",
+ "nguong_hon": "Ban lon TOT HON ban nho khi CNN + P3 cao hon it nhat 0,010 VA khoang tin cay 95% cua muc chenh (bootstrap ghep cap theo vong bi, phan tang vong x bo, B = 2000, seed 2026) nam tren 0. Khong dat thi ghi la CHUA CHUNG MINH DUOC tot hon.",
+ "B": 2000,
+ "seed_bootstrap": 2026,
+ "nguong": 0.01,
+ "bao_kem": ["CNN rieng", "P3 rieng", "so tham so", "thoi gian CPU cho 1 ban ghi", "phut train"],
+ "cam_ket": "Bao ca 3 cap ke ca khi thap hon. So chinh .778 (trong mien), .730 (HUST), .733 (SDUST) khong doi du ban lon cao hon, vi fold test da dung lai nhieu lan. Khong cham HUST hay SDUST cho ban lon.",
+ "biet_truoc": "Khi suy luan, ho ConvNeXt dung FP32 tu 23/12/2026 (engine.fp16_duoc); ConvNeXt-Tiny seed 2026 cham truoc do, tren T4 voi FP16."
+}
