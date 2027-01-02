@@ -31,6 +31,14 @@ cd /d C:\FPT\AIP491\Bearing_Fault_Diagnosis_Project\v10
 
 Cả hai dùng các cài đặt mặc định của `--buoc 1`. Tắt riêng một phần: `--eq-p 0`, `--la-tau 0`, `--can-bo tat`. Máy tắt giữa chừng: chạy lại lệnh train đó kèm `--tiep-tuc`.
 
+## Chạy trên Kaggle T4 (Bước 1)
+
+1. Tải `code_v10_moi.zip` (v10 + model + pipeline + noise_split.json) lên Kaggle thành một dataset; gắn dataset đó và kho `store_v41`.
+2. Import `kaggle_v10_buoc1.ipynb`, chọn GPU T4 x2, Internet On, Save & Run All. Hai GPU train song song 4 lần (r0, r2; có và không đổi phổ).
+3. Tải `ket_qua_V10_B1.zip` về thư mục Downloads, chạy `3_cham_kaggle.bat` trên laptop để chấm val và dev 6204/6205.
+
+Laptop RTX 3050 Ti đo được khoảng 3,2 phút/epoch (`1_chay_thu.bat`, 02/01/2027).
+
 ## Tiêu chí đạt (đề xuất, chốt trước khi train; `TIEU_CHI` trong `cham_dev_v10.py`)
 
 So với mốc cùng vòng: dev sạch..0 dB tăng ≥ 0,05; không vòng nào tụt quá 0,02; dev −10 dB không tụt quá 0,02; val F1 không giảm; recall lỗi bi trên dev > 0.
