@@ -17,7 +17,7 @@ Thư mục này chỉ *import* code v8 (`model/`, `pipeline/`), không sửa fil
 | `ghep_cong_v10.py` | Ghép có cổng với P3 đã khóa | S = a_CNN + w·b_P3; kiểm SHA `p3_r0..r4.npz`; cảnh báo khi đỉnh BPFO/BPFI/2×BSF mâu thuẫn với CNN |
 | `train_v10.py` | Train, chỉ lưu theo val | Tắt hết công tắc (`--buoc 0`) thì trọng số trùng v8 |
 | `cham_dev_v10.py` | Chấm val + HUST 6204/6205, so với v8 cùng vòng | Tự kiểm: v8 r0 và r2 phải ra lại 0,710 và 0,417 |
-| `selftest_v10r.py` | Smoke-test và checklist rò rỉ | 59 kiểm tra |
+| `selftest_v10r.py` | Smoke-test và checklist rò rỉ | `--phan nhanh`, `buoc`, `cham`, `v8 --mo-hinh <tên>` |
 
 ## Chạy trên laptop
 
@@ -36,6 +36,8 @@ Cả hai dùng các cài đặt mặc định của `--buoc 1`. Tắt riêng m�
 1. Tải `code_v10_moi.zip` (v10 + model + pipeline + noise_split.json) lên Kaggle thành một dataset; gắn dataset đó và kho `store_v41`.
 2. Import `kaggle_v10_buoc1.ipynb`, chọn GPU T4 x2, Internet On, Save & Run All. Hai GPU train song song 4 lần (r0, r2; có và không đổi phổ).
 3. Tải `ket_qua_V10_B1.zip` về thư mục Downloads, chạy `3_cham_kaggle.bat` trên laptop để chấm val và dev 6204/6205.
+
+**EfficientNet-B0 và ConvNeXt-Tiny** (duyệt 02/01/2027): dataset `code_v10_3mohinh.zip`, notebook `kaggle_v10_3mohinh.ipynb`, phiên `V10_B1_EFF` và `V10_B1_CNX`. Đủ 3 file `ket_qua_V10_B1*.zip` thì chạy `4_cham_3_mo_hinh.bat`. Quy tắc: một cấu hình chung cho cả 3; tiêu chí dưới đây tính trên trung bình 3 mô hình trong từng vòng, thêm điều kiện ít nhất 2/3 mô hình tăng trên dev; báo cáo cả 3.
 
 Laptop RTX 3050 Ti đo được khoảng 3,2 phút/epoch (`1_chay_thu.bat`, 02/01/2027).
 
