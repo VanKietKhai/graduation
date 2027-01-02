@@ -3,12 +3,14 @@
   python cham_dev_v10.py --store <store> --noise-split <json> --moc-v8 <code/result> --chay <run r0> <run r2> --ten buoc1
   them --p3 <demo_models>  de thu cach ghep co cong tren dev (P3 da khoa, chi doc)
 Nhieu: v8val (kho val), seed 2026, cung cua so cho moi mo hinh. Diem dev = TB(6205, 6204), accuracy ban ghi 22 cua so.
-Kiem do: v8 r0 / r2 phai ra lai 0,7102 / 0,4167 tren dev (tinh tu result_tn/cache/dev_cnn.npz cua 23/12), lech <= 0,02.
+--chay nhan nhieu mo hinh cung luc: tieu chi tinh tren TB cac mo hinh, them dieu kien >= 2/3 mo hinh tang.
+Kiem do: diem v8 tren dev phai ra lai MOC_DEV (tinh tu result_tn/cache/dev_cnn.npz cua 23/12), lech <= 0,02.
 Ghi ket_qua_v10/dev_<ten>.json, khong ghi de.
 """
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 from pathlib import Path
 
@@ -19,7 +21,8 @@ import engine
 import ghep_cong_v10 as G
 import khoa_hust_v10 as K
 
-MOC_DEV = {0: 0.7102, 1: 0.5194, 2: 0.4167, 3: 0.4949, 4: 0.5093}
+MOC_DEV = {"resnet18": (0.7102, 0.5194, 0.4167, 0.4949, 0.5093), "efficientnet_b0": (0.5051, 0.4736, 0.3472, 0.3579, 0.3657), "convnext_tiny":
+           (0.7009, 0.337, 0.5167, 0.4843, 0.4972)}
 # tieu chi de xuat cho Buoc 1-3 (TB cac vong so voi moc cung vong); nguoi dung duyet truoc khi train
 TIEU_CHI = {"dev_sach_0_tang": 0.05, "dev_am10_giam_toi_da": 0.02, "val_f1_giam_toi_da": 0.0, "ball_dev_toi_thieu": 0.0, "moi_vong_khong_giam_qua": 0.02}
 
@@ -49,11 +52,11 @@ def nap(run: Path, dev):
     from anh_v10 import TaoAnh
     from models import build_model
     cfg = json.loads((K.kiem_file(run) / "config.json").read_text(encoding="utf-8"))
-    if cfg["backbone"] != "resnet18" or cfg["recipe"] not in ("v8", "v10"):
-        raise SystemExit(f"{run}: chi cham ResNet18 v8 / v10")
+    if cfg["backbone"] not in C.MO_HINH or cfg["recipe"] not in ("v8", "v10"):
+        raise SystemExit(f"{run}: chi cham 3 mo hinh chinh, v8 / v10")
     if cfg["recipe"] == "v10" and not (run / "xong.json").is_file():
         raise SystemExit(f"{run}: chua train xong")
-    md = build_model("resnet18", cfg["cbam"], False, hybrid=True).to(dev)
+    md = build_model(cfg["backbone"], cfg["cbam"], False, hybrid=True).to(dev)
     md.load_state_dict(torch.load(run / "best.pt", map_location=dev, weights_only=False)["model"])
     return cfg, md.eval(), TaoAnh(cfg.get("anh", "jet"), dev, cfg.get("kenh_b", "cao"))
 
@@ -64,7 +67,7 @@ def cham(run: Path, st, pool, dev, workers) -> dict:
     cfg, md, tao = nap(run, dev)
     r, m = int(cfg["round"]), st.m
     sp = K.chia_vong(st, r)
-    o, nhe = {"ten": run.name, "vong": r}, engine.light_store(st)
+    o, nhe = {"ten": run.name, "mo_hinh": cfg["backbone"], "vong": r}, engine.light_store(st)
 
     def chay(idx):
         rpm = engine.rpm_table(st, need=idx)
@@ -85,6 +88,20 @@ def cham(run: Path, st, pool, dev, workers) -> dict:
     bo = np.mean([d[:, (mt.dataset == b).values].mean(1) for b in sorted(set(mt.dataset))], 0)
     o["val"].update(ban_ghi_sach_0=float(bo[:4].mean()), ban_ghi_am10=float(bo[5]))
     o["_P"] = lp
+    return o
+
+
+def cham_nho(run: Path, st, pool, dev, workers, kho: Path) -> dict:
+    """cham() co nho ket qua theo SHA best.pt + kho du lieu, de moc v8 khong phai cham lai cho tung cau hinh."""
+    sha = hashlib.sha256((K.kiem_file(run) / "best.pt").read_bytes() + str(st.info.get("manifest_sha256")).encode()).hexdigest()[:16]
+    f = kho / f"{run.name}_{sha}.npz"
+    if f.is_file():
+        z = np.load(f)
+        return {**json.loads(str(z["o"])), "_P": z["P"]}
+    print(f"  cham {run.name}", flush=True)
+    o = cham(run, st, pool, dev, workers)
+    kho.mkdir(parents=True, exist_ok=True)
+    np.savez_compressed(f, P=o["_P"], o=json.dumps({k: v for k, v in o.items() if k[0] != "_"}))
     return o
 
 
@@ -117,19 +134,28 @@ def ghep_dev(a_cnn, meta, F, p3: G.P3Khoa, bo_do, ch: G.CauHinh) -> dict:
             "canh_bao_mau_thuan_theo_snr": [round(float(np.mean([x.startswith("mau") for x in c])), 3) for c in cb]}
 
 
+def _khoa(o) -> tuple:
+    return o["mo_hinh"], o["vong"]
+
+
 def so_sanh(moi: list, moc: list) -> dict:
-    """Ap TIEU_CHI, so cap cung vong."""
-    M = {o["vong"]: o for o in moc}
-    d = lambda f: np.array([f(o) - f(M[o["vong"]]) for o in moi])
-    dev, am, f1 = d(lambda o: o["dev"]["dev_sach_0"]), d(lambda o: o["dev"]["dev_am10"]), d(lambda o: o["val"]["f1_6snr"])
+    """Ap TIEU_CHI, so cap cung mo hinh va cung vong. Nhieu mo hinh: lay TB cac mo hinh trong tung vong."""
+    M, V, B = {_khoa(o): o for o in moc}, sorted({o["vong"] for o in moi}), list(dict.fromkeys(o["mo_hinh"] for o in moi))
+    if len(moi) != len(V) * len(B) or len({_khoa(o) for o in moi}) != len(moi):
+        raise SystemExit("moi mo hinh phai co dung cac vong nhu nhau, khong trung")
+    O = {_khoa(o): o for o in moi}
+    d = lambda f: np.array([[f(O[b, v]) - f(M[b, v]) for v in V] for b in B])                  # [mo hinh, vong]
+    D, am, f1 = d(lambda o: o["dev"]["dev_sach_0"]), d(lambda o: o["dev"]["dev_am10"]), d(lambda o: o["val"]["f1_6snr"])
     ball = float(np.mean([o["dev"]["recall_sach_0"]["ball"] for o in moi]))
-    k = TIEU_CHI
+    k, dev = TIEU_CHI, D.mean(0)
     dat = {"dev sach..0 dB tang": bool(dev.mean() >= k["dev_sach_0_tang"]), "khong vong nao tut": bool((dev >= -k["moi_vong_khong_giam_qua"]).all()),
            "dev -10 dB khong tut": bool(am.mean() >= -k["dev_am10_giam_toi_da"]), "val F1 khong giam": bool(f1.mean() >= -k["val_f1_giam_toi_da"]),
            "nhan ra loi bi tren dev": ball > k["ball_dev_toi_thieu"]}
-    return {"delta": {"dev_sach_0": dev.round(4).tolist(), "dev_am10": am.round(4).tolist(), "val_f1": f1.round(4).tolist()}, "ball_dev": ball,
-            "do_lech_giua_vong": {"moi": float(np.std([o["dev"]["dev_sach_0"] for o in moi])), "moc": float(np.std([M[o["vong"]]["dev"]["dev_sach_0"] for o in moi]))},
-            "dat": dat, "ket_luan": "DAT" if all(dat.values()) else "KHONG DAT"}
+    if len(B) > 1:
+        dat[">= 2/3 mo hinh tang"] = bool(3 * (D.mean(1) > 0).sum() >= 2 * len(B))
+    sd = lambda X: float(np.mean([np.std([X[b, v]["dev"]["dev_sach_0"] for v in V]) for b in B]))
+    return {"vong": V, "delta": {b: {"dev_sach_0": D[i].round(4).tolist(), "dev_am10": am[i].round(4).tolist(), "val_f1": f1[i].round(4).tolist()} for i, b in enumerate(B)},
+            "ball_dev": ball, "do_lech_giua_vong": {"moi": sd(O), "moc": sd(M)}, "dat": dat, "ket_luan": "DAT" if all(dat.values()) else "KHONG DAT"}
 
 
 def main(argv=None):
@@ -152,24 +178,26 @@ def main(argv=None):
     dev = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     st = K.mo_store(a.store)
     pool = ensure_pools(st.bank, load_split(a.noise_split), Path(a.out) / "_noise_v8", roles=("train", "val"))["val"]
-    moi = [cham(Path(x), st, pool, dev, a.workers) for x in a.chay]
-    moc_d = [Path(x) for x in a.moc] or [Path(a.moc_v8) / f"resnet18_cbam1_pre1_bal0_hyb1_v8_r{o['vong']}" for o in moi]
-    moc = [cham(x, st, pool, dev, a.workers) for x in moc_d]
+    kho = Path(a.out) / "_cham"
+    moi = [cham_nho(Path(x), st, pool, dev, a.workers, kho) for x in a.chay]
+    moc_d = [Path(x) for x in a.moc] or [Path(a.moc_v8) / f"{o['mo_hinh']}_cbam1_pre1_bal0_hyb1_v8_r{o['vong']}" for o in moi]
+    moc = [cham_nho(x, st, pool, dev, a.workers, kho) for x in moc_d]
     if a.moc_v8 and st.info["manifest_sha256"].startswith("ad38e16b"):
         for o in moc:
-            if abs(o["dev"]["dev_6snr"] - MOC_DEV[o["vong"]]) > 0.02:
-                raise SystemExit(f"KIEM DO HONG: v8 r{o['vong']} dev {o['dev']['dev_6snr']:.4f}, phai ~{MOC_DEV[o['vong']]:.4f}. Dung, bao lai.")
+            if abs(o["dev"]["dev_6snr"] - MOC_DEV[o["mo_hinh"]][o["vong"]]) > 0.02:
+                raise SystemExit(f"KIEM DO HONG: v8 {o['mo_hinh']} r{o['vong']} dev {o['dev']['dev_6snr']:.4f}, phai ~{MOC_DEV[o['mo_hinh']][o['vong']]:.4f}. Dung, bao lai.")
     kq = {"so_sanh": so_sanh(moi, moc), "tieu_chi": TIEU_CHI}
     if a.p3:
         meta, F = dac_trung_p3(st, pool)
         p3 = G.P3Khoa(Path(a.p3) / "p3"); bd = G.BoDoNhieu(Path(a.p3) / "bo_do_nhieu.npz", p3)
         tb = lambda ds: np.mean([G.lsm(o["_P"]) for o in ds], 0)
-        kq["ghep"] = {"cau_hinh": vars(G.CauHinh()), "moi": ghep_dev(tb(moi), meta, F, p3, bd, G.CauHinh()), "moc": ghep_dev(tb(moc), meta, F, p3, bd, G.CauHinh())}
+        kq["ghep"] = {"cau_hinh": vars(G.CauHinh()), **{b: {k: ghep_dev(tb([o for o in ds if o["mo_hinh"] == b]), meta, F, p3, bd, G.CauHinh()) for k, ds in (("moi", moi), ("moc", moc))}
+                                                                 for b in dict.fromkeys(o["mo_hinh"] for o in moi)}}
     kq.update({k: [{x: v for x, v in o.items() if x[0] != "_"} for o in ds] for k, ds in (("moi", moi), ("moc", moc))})
     f.write_text(json.dumps(kq, indent=1, ensure_ascii=False), encoding="utf-8")
     for k, ds in (("MOC", moc), ("MOI", moi)):
         for o in ds:
-            print(f"{k} r{o['vong']}: dev sach..0 {o['dev']['dev_sach_0']:.3f}, -10 dB {o['dev']['dev_am10']:.3f}, ball dev {o['dev']['recall_sach_0']['ball']:.3f} | "
+            print(f"{k} {o['mo_hinh']} r{o['vong']}: dev sach..0 {o['dev']['dev_sach_0']:.3f}, -10 dB {o['dev']['dev_am10']:.3f}, ball dev {o['dev']['recall_sach_0']['ball']:.3f} | "
                   f"val F1 {o['val']['f1_6snr']:.3f}, ball val {o['val']['ball']:.3f}")
     print(json.dumps(kq["so_sanh"], indent=1, ensure_ascii=False)); print("da ghi", f)
     return kq

@@ -1,4 +1,4 @@
-"""Train CNN ResNet18 v10: cong thuc v8 + cac cong tac cua Buoc 1-3. Moi cong tac tat = dung cong thuc v8.
+"""Train CNN v10 (mac dinh ResNet18; --backbone efficientnet_b0 | convnext_tiny): cong thuc v8 + cac cong tac cua Buoc 1-3. Moi cong tac tat = dung cong thuc v8.
 
   Buoc 1: python train_v10.py --store <store> --noise-split <noise_split.json> --round 0 --buoc 1
   Buoc 2: ... --buoc 2      (Buoc 1 + anh 3 kenh)
@@ -35,6 +35,7 @@ def get_args(argv=None):
     ap.add_argument("--noise-split", required=True)
     ap.add_argument("--round", type=int, required=True, choices=range(5))
     ap.add_argument("--buoc", type=int, required=True, choices=range(4), help="0 = v8 y nguyen (doi chung)")
+    ap.add_argument("--backbone", default="resnet18", choices=C.MO_HINH)
     ap.add_argument("--out", default=str(C.OUT))
     ap.add_argument("--can-bo", choices=["tat", "tran", "can"])
     ap.add_argument("--pu-max", type=float, default=0.45)
@@ -61,6 +62,8 @@ def get_args(argv=None):
         raise SystemExit("--la-tau phai la 0 hoac trong [0.5, 0.8] (khoang cua ke hoach v10)")
     if a.can_bo != "tat" and not 0 < a.pu_max <= 0.45:
         raise SystemExit("--pu-max phai trong (0, 0.45]")
+    if a.mixstyle and a.backbone != "resnet18":
+        raise SystemExit("MixStyle v10 moi cai cho ResNet18; mo hinh khac lam o Buoc 3")
     if len(a.eq_db) != 2:
         raise SystemExit("--eq-db can 2 so, vd 6,12")
     return a
@@ -68,7 +71,7 @@ def get_args(argv=None):
 
 def ten_chay(a) -> str:
     """v10_b<buoc>_<cong tac dang bat>_r<vong>. Khong trung ten v8 hay nhanh v10 cu (..._v10-...)."""
-    p = [f"v10_b{a.buoc}", "resnet18"]
+    p = [f"v10_b{a.buoc}", a.backbone]
     if a.can_bo != "tat":
         p.append(f"{a.can_bo}{round(a.pu_max * 100)}")
     if a.la_tau:
@@ -99,7 +102,7 @@ def du_doan(model, loader, tao_anh, dev, rpm_rows, toi_da=None):
                 break
             x = x.to(dev, non_blocking=True)
             img = tao_anh(x)
-            with torch.autocast(dev.type, dtype=torch.float16, enabled=dev.type == "cuda"):
+            with torch.autocast(dev.type, dtype=torch.float16, enabled=dev.type == "cuda" and engine.fp16_duoc(model)):
                 z = model(img, x, rpm_rows[r].to(dev))
             P.append(torch.softmax(z.float(), 1).cpu().numpy())
             Y.append(y.numpy()); R.append(r.numpy()); S.append(s.numpy())
@@ -156,7 +159,7 @@ def main(argv=None):
     mien = np.array([ma_bo.get(d, -1) for d in m["dataset"].values])
 
     # ---------------- mo hinh (nhu v8)
-    model = build_model("resnet18", True, a.pretrained == "on", 0.2, hybrid=True).to(dev)
+    model = build_model(a.backbone, True, a.pretrained == "on", 0.2, hybrid=True).to(dev)
     sampler.set_epoch(0); ds.set_epoch(0)
     with torch.no_grad():
         F = [model.phys(b[0].to(dev), (rpm[b[2]] * b[3]).to(dev)).float() for _, b in zip(range(3 if a.thu else 20), dl)]
@@ -175,7 +178,7 @@ def main(argv=None):
     ms = gan(model, a.mixstyle, a.mix_alpha, C.SEED + a.round) if a.mixstyle else None
     assert count_params(model) == so_ts
 
-    cfg = {**vars(a), "run_name": out.name, "recipe": "v10", "nen": "v8", "seed": C.SEED, "backbone": "resnet18", "cbam": True, "hybrid": True,
+    cfg = {**vars(a), "run_name": out.name, "recipe": "v10", "nen": "v8", "seed": C.SEED, "cbam": True, "hybrid": True,
            "params": so_ts, "ty_le_bo_epoch0": bo, "ty_le_lop_sampler": pi.tolist(), "noise_split_sha256": nsp["sha256"],
            "manifest_sha256": st.info.get("manifest_sha256"), "sha_code_v10": sha_code(), "sha_code_model": engine.code_sha(),
            "torch": torch.__version__, "python": platform.python_version(),

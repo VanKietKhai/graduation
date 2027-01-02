@@ -249,28 +249,41 @@ def t_ghep():
     check("xac minh dinh: khop / khop / mau thuan / mau thuan", x[0] == x[1] == "khop" and "BPFI" in x[2] and "2xBSF" in x[3])
 
 
+def t_so_sanh():
+    print("\n[5b] Tieu chi khi cham nhieu mo hinh")
+    import cham_dev_v10 as D
+    def o(b, v, d, am=.5, f=.6, ball=.1):
+        return {"mo_hinh": b, "vong": v, "dev": {"dev_sach_0": d, "dev_am10": am, "recall_sach_0": {"ball": ball}}, "val": {"f1_6snr": f}}
+    moc = [o(b, v, .5) for b in CH.MO_HINH for v in (0, 2)]
+    f = lambda *d: D.so_sanh([o(b, v, .5 + d[i]) for i, b in enumerate(CH.MO_HINH) for v in (0, 2)], moc)
+    check("2/3 mo hinh tang, TB +6 diem -> DAT", f(.1, .1, -.02)["ket_luan"] == "DAT")
+    x = f(.3, -.01, -.01)["dat"]
+    check("chi 1/3 mo hinh tang du TB cao -> KHONG DAT", x["dev sach..0 dB tang"] and not x[">= 2/3 mo hinh tang"])
+    check("thieu vong cua 1 mo hinh -> bao loi", loi(lambda: D.so_sanh([o("resnet18", 0, .5), o("resnet18", 2, .5), o("convnext_tiny", 0, .5)], moc), SystemExit))
+
+
 def _chay(goc, nsp, out, *a):
     import train_v10 as T
     return T.main(["--store", goc, "--noise-split", nsp, "--round", "0", "--out", str(out), "--epochs", "1", "--samples", "64", "--batch", "16",
                    "--workers", "0", "--pretrained", "off", *a])
 
 
-def t_v8(goc, nsp, tam):
+def t_v8(goc, nsp, tam, bb="resnet18"):
     """Tat het cong tac: so voi chinh train.py cua v8 (chi co khi chay canh src/model)."""
-    print("\n[6] Tat het cong tac = cong thuc v8")
+    print(f"\n[6] Tat het cong tac = cong thuc v8 ({bb})")
     import train
     import evaluate
     class Dung(Exception): pass
     def chan(*a, **k): raise Dung
     evaluate.evaluate_model = chan
     argv = ["--store", goc, "--noise-split", nsp, "--round", "0", "--hybrid", "on", "--recipe", "v8", "--seed", "2026", "--epochs", "1", "--samples", "64",
-            "--batch", "16", "--workers", "0", "--pretrained", "off", "--out", str(tam / "v8")]
+            "--batch", "16", "--workers", "0", "--pretrained", "off", "--out", str(tam / "v8"), "--backbone", bb]
     try:
         train.main(argv)
     except Dung:
         pass
-    a = torch.load(next((tam / "v8").glob("resnet18*")) / "last.pt", weights_only=False)
-    b = torch.load(_chay(goc, nsp, tam / "moi", "--buoc", "0") / "last.pt", weights_only=False)
+    a = torch.load(next((tam / "v8").glob(f"{bb}*")) / "last.pt", weights_only=False)
+    b = torch.load(_chay(goc, nsp, tam / "moi", "--buoc", "0", "--backbone", bb) / "last.pt", weights_only=False)
     lech = lambda p, q: max(float((p[k].double() - q[k].double()).abs().max()) for k in p)
     check("trong so va EMA sau khi train trung v8", lech(a["model"], b["model"]) < 1e-6 and lech(a["ema"]["model"], b["ema"]["model"]) < 1e-6,
           f"(lech {lech(a['model'], b['model']):.1e})")
@@ -316,15 +329,16 @@ def t_cham(goc, nsp, tam):
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--phan", default="tat_ca", choices=["tat_ca", "nhanh", "v8", "buoc", "cham"])
     ap.add_argument("--manifest")
+    ap.add_argument("--mo-hinh", default="resnet18", choices=CH.MO_HINH)
     a = ap.parse_args()
     torch.set_num_threads(max(1, torch.get_num_threads()))
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as t:
-        tam = Path(t); goc, nsp = kho(tam / "store", a.phan == "cham"); goc = str(goc)
+        tam = Path(t); goc, nsp = kho(tam / "store", a.phan in ("cham", "v8")); goc = str(goc)
         if a.phan in ("tat_ca", "nhanh"):
-            st = t_khoa(goc, nsp); t_mau(st, a.manifest); t_tang_cuong(st, nsp, tam); t_anh(); t_mix(); t_ghep()
+            st = t_khoa(goc, nsp); t_mau(st, a.manifest); t_tang_cuong(st, nsp, tam); t_anh(); t_mix(); t_ghep(); t_so_sanh()
             del st
         if a.phan in ("tat_ca", "v8"):
-            t_v8(goc, nsp, tam) if (CH.MODEL / "mo_hinh_lon.py").is_file() else print("\n[6] bo qua: can src/model moi (mo_hinh_lon.py)")
+            t_v8(goc, nsp, tam, a.mo_hinh) if (CH.MODEL / "mo_hinh_lon.py").is_file() else print("\n[6] bo qua: can src/model moi (mo_hinh_lon.py)")
         if a.phan in ("tat_ca", "buoc"):
             t_buoc(goc, nsp, tam)
         if a.phan in ("tat_ca", "cham"):

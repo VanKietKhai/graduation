@@ -31,6 +31,7 @@ for _p in (str(PIPE), str(MODEL), str(HERE)):
 import khoa_hust_v10                                        # noqa: E402,F401  (cai khoa truoc khi import bat cu gi khac)
 import engine                                               # noqa: E402
 
+MO_HINH = ("resnet18", "efficientnet_b0", "convnext_tiny")
 SEED = 2026                                                 # nhu v8
 SNRS = ("clean", 10, 5, 0, -5, -10)
 VAL_SNRS = (10, 0, -10)                                     # chon epoch, nhu v8
