@@ -15,6 +15,8 @@ python train.py --store <store_v41> --out result --backbone resnet18 --round 0 \
 
 `--backbone` là `resnet18`, `efficientnet_b0` hoặc `convnext_tiny`; `--round` từ 0 đến 4 (vòng r: test = fold r, val = fold r+1). Nhánh P3 và chấm HUST xem [`HUONG_DAN_V8.md`](../../docs/huong_dan/HUONG_DAN_V8.md) và [`HUONG_DAN_HUST.md`](../../docs/huong_dan/HUONG_DAN_HUST.md). Thuật ngữ: [`docs/THUAT_NGU.md`](../../docs/THUAT_NGU.md).
 
+Lộ trình v10 (CNN chủ đạo, P3 xác minh; chưa train) nằm riêng ở [`src/v10/`](../v10/README.md) và chỉ import các file dưới đây, không sửa chúng.
+
 ## 1. Lõi mô hình
 
 | File | Việc |
