@@ -24,6 +24,7 @@ Hệ cuối: **CWT Morlet + CNN v8, ghép 1:1 với nhánh vật lý P3**. Các 
 | `trong_mien/` | Tổng hợp v8, accuracy bản ghi, kết quả ghép P3 |
 | `bang_chung/` | Khoảng tin cậy của v8 + P3 trong miền, mốc so sánh đơn giản, độ nhạy theo số cửa sổ và độ nhạy cảm biến ([README](bang_chung/README.md)) |
 | `seed/` | v8 + P3 trong miền với 3 seed 2026, 2027, 2028 ([README](seed/README.md)) |
+| `mo_hinh_lon/` | ResNet50, EfficientNet-B3, ConvNeXt-Small so với 3 mạng nhỏ ([README](mo_hinh_lon/README.md)) |
 | `hust/` | Đăng ký trước, kết quả, khoảng tin cậy, khóa HUST và `preds_hust_p2_*.csv.gz` (xác suất từng cửa sổ của 3 CNN v8) |
 | `sdust/` | Chấm hệ đã khóa trên máy lạ thứ hai SDUST, 31/12 ([README](sdust/README.md)) |
 | `bao_ve/` | `so_bao_ve.md`: precision/recall/F1 từng lớp, ma trận nhầm lẫn, độ trễ CPU; các file `.csv` là bảng số tương ứng |
